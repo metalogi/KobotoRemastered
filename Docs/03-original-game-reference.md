@@ -113,6 +113,9 @@ Unity 4.2.0f4 is installed at `G:/Unity4` but cannot be licensed:
   - Moved two unused sample scripts that use removed mesh-strip functions (`MeshCombineUtility.cs`, `CombineChildren.cs`) to `_removed_scripts/`.
   - Corrected one line in `Plugins/LevelObject/GeneralReset.js` that Unity's script updater broke.
   - Let the script updater fix NGUI and the editor tools.
+- **Fixed creatures being pinned in place** (2026-11-15). In `Plugins/Core/Juncore.js` the original sets a 20000 position spring on the creature's `ConfigurableJoint` Y/Z drives and switches it on and off through `JointDrive.mode` (on only while riding a platform or another creature). Unity 5 removed `mode` and always applies the spring, so in most levels the creature hung at its spawn point and ignored input. A small `SetLinearDrive(enable)` function now zeroes or restores the spring wherever the original changed the mode; each change is commented "Unity 5 port". This was an engine-upgrade bug, not a bug in the shipped game. The same trap applies to any future port of the original's joint code.
+- **Temporary diagnostic.** `Assets/Diagnostics/KobotoDiag.cs` logs the creature and game-flow state once a second during play. Delete the folder when it is no longer useful.
+- **After editing scripts outside Unity**, use **Assets → Refresh** (Ctrl+R) before pressing Play. Unity 5.6 did not always notice external edits on its own.
 - **Batch compile.** With the editor closed, compiles can be run from the command line: `G:/Unity/5.6.7f1/Editor/Unity.exe -batchmode -nographics -quit -projectPath <copy> -logFile <log>`.
 
 ### How faithful it is
