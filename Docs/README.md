@@ -10,9 +10,11 @@ Written 2026-11-09 and revised 2026-11-10 from an audit of the repository (code,
 | [04-level-inventory.md](04-level-inventory.md) | All 60 levels: source scene, tools, creatures, mechanics, port status |
 | [05-assets-and-rendering.md](05-assets-and-rendering.md) | Textures, models, shaders, audio, UI — sizes and condition |
 | [06-known-issues.md](06-known-issues.md) | Bugs and broken functionality found, with file references |
-| [07-upgrade-plan.md](07-upgrade-plan.md) | Phased plan to reach Unity 6, 60 levels, modern code, modern iOS |
+| [07-upgrade-plan.md](07-upgrade-plan.md) | Plan (revised 2026-12-16): playable first. Unity 6, all tools, as many levels as practical; iOS, art and fidelity later |
 | [08-unity4-project-folder.md](08-unity4-project-folder.md) | What the local Unity 4 project copy contains and what can be recovered from it |
 | [tools/](tools/README.md) | The read-only Python scripts that produced the scene, level and asset tables |
+
+**Direction changed 2026-12-16:** the aim is now a playable game quickly: all tools working and as many levels as practical. Behaviour is taken from the original code rather than level recordings, and levels are skipped where missing assets block gameplay. Doc 07 has the revised plan; the findings below are unchanged.
 
 ## Headline findings
 

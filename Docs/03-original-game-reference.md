@@ -76,7 +76,7 @@ Decoded from the binary `ProjectSettings` in the Unity 4 folder.
 | Extra tags | `levelCam`, `noSplash`, `monsta` | — |
 | Company / product / bundle id | `Qwirkii` / `Kubrik` / begins `com.qwrkii.kobotonew` | Placeholders |
 
-With gravity at 1.65× the scaled original, a fall of one creature-height takes about 0.37 s in the remaster against 0.47 s in the original. Whether that was a deliberate choice should be settled before tuning, because every jump, bounce and parachute timing depends on it. The 25 Hz original timestep also means original force and damping values were tuned at a much coarser step and will not transfer by scaling alone.
+With gravity at 1.65× the scaled original, a fall of one creature-height takes about 0.37 s in the remaster against 0.47 s in the original. Ed confirmed (2026-12-16) that −15 was a deliberate change, but one only tried on the first few levels. The plan puts the original strength back, makes it tunable, and revisits it after more levels are converted (doc 07, D9). The 25 Hz original timestep also means original force and damping values were tuned at a much coarser step and will not transfer by scaling alone.
 
 ## Creatures
 
@@ -125,6 +125,6 @@ Unity 4.2.0f4 is installed at `G:/Unity4` but cannot be licensed:
 - **Missing models:** the 13 models with no FBX are absent, mostly in Worlds 2 and 3, and World 3 butterflies lack their wing animation.
 - **Other differences:** fixed-function shader effects that Unity 5 dropped (reflections, projector shadows) do not render. A few objects (for example the main camera in level 1) still report a missing script; these have not been investigated yet.
 
-Record each of the 60 levels being completed in this copy. Those recordings are the acceptance reference for level restoration.
+Since the plan revision of 2026-12-16, this copy is a spot-check reference only. Behaviour is taken from the original code, and the copy is run when the code leaves a specific question open. The earlier plan to record all 60 levels was dropped.
 
 The Unity 4 folder also contains `buildTest/`, an Xcode project and player data for an armv7 iOS build. It cannot run on any current iPhone (64-bit only since iOS 11), but its `Data/*.assets` files contain every imported mesh, animation and texture and are the source for the 13 missing models. An old iPhone or iPad (iOS 10 or earlier) still holding the shipped game would be a more faithful reference than the 5.6 copy, if one exists.
