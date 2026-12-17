@@ -86,6 +86,10 @@ public class LevelListMenu : MonoBehaviour {
                 ProgressManager.instance.UnlockAll();
                 AppController.Instance.LoadWorldMap(ProgressManager.CurrentWorldNumber);
             }
+            if (GUILayout.Button("Tool test level", GUILayout.Width(130))) {
+                visible = false;
+                AppController.Instance.PlayToolTestLevel();
+            }
             GUILayout.EndHorizontal();
         }
 

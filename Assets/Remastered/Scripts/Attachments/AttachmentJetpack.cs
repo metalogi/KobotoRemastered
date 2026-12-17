@@ -5,13 +5,18 @@ using System;
 
 public class AttachmentJetpack : AttachmentBase {
 
-    internal int count;
+    [System.NonSerialized] public int count;
 
     Koboto koboto;
     float burnTimeLeft;
-
-    const float totalBurnTime = 0.9f;
-    const float maxThrust = 350f;
+    [Tooltip("Length of one burn, in seconds.")]
+    public float totalBurnTime = 0.9f;
+    [Tooltip("Peak thrust during a burn.")]
+    public float maxThrust = 350f;
+    [Tooltip("Sideways force from tilting during a burn.")]
+    public float airControl = 120f;
+    [Tooltip("Lean angle from tilting during a burn, in degrees.")]
+    public float airTilt = 25f;
 
     Animator animator;
     AudioSource burnSound;
@@ -65,11 +70,10 @@ public class AttachmentJetpack : AttachmentBase {
        
         burnTimeLeft -= Time.fixedDeltaTime;
 
-        moveForce.tiltAngle = 25f * input.move;
+        moveForce.tiltAngle = airTilt * input.move;
         moveForce.tiltStrength = 0.2f;
         moveForce.airDrag = 1f;
-
-        moveForce.airMove += sensors.forwardVector * input.move * 120f;
+        moveForce.airMove += sensors.forwardVector * input.move * airControl;
 
         moveForce.airForcesSet = true;
 

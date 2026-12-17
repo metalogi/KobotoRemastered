@@ -7,15 +7,21 @@ public class AttachmentParachute : AttachmentBase {
     public GameObject chute;
     public GameObject pack;
 
+    [Tooltip("Opens when falling faster than this, in m/s (downwards is negative).")]
+    public float downSpeedForOpen = -0.2f;
+    [Tooltip("Fall speed the open chute holds, in m/s.")]
+    public float terminalVelocity = -0.1f;
+    [Tooltip("Does not open when the ground is closer than this below, in metres (original 20 units = 2 m).")]
+    public float minOpenHeight = 2f;
+    [Tooltip("Sideways force from tilting while the chute is open.")]
+    public float airControl = 120f;
+    [Tooltip("Lean angle from tilting while the chute is open, in degrees.")]
+    public float airTilt = 25f;
+    public float dragP = 5f;
+    public float dragD = 0.1f;
+
     bool open;
-
     PDController dragControl;
-    float dragP = 5f;
-    float dragD = 0.1f;
-
-    const float downSpeedForOpen = -0.2f;
-
-    const float terminalVelocity= -0.1f;
 
 
     public override void OnAttachToKoboto(Koboto koboto)
@@ -42,7 +48,8 @@ public class AttachmentParachute : AttachmentBase {
 
         shouldClose |= sensor.velocity.y > 0f;
 
-        shouldOpen = !shouldClose && sensor.velocity.y < downSpeedForOpen;
+        bool groundTooClose = sensor.aboveGround && sensor.heightAboveGround < minOpenHeight;
+        shouldOpen = !shouldClose && !groundTooClose && sensor.velocity.y < downSpeedForOpen;
 
      //   Debug.Log("speed " + sensor.velocity.y + " should open " + shouldOpen + " should close " + shouldClose);
 
@@ -86,12 +93,10 @@ public class AttachmentParachute : AttachmentBase {
       //  float upDragForce = 15f;
       //  Debug.Log("Up force " + upDragForce);
 
-        moveForce.tiltAngle = 25f * input.move;
+        moveForce.tiltAngle = airTilt * input.move;
         moveForce.tiltStrength = 0.2f;
         moveForce.airDrag = 1f;
-
-
-        moveForce.airMove += Vector3.up * upDragForce + sensors.forwardVector * input.move * 120f;
+        moveForce.airMove += Vector3.up * upDragForce + sensors.forwardVector * input.move * airControl;
         moveForce.airMove += sensors.windSpeed;
         moveForce.airForcesSet = true;
 

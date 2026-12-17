@@ -11,8 +11,38 @@ public class UIAttachmentButton : MonoBehaviour {
     protected UIGame uiGame;
    
 
+    Text limitText;
+
     public virtual void Init(UIGame uiGame) {
         this.uiGame = uiGame;
+    }
+
+    // Shows the number left in the corner of the button; a negative number hides it (unlimited).
+    public void ShowToolsLeft(int left) {
+        if (left < 0) {
+            if (limitText != null) limitText.gameObject.SetActive(false);
+            return;
+        }
+        if (limitText == null) {
+            var obj = new GameObject("ToolsLeft", typeof(RectTransform));
+            var rt = (RectTransform)obj.transform;
+            rt.SetParent(transform, false);
+            rt.anchorMin = new Vector2(1f, 0f);
+            rt.anchorMax = new Vector2(1f, 0f);
+            rt.pivot = new Vector2(1f, 0f);
+            rt.sizeDelta = new Vector2(40f, 30f);
+            rt.anchoredPosition = Vector2.zero;
+            limitText = obj.AddComponent<Text>();
+            limitText.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            limitText.fontSize = 22;
+            limitText.fontStyle = FontStyle.Bold;
+            limitText.alignment = TextAnchor.LowerRight;
+            limitText.color = Color.white;
+            limitText.raycastTarget = false;
+            obj.AddComponent<Outline>();
+        }
+        limitText.gameObject.SetActive(true);
+        limitText.text = left.ToString();
     }
 
     public void OnEnable() {

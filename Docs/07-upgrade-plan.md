@@ -173,7 +173,8 @@ These are the earlier plan's Phases 2–4 and 6–7, kept for when the playable 
 ## Next steps
 
 1. Finish Stage 2: play the Windows build from the splash through level 10 by hand, and confirm progress survives a restart.
-2. Start Stage 3. Any gravity retuning of levels 1–10 can happen alongside.
+2. Finish Stage 3: play the tool test level and tune each tool by feel ([09](09-tools.md)). Check the catapult model's orientation.
+3. Start Stage 4. Any gravity retuning of levels 1–10 can happen alongside.
 
 Done so far: baseline commit and tag `baseline-2019.1` (2026-11-10); the original runs in Unity 5.6 (2026-11-11), with the joint-drive fix (2026-11-15).
 
@@ -208,3 +209,14 @@ Stage 2 progress (2026-12-16):
 - World 1 map: houses for levels 7–10 added and the original level buttons hidden (G15). When a wave adds World 1 levels beyond 10, add their houses with `MapHouseTool.AddHouses(n)` (it places each at the original button `l<n−1>`), and the map test will fail until they exist.
 - Ed played levels 1–10 at both −9.08 and −15: all still playable, so few levels relied on the higher gravity. Gravity stays at −9.08 and the retune is a polish pass rather than a blocker.
 - Not checked yet: playing the build by hand from the splash (input, finishing levels, saving across restarts).
+
+Stage 3 progress (2026-12-16), details in [09](09-tools.md):
+
+- Compared the eight tools with the original code. Fixed: the hammer now swings by itself near breakables with a cooldown (it had stopped breaking anything one second after being attached, G16); the magnet pulls towards creatures and links two creatures by the original's rule; the spring shoves loose physics objects; the parachute stays closed near the ground; the propeller feels wind. Tool constants are inspector fields (G12).
+- Catapult ported, on a new back mount. Its prefab and HUD button are built by `ToolSetupTool` (*Koboto ▸ Tools*).
+- Levels have a starting jetpack count (G6) and optional per-tool limits shown on the HUD. Tab or clicking switches creatures on multi-creature levels (part of G5, brought forward from Stage 4).
+- The `Addon` objects in 8 scenes are leftovers, not placed tools, so no support is needed.
+- Tool test level: `Scenes/Test/ToolTest.unity`, built by the same tool from a copy of Level 6. Open it from the level list (*Tool test level*, debug only) or with `-play-tool-test`.
+- Checked: the project compiles; the smoke tests (11) and the new tool tests (4) pass. They show every tool runs on two creatures without errors, the magnet links creatures, the catapult throws, and the hammer breaks walls. The development build opens levels 1–10 and the test level with no exceptions. Found along the way: creatures are on an unnamed layer that the sensors cannot see (G18).
+- Not checked: how any tool feels. That needs playing the test level by hand.
+

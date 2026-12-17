@@ -13,6 +13,17 @@ public class LevelObjectBreakableGroup : LevelObjectBase {
 
     void OnTriggerEnter(Collider collider)
     {
+        TryBreak(collider);
+    }
+
+    // The hammer can already be inside the trigger when it starts a swing.
+    void OnTriggerStay(Collider collider)
+    {
+        TryBreak(collider);
+    }
+
+    void TryBreak(Collider collider)
+    {
         IBreaker breaker = collider.GetComponentInParent<IBreaker>();
         if (breaker != null && breaker.IBreakerActive())
         {

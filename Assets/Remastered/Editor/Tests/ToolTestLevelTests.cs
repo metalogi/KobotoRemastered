@@ -1,0 +1,189 @@
+using System.Collections;
+using System.Linq;
+using NUnit.Framework;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.TestTools;
+
+// Plays the tool test level (Scenes/Test/ToolTest.unity, built by ToolSetupTool) and checks that
+// every tool can be fitted and run without errors, and that the magnet, catapult and hammer do
+// what they should. Any error or exception logged fails the test. Feel is not tested here.
+//
+//   Unity.exe -batchmode -projectPath <project> -runTests -testPlatform EditMode
+//             -testFilter ToolTestLevelTests -testResults <results.xml> -logFile <log>
+public class ToolTestLevelTests
+{
+    const string TestScene = "Assets/Remastered/Scenes/Test/ToolTest.unity";
+    const string MainScene = "Assets/Remastered/Scenes/Main.unity";
+    const float Timeout = 30f;
+
+    Level level;
+    Koboto a, b;
+
+    // The test framework only acts on EnterPlayMode when the test method itself yields it, so each
+    // test opens Main and enters play mode, then calls this.
+    static void OpenMain()
+    {
+        Assert.IsTrue(System.IO.File.Exists(TestScene), "Run Koboto > Tools > Build Tool Test Level first");
+        EditorSceneManager.OpenScene(MainScene);
+    }
+
+    // Starts the game from Main, as a player does, then opens the test level from the map.
+    IEnumerator StartLevel()
+    {
+        double start = EditorApplication.timeSinceStartup;
+        while (AppController.Instance == null || ProgressManager.instance == null)
+        {
+            Assert.Less(EditorApplication.timeSinceStartup - start, Timeout, "AppController did not start");
+            yield return null;
+        }
+        yield return Wait(2f);
+        AppController.Instance.PlayToolTestLevel();
+
+        start = EditorApplication.timeSinceStartup;
+        while (GameManager.Instance == null || GameManager.Instance.currentLevel == null
+               || GameManager.Instance.currentState != EGameState.Play
+               || GameManager.Instance.currentLevel.kobotos == null
+               || GameManager.Instance.currentLevel.kobotos.Count < 2)
+        {
+            Assert.Less(EditorApplication.timeSinceStartup - start, Timeout,
+                "Tool test level did not reach Play with two creatures (state " + (GameManager.Instance != null ? GameManager.Instance.currentState.ToString() : "no GameManager") + ")");
+            yield return null;
+        }
+        level = GameManager.Instance.currentLevel;
+        a = level.kobotos[0];
+        b = level.kobotos[1];
+        yield return Wait(1f);
+    }
+
+    [UnityTest]
+    public IEnumerator EveryToolRunsWithoutErrors()
+    {
+        OpenMain();
+        yield return new EnterPlayMode();
+        yield return StartLevel();
+        foreach (EAttachmentType tool in System.Enum.GetValues(typeof(EAttachmentType)))
+        {
+            if (tool == EAttachmentType.Jetpack) continue; // fitted at spawn on this level
+            foreach (var k in new[] { a, b })
+            {
+                k.AddAttachment(tool);
+                Assert.IsTrue(k.HasTool(tool), tool + " was not attached");
+            }
+            yield return Wait(1.5f);
+            Debug.Log("[ToolTest] " + tool + ": A " + a.currentState + " at " + a.transform.position + ", B " + b.currentState + " at " + b.transform.position);
+            foreach (var k in new[] { a, b })
+            {
+                if (k.currentState == KobotoState.Alive) k.RemoveAttachmentOfType(tool);
+            }
+            yield return Wait(0.5f);
+        }
+
+        // Jetpack: 99 at the start, one burn uses one.
+        var jetpack = a.GetAttachment<AttachmentJetpack>(EAttachmentType.Jetpack);
+        Assert.IsNotNull(jetpack, "Jetpack not fitted at spawn");
+        Assert.AreEqual(99, jetpack.count, "Starting jetpacks");
+        a.JetpackButtonPressed();
+        Assert.AreEqual(98, jetpack.count, "Jetpack count after a burn");
+        yield return Wait(1.5f);
+
+        yield return new ExitPlayMode();
+    }
+
+    [UnityTest]
+    public IEnumerator MagnetLinksACreatureAbove()
+    {
+        OpenMain();
+        yield return new EnterPlayMode();
+        yield return StartLevel();
+        a.AddAttachment(EAttachmentType.Magnet);
+        yield return Wait(0.5f);
+        // B has no tools besides the jetpack, so it should end up riding on A.
+        Place(b, a.transform.position + Vector3.up * 2.2f);
+        double start = EditorApplication.timeSinceStartup;
+        while (b.Carrier != a && EditorApplication.timeSinceStartup - start < 3f) yield return null;
+        Assert.AreEqual(a, b.Carrier, "B did not link onto A's magnet");
+        Assert.IsTrue(b.Body.isKinematic, "A carried creature should be kinematic");
+
+        a.RemoveAttachmentOfType(EAttachmentType.Magnet);
+        yield return null;
+        Assert.IsNull(b.Carrier, "Removing the magnet should release B");
+        Assert.IsFalse(b.Body.isKinematic, "A released creature should be dynamic again");
+        yield return Wait(1f);
+        yield return new ExitPlayMode();
+    }
+
+    [UnityTest]
+    public IEnumerator CatapultFlingsACreatureBehind()
+    {
+        OpenMain();
+        yield return new EnterPlayMode();
+        yield return StartLevel();
+        a.AddAttachment(EAttachmentType.Catapult);
+        var catapult = a.GetAttachment<AttachmentCatapult>(EAttachmentType.Catapult);
+        Assert.IsNotNull(catapult);
+        yield return Wait(1f);
+
+        // Put B just behind A, along the catapult's facing.
+        Vector3 back = catapult.transform.forward;
+        back.x = 0f;
+        back.Normalize();
+        Place(b, a.transform.position + back * 1.1f);
+        float startY = b.transform.position.y;
+        float maxRise = 0f;
+        double start = EditorApplication.timeSinceStartup;
+        while (EditorApplication.timeSinceStartup - start < 1.5f)
+        {
+            maxRise = Mathf.Max(maxRise, b.transform.position.y - startY);
+            yield return null;
+        }
+        Debug.Log("[ToolTest] Catapult: B rose " + maxRise + " m (catapult faces " + back + ")");
+        Assert.Greater(maxRise, 1.5f, "B was not flung by the catapult");
+        yield return new ExitPlayMode();
+    }
+
+    [UnityTest]
+    public IEnumerator HammerBreaksTheTestWall()
+    {
+        OpenMain();
+        yield return new EnterPlayMode();
+        yield return StartLevel();
+        var wall = GameObject.Find("TestBreakableWall");
+        Assert.IsNotNull(wall, "No TestBreakableWall in the test level");
+        var pieces = wall.GetComponentsInChildren<Rigidbody>();
+        Assert.IsNotEmpty(pieces, "Test wall has no breakable pieces");
+
+        a.AddAttachment(EAttachmentType.Hammer);
+        // Stand A just short of the wall, on the strip floor.
+        Bounds wb = wall.GetComponentsInChildren<Renderer>().Select(r => r.bounds).Aggregate((x, y) => { x.Encapsulate(y); return x; });
+        Place(a, new Vector3(0f, a.transform.position.y + 0.2f, wb.min.z - 0.9f));
+        Place(b, new Vector3(0f, b.transform.position.y + 0.2f, wb.min.z - 6f));
+
+        double start = EditorApplication.timeSinceStartup;
+        bool broken = false;
+        while (!broken && EditorApplication.timeSinceStartup - start < 4f)
+        {
+            broken = pieces.Any(p => p != null && !p.isKinematic);
+            yield return null;
+        }
+        Assert.IsTrue(broken, "The hammer did not break the test wall");
+        yield return new ExitPlayMode();
+    }
+
+    static void Place(Koboto k, Vector3 position)
+    {
+        k.Body.linearVelocity = Vector3.zero;
+        k.Body.angularVelocity = Vector3.zero;
+        k.Body.position = position;
+        k.transform.position = position;
+        Physics.SyncTransforms();
+    }
+
+    static IEnumerator Wait(float seconds)
+    {
+        double end = EditorApplication.timeSinceStartup + seconds;
+        while (EditorApplication.timeSinceStartup < end)
+            yield return null;
+    }
+}

@@ -10,10 +10,23 @@ public class KobotoSpawnInfo{
 }
 
 
+[System.Serializable]
+public class ToolLimit {
+    public EAttachmentType tool;
+    [Tooltip("How many creatures can carry this tool at once.")]
+    public int count = 1;
+}
+
 public class Level : KobotoMono {
 
     public KobotoSpawnInfo[] kobotoSpawnInfo;
     public List<EAttachmentType> availableAttachments;
+
+    [Tooltip("Jetpack burns each creature starts with (original levels used 0, 1, 2, 4, 25 or 99). Pickups add more.")]
+    public int startingJetpacks = 0;
+    [Tooltip("Optional: tools that only a limited number of creatures can carry at once. Tools not listed are unlimited.")]
+    public List<ToolLimit> toolLimits = new List<ToolLimit>();
+
 
     public CameraController cameraController;
     public GameCam gameCam;
@@ -68,6 +81,60 @@ public class Level : KobotoMono {
         {
             cameraController.CheckLevelZones();
         }
+        if (currentGameState == EGameState.Play && KobotosReady && kobotos.Count > 1)
+        {
+            UpdateCreatureSelection();
+        }
+    }
+
+    // On levels with more than one creature, Tab or clicking a creature picks which one the tool
+    // buttons (and the camera) apply to. Tilting still moves every creature, as in the original.
+    void UpdateCreatureSelection()
+    {
+        if (Input.GetKeyDown(KeyCode.Tab))
+        {
+            int start = Mathf.Max(0, kobotos.IndexOf(selectedKoboto));
+            for (int i = 1; i <= kobotos.Count; i++)
+            {
+                Koboto next = kobotos[(start + i) % kobotos.Count];
+                if (next != null && next.currentState == KobotoState.Alive)
+                {
+                    SelectKoboto(next);
+                    break;
+                }
+            }
+        }
+        if (Input.GetMouseButtonDown(0) && gameCam != null)
+        {
+            Camera cam = gameCam.GetComponent<Camera>();
+            if (cam == null) cam = Camera.main;
+            if (cam != null)
+            {
+                foreach (RaycastHit hit in Physics.RaycastAll(cam.ScreenPointToRay(Input.mousePosition), 1000f))
+                {
+                    Koboto clicked = hit.collider.GetComponentInParent<Koboto>();
+                    if (clicked != null && kobotos.Contains(clicked) && clicked != selectedKoboto)
+                    {
+                        SelectKoboto(clicked);
+                        break;
+                    }
+                }
+            }
+        }
+    }
+
+    void OnGUI()
+    {
+        // Marks the selected creature when there is a choice.
+        if (currentGameState != EGameState.Play || !KobotosReady || kobotos.Count < 2 || selectedKoboto == null) return;
+        Camera cam = Camera.main;
+        if (gameCam != null && gameCam.GetComponent<Camera>() != null) cam = gameCam.GetComponent<Camera>();
+        if (cam == null) return;
+        Vector3 p = cam.WorldToScreenPoint(selectedKoboto.transform.position + Vector3.up * 1.6f);
+        if (p.z < 0f) return;
+        var style = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 28, fontStyle = FontStyle.Bold };
+        style.normal.textColor = new Color(1f, 0.85f, 0.2f);
+        GUI.Label(new Rect(p.x - 30f, Screen.height - p.y - 30f, 60f, 40f), "\u25BC", style);
     }
 
     // Several objects can share a tag (Level 10's camera has a child 'BlurForeground' also tagged
@@ -177,9 +244,17 @@ public class Level : KobotoMono {
             if (availableAttachments.Contains(EAttachmentType.Jetpack))
             {
                 koboto.AddAttachment(EAttachmentType.Jetpack);
+                var jetpack = koboto.GetAttachment<AttachmentJetpack>(EAttachmentType.Jetpack);
+                if (jetpack != null)
+                {
+                    jetpack.count = startingJetpacks;
+                }
             }
         }
         SelectKoboto(kobotos[0]);
+        if (ToolCountsChanged != null) {
+            ToolCountsChanged();
+        }
     }
 
     public void ResetKobotos() {
@@ -205,9 +280,33 @@ public class Level : KobotoMono {
     }
 
     public void ToggleAttachmentOnSelectedKoboto(EAttachmentType attachmentType) {
-        if (selectedKoboto != null) {
-            selectedKoboto.ToggleAttachment(attachmentType);
+        if (selectedKoboto == null) {
+            return;
         }
+        bool adding = !selectedKoboto.HasTool(attachmentType);
+        if (adding && ToolsLeft(attachmentType) == 0) {
+            return;
+        }
+        selectedKoboto.ToggleAttachment(attachmentType);
+        if (ToolCountsChanged != null) {
+            ToolCountsChanged();
+        }
+    }
+
+    public static event System.Action ToolCountsChanged;
+
+    // How many more creatures can be given this tool; -1 if unlimited.
+    public int ToolsLeft(EAttachmentType tool) {
+        if (toolLimits == null) return -1;
+        ToolLimit limit = toolLimits.Find(l => l.tool == tool);
+        if (limit == null) return -1;
+        int inUse = 0;
+        if (kobotos != null) {
+            foreach (var k in kobotos) {
+                if (k != null && k.HasTool(tool)) inUse++;
+            }
+        }
+        return Mathf.Max(0, limit.count - inUse);
     }
 
     public void JetpackButtonPressed()

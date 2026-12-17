@@ -5,8 +5,8 @@ using UnityEngine;
 public class AttachmentDoubleWheels : AttachmentBase
 {
 
-    float minUpForce = 10f;
-    float maxUpForce = 400f;
+    [Tooltip("Force holding the wheels against a ceiling (they drive along ceilings, like the original QuadWheels).")]
+    public float maxUpForce = 400f;
     public override void UpdateKoboto(Koboto koboto, KobotoSensor sensors)
     {
         float rollVol = 0f;

@@ -16,6 +16,8 @@ public class AttachmentPropeller : AttachmentBase {
     public float visualBladeSpeedMin = 20f;
     public float visualBladeSpeedSlowdown = 8f;
 
+    [Tooltip("How much wind zones push the propeller (the original added wind to its forward speed).")]
+    public float windResponse = 1f;
     public Transform bladeTransform;
     public GameObject dustVFX;
 
@@ -104,7 +106,7 @@ public class AttachmentPropeller : AttachmentBase {
         Vector3 liftForce = glide * lift * sensors.upVector;
 
         moveForce.airMove += liftForce;
-
+        moveForce.airMove += windResponse * sensors.windSpeed;
         moveForce.airForcesSet = true;
 
         bladeTransform.Rotate(Vector3.up * bladeSpeed, Space.Self);

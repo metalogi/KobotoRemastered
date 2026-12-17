@@ -75,10 +75,29 @@ public class UIGame : KobotoMono {
         navButtonAnimator.SetTrigger("Hide");
     }
 
+    public override void OnEnable() {
+        base.OnEnable();
+        Level.ToolCountsChanged += UpdateToolCounts;
+    }
+
+    public override void OnDisable() {
+        base.OnDisable();
+        Level.ToolCountsChanged -= UpdateToolCounts;
+    }
+
+    void UpdateToolCounts() {
+        if (attachmentButtons == null || game == null || game.currentLevel == null) return;
+        foreach (var kvp in attachmentButtons) {
+            if (kvp.Key == EAttachmentType.Jetpack) continue;
+            kvp.Value.ShowToolsLeft(game.currentLevel.ToolsLeft(kvp.Key));
+        }
+    }
+
     void ShowAttachmentButtons(List<EAttachmentType> availableAttachments) {
         foreach (var kvp in attachmentButtons) {
             kvp.Value.Show (availableAttachments.Contains (kvp.Key));
         }
+        UpdateToolCounts();
         attachmentButtonGroup.alpha = 1f;
         attachmentButtonGroup.interactable = true;
         attachmentButtonGroup.blocksRaycasts = true;

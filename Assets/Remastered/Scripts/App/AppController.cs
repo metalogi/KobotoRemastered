@@ -44,11 +44,13 @@ public class AppController : MonoBehaviour {
         int autoWorld, autoLevel;
         if (TryGetPlayLevelArgument(out autoWorld, out autoLevel)) {
             StartCoroutine(PlayLevelWhenReady(autoWorld, autoLevel));
+        } else if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-play-tool-test") >= 0) {
+            StartCoroutine(PlayLevelWhenReady(0, 0));
         }
     }
 
     // "-play-level <world> <level>" on the command line opens that level once the map has loaded
-    // (for automated checks of player builds).
+    // (for automated checks of player builds). "-play-tool-test" opens the tool test level.
     static bool TryGetPlayLevelArgument(out int world, out int level) {
         world = level = 0;
         string[] args = System.Environment.GetCommandLineArgs();
@@ -61,11 +63,32 @@ public class AppController : MonoBehaviour {
         while (inTransition) {
             yield return null;
         }
+        if (world == 0) {
+            Debug.Log("Command line: playing the tool test level");
+            PlayToolTestLevel();
+            yield break;
+        }
         Debug.Log("Command line: playing world " + world + " level " + level);
         PlayLevel(world, level);
     }
         
+    public const string ToolTestScenePath = sceneRoot + "Test/ToolTest";
+
+    // True while the tool test level is loaded; it is not a real level, so winning it records nothing.
+    public bool PlayingToolTestLevel { get; private set; }
+
+    // The tool test level (Scenes/Test/ToolTest, built by Koboto > Tools in the editor).
+    public void PlayToolTestLevel() {
+        if (!Application.CanStreamedLevelBeLoaded(FullPath(ToolTestScenePath))) {
+            Debug.LogError("The tool test level is not in the build list; run Koboto > Tools > Build Tool Test Level");
+            return;
+        }
+        PlayingToolTestLevel = true;
+        StartCoroutine(TransitionToScene(ToolTestScenePath, EGameState.Intro));
+    }
+
     public void LoadWorldMap(int world) {
+        PlayingToolTestLevel = false;
         if (ProgressManager.CurrentWorldNumber != world) {
             // set current world, and level to last unlocked in that world
             ProgressManager.instance.SetCurrentLevelToLastUnlockedInWorld(world);
@@ -90,6 +113,8 @@ public class AppController : MonoBehaviour {
     }
 
     public void LoadLevel(int world, int level) {
+        PlayingToolTestLevel = false;
+
 
         string scenePath = ProgressManager.instance.GetScenePath(world, level);
         if (string.IsNullOrEmpty(scenePath))
@@ -105,11 +130,18 @@ public class AppController : MonoBehaviour {
         if (currentLevelScene == null) {
             return;
         }
+        if (PlayingToolTestLevel) {
+            if (state == EGameState.LoadNextLevel || state == EGameState.ReturnToMenu) {
+                LoadWorldMap(ProgressManager.CurrentWorldNumber);
+            }
+            return;
+        }
         switch (state) {
         case EGameState.Won:
             ProgressManager.instance.MarkCurrentLevelComplete();
             break;
         case EGameState.LoadNextLevel:
+
 
             int currentWorld = ProgressManager.CurrentWorldNumber;
             if (!ProgressManager.instance.AdvanceToNextLevel()) {

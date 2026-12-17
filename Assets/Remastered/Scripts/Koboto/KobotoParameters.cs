@@ -13,5 +13,16 @@ public class KobotoParameters : MonoBehaviour {
     public float defaultAirDrag = 0.1f;
     public float maxAirTilt = 45f;
 
+    [Header("Turning to land (metres)")]
+    [Tooltip("Furthest from the ground at which the creature starts turning to land on it; scales with speed up to this.")]
+    public float alignToGroundMaxStartDist = 3f;
+    [Tooltip("Distance from the ground at which the creature is fully turned to it.")]
+    public float alignToGroundEndDist = 0.5f;
+    [Tooltip("Distance from a ceiling at which ceiling-driving tools start turning the creature to it.")]
+    public float alignToCeilingStartDist = 5f;
+    [Tooltip("Distance from a ceiling at which the creature is fully turned to it.")]
+    public float alignToCeilingEndDist = 2f;
+
+
 
 }

@@ -44,4 +44,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Remastered/Scenes/World1/Level10.unity
     guid: 514208cc8fea5824b82375b668db15f8
+  - enabled: 1
+    path: Assets/Remastered/Scenes/Test/ToolTest.unity
+    guid: 83de72521d3e85741833815c2ff90430
   m_configObjects: {}

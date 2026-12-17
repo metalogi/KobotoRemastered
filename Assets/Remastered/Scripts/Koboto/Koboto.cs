@@ -134,6 +134,9 @@ public class Koboto : KobotoMonoRigidbody {
 
     Vector3 defaultCom;
 
+    // Set while this creature is carried by another (magnet link); see RideOn.
+    Koboto carrier;
+
     protected override void Init(EGameState gameState) {
         parameters = GetComponent<KobotoParameters>();
         soundPlayer = GetComponent<KobotoSoundPlayer> ();
@@ -161,6 +164,17 @@ public class Koboto : KobotoMonoRigidbody {
         var attachPoints = GetComponentsInChildren<KobotoAttachPoint>();
         foreach (var point in attachPoints) {
             attachmentTargetLookup.Add(point.targetType, point.transform);
+        }
+        Transform front;
+        if (!attachmentTargetLookup.ContainsKey(EAttachmentTarget.Back)
+            && attachmentTargetLookup.TryGetValue(EAttachmentTarget.Front, out front)) {
+            // Creature prefabs only have a Front mount; mirror it to make the Back one.
+            var back = new GameObject("AttachBack").transform;
+            back.SetParent(front.parent, false);
+            Vector3 p = front.localPosition;
+            back.localPosition = new Vector3(p.x, p.y, -p.z);
+            back.localRotation = Quaternion.Euler(0f, 180f, 0f) * front.localRotation;
+            attachmentTargetLookup.Add(EAttachmentTarget.Back, back);
         }
 
         doFixedUpdate = (gameState == EGameState.Play);
@@ -206,6 +220,9 @@ public class Koboto : KobotoMonoRigidbody {
 
 
         AttachmentBase attachment = Attachments.CreateNewAttachment(type);
+        if (attachment == null) {
+            return;
+        }
         EAttachmentTarget target = Attachments.AttachmentTarget(type);
 
         RemoveAttachmentFromTarget(target);
@@ -253,9 +270,11 @@ public class Koboto : KobotoMonoRigidbody {
 
 
     public Transform GetAttachmentTargetTransform(EAttachmentTarget target) {
-        Transform t = transform;
-        attachmentTargetLookup.TryGetValue(target, out t);
-        return t;
+        Transform t;
+        if (attachmentTargetLookup.TryGetValue(target, out t) && t != null) {
+            return t;
+        }
+        return transform;
 
     }
 
@@ -266,6 +285,59 @@ public class Koboto : KobotoMonoRigidbody {
             return (T)currentAttachments[type];
         }
         return null;
+    }
+
+    public bool HasTool(EAttachmentType type) {
+        return currentAttachments != null && currentAttachments.ContainsKey(type);
+    }
+
+    // True if the creature has no tools other than the jetpack, which every creature gets on
+    // jetpack levels (the original called such a creature "passive").
+    public bool HasNoToolsExceptJetpack() {
+        if (currentAttachments == null) return true;
+        foreach (var type in currentAttachments.Keys) {
+            if (type != EAttachmentType.Jetpack) return false;
+        }
+        return true;
+    }
+
+    public bool OnCeiling {
+        get { return sensors != null && sensors.onCeiling; }
+    }
+
+    public Rigidbody Body {
+        get { return rb; }
+    }
+
+    public bool IsPassenger {
+        get { return carrier != null; }
+    }
+
+    public Koboto Carrier {
+        get { return carrier; }
+    }
+
+    // Carried by another creature: follows it rigidly, with no forces of its own, like the
+    // original's parented "passenger". heightAboveCarrier is along the carrier's up axis
+    // (negative hangs underneath).
+    public void RideOn(Koboto newCarrier, float heightAboveCarrier) {
+        if (newCarrier == null || newCarrier == this) return;
+        carrier = newCarrier;
+        rb.isKinematic = true;
+        transform.SetParent(newCarrier.transform, true);
+        transform.localPosition = new Vector3(0f, heightAboveCarrier, 0f);
+        transform.localRotation = Quaternion.identity;
+    }
+
+    public void StopRiding() {
+        if (carrier == null) return;
+        Vector3 carrierVelocity = carrier.rb != null ? carrier.rb.linearVelocity : Vector3.zero;
+        carrier = null;
+        transform.SetParent(defaultParent, true);
+        if (currentState == KobotoState.Alive || currentState == KobotoState.Asleep) {
+            rb.isKinematic = false;
+            rb.linearVelocity = carrierVelocity;
+        }
     }
 
     public void SetLevelBounds(Bounds bounds) {
@@ -380,12 +452,17 @@ public class Koboto : KobotoMonoRigidbody {
             currentState = newState;
             stateTime = 0f;
         }
+        if (newState != KobotoState.Alive) {
+            StopRiding();
+        }
 
         switch (currentState) {
 
         case KobotoState.Alive:
-            rb.isKinematic = false;
-            ParentToTransform (defaultParent);
+            if (carrier == null) {
+                rb.isKinematic = false;
+                ParentToTransform (defaultParent);
+            }
             break;
 
         case KobotoState.Asleep:
@@ -408,6 +485,10 @@ public class Koboto : KobotoMonoRigidbody {
 
     public float GetSpeed() {
         return sensors.velocity.magnitude;
+    }
+
+    public Vector3 GetVelocity() {
+        return sensors.velocity;
     }
 
     public void GetCameraInfo(out Vector3 focus, out float dist, out float tilt)
@@ -441,7 +522,12 @@ public class Koboto : KobotoMonoRigidbody {
 
         switch (currentState) {
         case KobotoState.Alive:
-            SetMoveForceFromInput();
+            if (carrier != null) {
+                // Carried: keep the sensors current for the tools, but apply no forces.
+                sensors.UpdateAll(kobotoTransform, activeCollider);
+            } else {
+                SetMoveForceFromInput();
+            }
             if (levelBoundsSet && !levelBounds.Contains(transform.position)) {
                 Kill(KobotoDeath.Lost, null);
             }
@@ -518,12 +604,10 @@ public class Koboto : KobotoMonoRigidbody {
         {
             if (!moveForce.airForcesSet)
             {
-                float alignToGroundStartDist = Mathf.Min(0.75f + 0.25f * sensors.velocity.magnitude, 3f);
-                const float alignToGroundEndDist = 0.5f;
-
-
-                const float alignToCeilingStartDist = 5f;
-                const float alignToCeilingEndDist = 2f;
+                float alignToGroundStartDist = Mathf.Min(0.75f + 0.25f * sensors.velocity.magnitude, parameters.alignToGroundMaxStartDist);
+                float alignToGroundEndDist = parameters.alignToGroundEndDist;
+                float alignToCeilingStartDist = parameters.alignToCeilingStartDist;
+                float alignToCeilingEndDist = parameters.alignToCeilingEndDist;
 
                 float speed = sensors.velocity.magnitude;
 

@@ -10,7 +10,8 @@ public enum EAttachmentType {
     Propellor,
     Parachute,
     Hammer,
-    Jetpack
+    Jetpack,
+    Catapult
 }
 
 public enum EAttachmentTarget {
@@ -18,7 +19,8 @@ public enum EAttachmentTarget {
     Bottom,
     Top,
     Front,
-    Jetpack
+    Jetpack,
+    Back
 }
 
 public enum EColliderType {
@@ -42,6 +44,10 @@ public static class Attachments  {
             templates[type] = template;
         }
 
+        if (template == null) {
+            Debug.LogError("No attachment prefab at Resources/Prefabs/Attachments/" + type);
+            return null;
+        }
         var attachmentObj = GameObject.Instantiate(template);
         return attachmentObj.GetComponent<AttachmentBase>();
 
@@ -60,6 +66,10 @@ public static class Attachments  {
             return EAttachmentTarget.Front;
         case EAttachmentType.Jetpack:
             return EAttachmentTarget.Jetpack;
+        case EAttachmentType.Catapult:
+            // The original mounted the catapult on the side opposite the hammer.
+            return EAttachmentTarget.Back;
+
             
         }
         
