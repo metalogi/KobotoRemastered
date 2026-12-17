@@ -11,7 +11,6 @@ GameObject:
   - component: {fileID: 400000}
   - component: {fileID: 3300000}
   - component: {fileID: 2300000}
-  - component: {fileID: 11100000}
   m_Layer: 0
   m_Name: springMesh
   m_TagString: Untagged
@@ -78,22 +77,6 @@ MeshRenderer:
   m_SortingLayerID: 0
   m_SortingLayer: 0
   m_SortingOrder: 0
---- !u!111 &11100000
-Animation:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 100000}
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Animation: {fileID: 7400000, guid: e64e31e5019344d848210ac5b0da5925, type: 3}
-  m_Animations:
-  - {fileID: 7400000, guid: e64e31e5019344d848210ac5b0da5925, type: 3}
-  m_WrapMode: 0
-  m_PlayAutomatically: 1
-  m_AnimatePhysics: 0
-  m_CullingType: 0
 --- !u!1 &100002
 GameObject:
   m_ObjectHideFlags: 0
@@ -142,3 +125,6 @@ MonoBehaviour:
   colliderType: 1
   alwaysAttached: 0
   onGroundTime: 0.1
+  coil: {fileID: 400000}
+  bounceSound: {fileID: 8300000, guid: 0964e596e40ea47af82800e75325daae, type: 3}
+  bounceVolume: 1

@@ -5,7 +5,22 @@ using UnityEngine;
 // Bounces the creature on landing (original Juncore.js spring section): the first bounce from a
 // standing start is a fixed height, later bounces settle towards a preferred speed, and some
 // forward speed is kept. Landing on a loose physics object shoves it down.
+// The coil squashes on landing, holds while the spring charges, then stretches and wobbles back
+// as it launches, with the original "boing" (spring.wav, KobotoSounds.springBoing).
 public class AttachmentSpring : AttachmentBase {
+
+    [Header("Look and sound")]
+    [Tooltip("The coil mesh that squashes and stretches. Found automatically if empty.")]
+    public Transform coil;
+    [Tooltip("Coil height multiplier over time. Keys copied from the original spring model's Take 001; the second key is the squash held while charging.")]
+    public AnimationCurve squashStretch = DefaultSquashStretch();
+    [Tooltip("Played as the spring launches.")]
+    public AudioClip bounceSound;
+    [Range(0f, 1f)]
+    public float bounceVolume = 1f;
+
+    [Header("Bounce")]
+
 
     [Tooltip("Bounce speed the spring settles towards, in m/s.")]
     public float preferredBounceSpeed = 18f;
@@ -30,11 +45,99 @@ public class AttachmentSpring : AttachmentBase {
 
     Koboto owner;
 
+    AudioSource sound;
+    Vector3 coilRestPosition;
+    Vector3 coilRestScale;
+    float coilTop;
+    float animTime = -1f;   // < 0: coil at rest
+    bool holdSquash;
+
+    // Original keys (spring_fbx.fbx, Take 001, Lcl Scaling Y 0.01 at rest): squash, stretch, wobble, settle.
+    static AnimationCurve DefaultSquashStretch() {
+        var curve = new AnimationCurve(
+            new Keyframe(0f, 1f),
+            new Keyframe(0.042f, 0.4f),
+            new Keyframe(0.083f, 2.1f),
+            new Keyframe(0.125f, 0.6f),
+            new Keyframe(0.375f, 1.2f),
+            new Keyframe(0.542f, 1f));
+        for (int i = 0; i < curve.length; i++) {
+            curve.SmoothTangents(i, 0f);
+        }
+        return curve;
+    }
+
+    void Awake() {
+        if (coil == null) {
+            MeshFilter mf = GetComponentInChildren<MeshFilter>();
+            coil = mf != null ? mf.transform : null;
+        }
+        if (coil != null) {
+            coilRestPosition = coil.localPosition;
+            coilRestScale = coil.localScale;
+            MeshFilter mf = coil.GetComponent<MeshFilter>();
+            // The original model scales about the top of the coil, where it meets the creature.
+            coilTop = mf != null && mf.sharedMesh != null ? mf.sharedMesh.bounds.max.y : 0f;
+        }
+        if (bounceSound != null) {
+            sound = gameObject.AddComponent<AudioSource>();
+            sound.clip = bounceSound;
+            sound.playOnAwake = false;
+            sound.spatialBlend = 0f;
+            sound.volume = bounceVolume;
+        }
+    }
+
     public override void OnAttachToKoboto(Koboto koboto) {
         base.OnAttachToKoboto(koboto);
         owner = koboto;
         firstBounce = true;
     }
+
+    float SquashTime {
+        get { return squashStretch.length > 1 ? squashStretch[1].time : 0f; }
+    }
+
+    void Squash() {
+        if (!holdSquash) {
+            holdSquash = true;
+            animTime = 0f;
+        }
+    }
+
+    void Release(bool bounced) {
+        if (holdSquash) {
+            holdSquash = false;
+            animTime = Mathf.Max(animTime, SquashTime);
+        }
+        if (bounced && sound != null) {
+            sound.volume = bounceVolume;
+            sound.Play();
+        }
+    }
+
+    void Update() {
+        if (coil == null || animTime < 0f) {
+            return;
+        }
+        animTime += Time.deltaTime;
+        if (holdSquash) {
+            animTime = Mathf.Min(animTime, SquashTime);
+        }
+        float end = squashStretch.length > 0 ? squashStretch[squashStretch.length - 1].time : 0f;
+        float s = 1f;
+        if (!holdSquash && animTime >= end) {
+            animTime = -1f;
+        } else {
+            s = squashStretch.Evaluate(animTime);
+        }
+        Vector3 scale = coilRestScale;
+        scale.y *= s;
+        coil.localScale = scale;
+        // Keep the top of the coil fixed: only the bottom end moves.
+        coil.localPosition = coilRestPosition + coil.localRotation * new Vector3(0f, coilTop * coilRestScale.y * (1f - s), 0f);
+    }
+
 
     void PushLoosePhysicsObject(KobotoSensor sensors, Vector3 incoming) {
         Collider ground = sensors.localAboveGroundCollider;
@@ -79,12 +182,17 @@ public class AttachmentSpring : AttachmentBase {
             moveForce.airMove = Vector3.zero;
 
             moveForce.upRotation = Utils.TiltFromUpVector(sensors.groundNormal);
-      
+
+            if (charging) {
+                Squash();
+            }
 
             if (charging && sensors.onGroundTime >= onGroundTime) {
                 // Bounce!
                 charging = false;
                 firstBounce = false;
+                Release(true);
+
 
                 moveForce.airMove = sensors.upVector * bounceVelNormal + sensors.groundForward * bounceVelTangent;
                 moveForce.forceMode = ForceMode.VelocityChange;
@@ -98,7 +206,9 @@ public class AttachmentSpring : AttachmentBase {
 
             }
         } else {
+            Release(false);
             moveForce.airMoveResponse = 1.5f;
+
             moveForce.airTiltResponse = 0.8f;
           
         }
