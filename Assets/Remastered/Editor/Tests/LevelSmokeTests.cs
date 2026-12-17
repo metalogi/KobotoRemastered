@@ -25,6 +25,29 @@ public class LevelSmokeTests
 
     static readonly int[] World1Levels = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 };
 
+    // The world map numbers its houses (LevelSelector) in hierarchy order, so it needs one per live
+    // level, and no leftover original LevelSelectButton objects should still be showing.
+    [Test]
+    public void World1MapHasAHouseForEveryLiveLevel()
+    {
+        EditorSceneManager.OpenScene("Assets/Remastered/Scenes/World1_Map.unity");
+        var gameData = Resources.Load<GameData>("GameData/GameData");
+        int liveLevels = gameData.worldData.First(w => w.live).levelData.Count(l => l.live);
+
+        var map = Object.FindFirstObjectByType<WorldMap>();
+        var houses = map.GetComponentsInChildren<LevelSelector>(true);
+        Assert.AreEqual(liveLevels, houses.Length, "Houses on the World 1 map");
+        for (int i = 0; i < houses.Length; i++)
+        {
+            Assert.AreEqual("Level" + (i + 1).ToString("00"), houses[i].name, "House order");
+        }
+
+        var visibleOriginalButtons = Object.FindObjectsByType<Transform>(FindObjectsSortMode.None)
+            .Where(t => System.Text.RegularExpressions.Regex.IsMatch(t.name, @"^l\d+$"))
+            .Select(t => t.name).ToArray();
+        Assert.IsEmpty(visibleOriginalButtons, "Original level buttons still active");
+    }
+
     [UnityTest]
     public IEnumerator World1LevelLoadsAndRuns([ValueSource(nameof(World1Levels))] int level)
     {
@@ -55,6 +78,10 @@ public class LevelSmokeTests
 
         Report(level, SceneManager.GetActiveScene());
         Capture(level);
+
+        // Gravity must come from Resources/Settings/PhysicsSettings, not the project default.
+        Assert.IsNotNull(PhysicsSettings.Instance, "PhysicsSettings asset not found");
+        Assert.AreEqual(PhysicsSettings.Instance.gravity, Physics.gravity.y, 0.001f, "Gravity was not applied from PhysicsSettings");
 
         yield return new ExitPlayMode();
     }

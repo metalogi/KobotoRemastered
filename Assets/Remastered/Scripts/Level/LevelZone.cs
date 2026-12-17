@@ -46,7 +46,6 @@ public class LevelZone : KobotoMono {
         bool inZone = Test(testPoint, ref pointInZone);
         if (inZone)
         {
-            Debug.Log("In zone: " + pointInZone);
             UpdateSensor(kSense, pointInZone);
         }
         return inZone;

@@ -70,13 +70,28 @@ public class Level : KobotoMono {
         }
     }
 
-    T FindTaggedInScene<T>(string tag) {
-        GameObject obj = GameObject.FindWithTag(tag);
-        if (obj == null)
+    // Several objects can share a tag (Level 10's camera has a child 'BlurForeground' also tagged
+    // K_GAMECAM), and FindWithTag returns any of them, in an order that differs between the editor
+    // and builds. Pick a tagged object that has the component, preferring one in this level's scene.
+    T FindTaggedInScene<T>(string tag) where T : Component {
+        GameObject[] tagged = GameObject.FindGameObjectsWithTag(tag);
+        T fallback = null;
+        foreach (GameObject obj in tagged)
         {
-            Debug.LogError("No object with tag: " + tag);
+            T component = obj.GetComponent<T>();
+            if (component == null) continue;
+            if (obj.scene == gameObject.scene) return component;
+            if (fallback == null) fallback = component;
         }
-        return obj.GetComponent<T>();
+        if (fallback == null)
+        {
+            if (tagged.Length == 0)
+                Debug.LogError("Level '" + gameObject.scene.name + "' has no object tagged '" + tag + "'");
+            else
+                Debug.LogError("Level '" + gameObject.scene.name + "': no object tagged '" + tag + "' has a " + typeof(T).Name
+                    + " (tagged: " + string.Join(", ", System.Array.ConvertAll(tagged, o => o.name)) + ")");
+        }
+        return fallback;
     }
 
     protected override void Init(EGameState gameState) 
@@ -104,6 +119,11 @@ public class Level : KobotoMono {
             {
                 levelZones.Add(zone);
             }
+        }
+        if (worldZone == null)
+        {
+            Debug.LogError("Level '" + gameObject.scene.name + "' has no LevelZoneWorld; the camera bounds cannot be set. Add a LevelZoneWorld under the Level object.");
+            return;
         }
         levelBounds = worldZone.GetBounds();
         cameraController.SetCameraForbiddenZones(worldZone, cameraZones);

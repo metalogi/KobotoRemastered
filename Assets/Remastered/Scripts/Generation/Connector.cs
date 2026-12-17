@@ -189,10 +189,6 @@ public class Connector : MonoBehaviour
             Vector3 leftScale = parentLeft.lossyScale;
             Vector3 rightScale = parentRight.lossyScale;
 
-            Debug.Log("leftparent position " + parentLeft.position);
-            Debug.Log("leftparent scale " + leftScale);
-            Debug.Log("boundingBoxCenter: " + leftBB.center);
-            Debug.Log("boundingBoxExtents: " + leftBB.extents);
 
 
             //find parent edges
@@ -382,12 +378,10 @@ public class Connector : MonoBehaviour
     public Vector3 GetSurfaceTangent(float u) 
     {
 
-        Debug.Log("SurfaceTangent u=  " + u);
         if (u > 0.95f) return parentRight.TransformDirection(new Vector3(1,0,0));
         if (u< 0.05f) return parentLeft.TransformDirection(new Vector3(1,0,0));
 
         Debug.DrawLine(GetSurfacePoint(u+0.05f), GetSurfacePoint(u), Color.blue);
-        Debug.Log((GetSurfacePoint(u+0.05f) - GetSurfacePoint(u)).normalized);
         return (GetSurfacePoint(u+0.05f) - GetSurfacePoint(u)).normalized;
     }
 

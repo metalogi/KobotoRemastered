@@ -16,7 +16,6 @@ public class LevelZoneCameraForbidden : LevelZone
             cam.inForbiddenZone = true;
             float vPos = (1f - Mathf.Clamp(relPos.y, 0, 1f));
             cam.forbiddenStrength = Mathf.Lerp(strengthMin, strengthMax, vPos);
-            Debug.Log("Forbidden: " + cam.forbiddenStrength);
 
             cam.forbiddenDirection = -transform.up;
             cam.forbiddenExit = pos + transform.up * vPos * extentVPos;

@@ -32,11 +32,37 @@ public class AppController : MonoBehaviour {
     Scene currentMapScene;
 
     void Start(){
+        if (GetComponent<LevelListMenu>() == null) gameObject.AddComponent<LevelListMenu>();
+        if (GetComponent<PhysicsDebugPanel>() == null) gameObject.AddComponent<PhysicsDebugPanel>();
+
         GameEvents.AddGameStateEnteredListener(GameStateEnteredListener);
 
         GameEvents.AddListener<BonusTokenData>(EGameEvent.CollectedBonusToken, OnCollectedBonusToken);
       
         LoadWorldMap(1);
+
+        int autoWorld, autoLevel;
+        if (TryGetPlayLevelArgument(out autoWorld, out autoLevel)) {
+            StartCoroutine(PlayLevelWhenReady(autoWorld, autoLevel));
+        }
+    }
+
+    // "-play-level <world> <level>" on the command line opens that level once the map has loaded
+    // (for automated checks of player builds).
+    static bool TryGetPlayLevelArgument(out int world, out int level) {
+        world = level = 0;
+        string[] args = System.Environment.GetCommandLineArgs();
+        int i = System.Array.IndexOf(args, "-play-level");
+        return i >= 0 && i + 2 < args.Length && int.TryParse(args[i + 1], out world) && int.TryParse(args[i + 2], out level);
+    }
+
+    IEnumerator PlayLevelWhenReady(int world, int level) {
+        yield return null;
+        while (inTransition) {
+            yield return null;
+        }
+        Debug.Log("Command line: playing world " + world + " level " + level);
+        PlayLevel(world, level);
     }
         
     public void LoadWorldMap(int world) {
@@ -44,9 +70,23 @@ public class AppController : MonoBehaviour {
             // set current world, and level to last unlocked in that world
             ProgressManager.instance.SetCurrentLevelToLastUnlockedInWorld(world);
         }
-        string scenePath = sceneRoot + "World" + world.ToString("0") + "_Map";
+        string scenePath = WorldMapScenePath(world);
+        if (!Application.CanStreamedLevelBeLoaded(FullPath(scenePath))) {
+            // Only World 1 has a map scene so far; use it for every world until the others are built.
+            Debug.LogWarning("No map scene for world " + world + " in the build; showing the World 1 map");
+            scenePath = WorldMapScenePath(1);
+        }
         StartCoroutine(TransitionToScene(scenePath, EGameState.Unloaded));
-      
+    }
+
+    string WorldMapScenePath(int world) {
+        return sceneRoot + "World" + world.ToString("0") + "_Map";
+    }
+
+    // Starts a level and makes it the current one for progress tracking.
+    public void PlayLevel(int world, int level) {
+        ProgressManager.instance.SetCurrentLevel(world, level);
+        LoadLevel(world, level);
     }
 
     public void LoadLevel(int world, int level) {
@@ -72,12 +112,15 @@ public class AppController : MonoBehaviour {
         case EGameState.LoadNextLevel:
 
             int currentWorld = ProgressManager.CurrentWorldNumber;
-            ProgressManager.instance.AdvanceToNextLevel();
-
-            if (ProgressManager.CurrentWorldNumber != currentWorld) {
-                // Load world select
+            if (!ProgressManager.instance.AdvanceToNextLevel()) {
+                // Finished the last level of the last world.
+                Debug.Log("Game complete");
+                LoadWorldMap(currentWorld);
+                LevelListMenu.ShowGameComplete();
+            } else if (ProgressManager.CurrentWorldNumber != currentWorld) {
+                // Crossed into a new world: show that world's map.
+                LoadWorldMap(ProgressManager.CurrentWorldNumber);
             } else {
-            
                 LoadLevel(ProgressManager.CurrentWorldNumber, ProgressManager.CurrentLevelNumber);
             }
             break;

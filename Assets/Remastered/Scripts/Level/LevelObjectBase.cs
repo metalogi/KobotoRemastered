@@ -99,7 +99,6 @@ public class LevelObjectBase : KobotoMono {
     }
 
     void OnTriggerEnter(Collider other) {
-        Debug.Log("Trigger enter");
         if (!isActive) {
             return;
         }
@@ -114,7 +113,6 @@ public class LevelObjectBase : KobotoMono {
     }
 
     void OnTriggerExit(Collider other) {
-        Debug.Log("Trigger exit");
         if (!isActive) {
             return;
         }

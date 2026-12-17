@@ -172,7 +172,8 @@ These are the earlier plan's Phases 2–4 and 6–7, kept for when the playable 
 
 ## Next steps
 
-1. Start Stage 2.
+1. Finish Stage 2: play the Windows build from the splash through level 10 by hand, and confirm progress survives a restart.
+2. Start Stage 3. Any gravity retuning of levels 1–10 can happen alongside.
 
 Done so far: baseline commit and tag `baseline-2019.1` (2026-11-10); the original runs in Unity 5.6 (2026-11-11), with the joint-drive fix (2026-11-15).
 
@@ -194,3 +195,16 @@ Unity 6 upgrade (2026-12-16), to 6000.4.4f1 directly:
 - **Level smoke test** added early (planned for Stage 4): `Assets/Remastered/Editor/Tests/LevelSmokeTests.cs` boots `Main`, loads each World 1 level through `AppController`, runs it for 4 seconds, and fails on any logged error or exception. Levels 1–10 all pass. Per level it also logs renderers without a mesh (0 in every level), `Animation` components with no clips (15–57 per level, empty legacy components left from the Unity 4 model import) and missing scripts (15–45 per level, the original `.js` components that Stage 4's shims will restore). Run it with `Unity.exe -batchmode -projectPath <project> -runTests -testPlatform EditMode -testFilter LevelSmokeTests -testResults <xml> -logFile <log>`. It creates a save file under `Application.persistentDataPath` if none exists.
 - Rendering check: the smoke test can save a screenshot of each level (set `KUBRIK_SMOKE_SHOTS` to a folder and run without `-nographics`). All ten levels render with no missing shaders. Clouds in levels 4 and 5 show edge-on as thin slivers; the original `Cloud` script that faced them to the camera was never ported.
 - Play-tested by Ed in the Unity 6 editor (2026-12-16): levels 1–10 mostly play correctly. Fixed along the way: bonus tokens showed as already collected in every level (G1, G2), Level 2's third token could not be collected, and there was no music because the mixer's Music group had been turned down to −44.3 dB in 2018 (G14).
+
+Stage 2 progress (2026-12-16):
+
+- Input: keyboard and gamepad work in player builds (I1).
+- Progression: P1–P5 fixed. Finishing a world's last level saves; the next world's first level unlocks; resume picks the right world; world and level numbers count live entries only; after a world's last level the next world's map loads, and after the very last level the level list says the game is finished.
+- Gameplay: G3, G8 and G9 fixed; G11's per-frame logging removed.
+- Gravity (D9): `Assets/Remastered/Resources/Settings/PhysicsSettings.asset` sets gravity (−9.08) before the first scene loads; `DynamicsManager` is also −9.08 to match. In the editor and development builds, F2 opens a panel with a slider, buttons for the original (−9.08) and old remaster (−15) values, and (editor only) *Save as default*; `[` and `]` change gravity by 0.25 while playing. Not retuned yet.
+- Level list: a *Levels (L)* button on the world map lists every live level by world, with completion and tokens collected. Development builds add *Play locked levels* and *Unlock all in save*.
+- Windows build: *Koboto ▸ Build Windows (development/release)*, or `-executeMethod BuildWindows.BuildDevelopment` in batch mode, writes `Builds/Windows/Koboto.exe` (about 170 MB). Two command-line options help automated checks: `-skip-splash` skips the Play button, and `-play-level <world> <level>` opens a level once the map has loaded.
+- Checked: the smoke test passes for levels 1–10 and now also asserts that gravity comes from the settings asset. The development build, started with `-play-level 1 N` for each of levels 1–10, loads each level, reaches the Play state and logs no exceptions in 15 seconds. That run found the Level 10 camera bug (see G9 in [06](06-known-issues.md)).
+- World 1 map: houses for levels 7–10 added and the original level buttons hidden (G15). When a wave adds World 1 levels beyond 10, add their houses with `MapHouseTool.AddHouses(n)` (it places each at the original button `l<n−1>`), and the map test will fail until they exist.
+- Ed played levels 1–10 at both −9.08 and −15: all still playable, so few levels relied on the higher gravity. Gravity stays at −9.08 and the retune is a polish pass rather than a blocker.
+- Not checked yet: playing the build by hand from the splash (input, finishing levels, saving across restarts).

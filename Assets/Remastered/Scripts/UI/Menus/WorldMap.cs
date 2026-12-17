@@ -61,8 +61,7 @@ public class WorldMap : KobotoMono {
     }
 
     public void PlayLevel(int levelNumber) {
-        ProgressManager.instance.SetCurrentLevel (ProgressManager.CurrentWorldNumber, levelNumber);
-        AppController.Instance.LoadLevel(ProgressManager.CurrentWorldNumber, levelNumber);
+        AppController.Instance.PlayLevel(ProgressManager.CurrentWorldNumber, levelNumber);
     }
 
     protected override void OnPointerDown (UnityEngine.EventSystems.PointerEventData eventData)

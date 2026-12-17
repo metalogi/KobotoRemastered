@@ -92,7 +92,6 @@ public class LevelObjectJetpackPickup : LevelObjectBase {
 
     void SetCanPickup(bool b)
     {
-        Debug.Log("Can pickup " + b);
         canPickup = b;
 
         if (canPickup)

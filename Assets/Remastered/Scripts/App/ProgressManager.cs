@@ -27,6 +27,7 @@ public class ProgressManager : MonoBehaviour {
     int currentLevelIndex;
 
     List<List<LevelProgress>> gameProgress;
+    List<WorldData> liveWorlds;
 
     #region saveFileContents
     [SerializeField]
@@ -78,14 +79,15 @@ public class ProgressManager : MonoBehaviour {
         }
 
         gameProgress = new List<List<LevelProgress>>();
-        //savedLevelsProgress = new List<LevelProgress>();
-        
+        liveWorlds = new List<WorldData>();
+
         foreach(var world in gameData.worldData)
         {
             if (!world.live) continue;
 
             var worldProgress = new List<LevelProgress>();
             gameProgress.Add(worldProgress);
+            liveWorlds.Add(world);
 
             foreach (var level in world.levelData)
             {
@@ -93,6 +95,7 @@ public class ProgressManager : MonoBehaviour {
 
                 var levelProgress = new LevelProgress();
                 levelProgress.levelUID = level.levelUID;
+                levelProgress.scenePath = level.scenePath;
                 levelProgress.bonusTokens = new bool[3];
 
                 worldProgress.Add(levelProgress);
@@ -146,16 +149,16 @@ public class ProgressManager : MonoBehaviour {
                 gameBeaten = true;
             } else {
                 worldsUnlocked[currentWorldIndex + 1] = true;
-                LevelProgress firstLevelNextWorldProgress = gameProgress[currentWorldIndex + 1][1];
+                LevelProgress firstLevelNextWorldProgress = gameProgress[currentWorldIndex + 1][0];
                 firstLevelNextWorldProgress.unlocked = true;
 
                 WriteToSaveData(firstLevelNextWorldProgress.levelUID, (s) => s.unlocked = true);
             }
+        } else {
+            LevelProgress nextLevelProgress = gameProgress[currentWorldIndex][currentLevelIndex + 1];
+            nextLevelProgress.unlocked = true;
+            WriteToSaveData(nextLevelProgress.levelUID, (s) => s.unlocked = true);
         }
-
-        LevelProgress nextLevelProgress = gameProgress[currentWorldIndex][currentLevelIndex + 1];
-        nextLevelProgress.unlocked = true;
-        WriteToSaveData(nextLevelProgress.levelUID, (s) => s.unlocked = true);
         SaveToFile();
 
     }
@@ -203,17 +206,49 @@ public class ProgressManager : MonoBehaviour {
 
   
 
-    public void AdvanceToNextLevel() {
-        if (currentLevelIndex >= levelCounts[currentWorldIndex]-1) { 
+    // Moves to the next live level. Returns false at the end of the last world (nothing to advance to).
+    public bool AdvanceToNextLevel() {
+        if (currentLevelIndex >= levelCounts[currentWorldIndex]-1) {
             if (currentWorldIndex < worldCount - 1) {
-           
                 currentWorldIndex = currentWorldIndex + 1;
                 currentLevelIndex = 0;
+                return true;
             }
-           
-        } else {
-            currentLevelIndex++;
+            return false;
         }
+        currentLevelIndex++;
+        return true;
+    }
+
+    public bool GameBeaten {
+        get { return gameBeaten; }
+    }
+
+    // Debug: unlock every live level and world (does not mark anything passed).
+    public void UnlockAll() {
+        for (int w = 0; w < gameProgress.Count; w++) {
+            worldsUnlocked[w] = true;
+            foreach (var level in gameProgress[w]) {
+                level.unlocked = true;
+                WriteToSaveData(level.levelUID, (s) => s.unlocked = true);
+            }
+        }
+        SaveToFile();
+    }
+
+    public LevelProgress GetLevelProgress(int worldNumber, int levelNumber) {
+        if (WorldExists(worldNumber - 1, levelNumber - 1)) {
+            return gameProgress[worldNumber - 1][levelNumber - 1];
+        }
+        return null;
+    }
+
+    public string GetWorldName(int worldNumber) {
+        if (worldNumber >= 1 && worldNumber <= liveWorlds.Count) {
+            var world = liveWorlds[worldNumber - 1];
+            return string.IsNullOrEmpty(world.displayName) ? world.worldUID : world.displayName;
+        }
+        return "World " + worldNumber;
     }
 
     public string GetScenePath(int worldNumber, int levelNumber)
@@ -223,23 +258,18 @@ public class ProgressManager : MonoBehaviour {
 
         if (WorldExists(worldIndex, levelIndex))
         {
-            return gameData.worldData[worldIndex].levelData[levelIndex].scenePath;
+            return gameProgress[worldIndex][levelIndex].scenePath;
         }
 
         return null;
     }
 
+    // World and level numbers count live entries only (non-live worlds and levels are skipped),
+    // so check against gameProgress, which is built from the live entries.
     bool WorldExists(int worldIndex, int levelIndex)
     {
-
-        if (worldIndex >= 0 && worldIndex < gameData.worldData.Count)
-        {
-            if (levelIndex >= 0 && levelIndex < gameData.worldData[worldIndex].levelData.Count)
-            {
-                return true;
-            }
-        }
-        return false;
+        return worldIndex >= 0 && worldIndex < gameProgress.Count
+            && levelIndex >= 0 && levelIndex < gameProgress[worldIndex].Count;
     }
 
     public void SetCurrentLevel(int worldNumber, int levelNumber) {
@@ -265,7 +295,7 @@ public class ProgressManager : MonoBehaviour {
         currentWorldIndex = 0;
         currentLevelIndex = 0;
 
-        while (currentWorldIndex < (worldCount -1) && worldsUnlocked[currentLevelIndex + 1]) {
+        while (currentWorldIndex < (worldCount -1) && currentWorldIndex + 1 < worldsUnlocked.Length && worldsUnlocked[currentWorldIndex + 1]) {
             currentWorldIndex++;
         }
 
@@ -304,6 +334,15 @@ public class ProgressManager : MonoBehaviour {
 
             Debug.Log("Reading save file: " + jsonStr);
             JsonUtility.FromJsonOverwrite(jsonStr, this);
+
+            if (savedLevelsData == null) savedLevelsData = new SavedLevelDictionary();
+            if (playerStats == null) playerStats = new SerializableDictionaryOfStringAndInt();
+            if (worldsUnlocked == null || worldsUnlocked.Length < worldCount) {
+                var grown = new bool[worldCount];
+                if (worldsUnlocked != null) worldsUnlocked.CopyTo(grown, 0);
+                worldsUnlocked = grown;
+            }
+            worldsUnlocked[0] = true;
 
             foreach (var kvp in savedLevelsData)
             {
@@ -360,6 +399,7 @@ public class ProgressManager : MonoBehaviour {
 
 public class LevelProgress {
     public string levelUID;
+    public string scenePath;
     public bool unlocked;
     public bool passed;
     public bool[] bonusTokens = new bool[3];

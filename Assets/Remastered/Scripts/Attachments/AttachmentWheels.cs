@@ -21,7 +21,6 @@ public class AttachmentWheels : AttachmentBase {
 
         foreach (var spoke in spokeTransforms)
         {
-            Debug.Log("Rotating wheel: " + wheelSpeed);
             spoke.Rotate(Vector3.right, wheelSpeed * Time.fixedDeltaTime);
         }
 

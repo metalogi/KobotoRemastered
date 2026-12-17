@@ -5,6 +5,13 @@ using UnityEngine.SceneManagement;
 
 public class SimpleSplash : MonoBehaviour {
 
+    // "-skip-splash" on the command line goes straight to the main scene (for automated checks).
+    void Start() {
+        if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-skip-splash") >= 0) {
+            LoadMain();
+        }
+    }
+
     public void LoadMain() {
         SceneManager.LoadScene ("Main");
     }

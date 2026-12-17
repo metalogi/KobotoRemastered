@@ -195,6 +195,10 @@ public class Koboto : KobotoMonoRigidbody {
     public void JetpackButtonPressed()
     {
         var jetpack = GetAttachment<AttachmentJetpack>(EAttachmentType.Jetpack);
+        if (jetpack == null) {
+            Debug.LogWarning("Jetpack button pressed but " + name + " has no jetpack attached");
+            return;
+        }
         jetpack.JetpackButtonPressed();
     }
 
@@ -237,6 +241,7 @@ public class Koboto : KobotoMonoRigidbody {
     public void RemoveAttachmentOfType(EAttachmentType type) {
         AttachmentBase attachment = null;
         if (currentAttachments.TryGetValue(type, out attachment)) {
+            attachment.OnRemoveFromKoboto(this);
             attachment.Remove();
             EAttachmentTarget target = Attachments.AttachmentTarget(type);
 
@@ -516,7 +521,6 @@ public class Koboto : KobotoMonoRigidbody {
                 float alignToGroundStartDist = Mathf.Min(0.75f + 0.25f * sensors.velocity.magnitude, 3f);
                 const float alignToGroundEndDist = 0.5f;
 
-                Debug.Log("align start " + alignToGroundStartDist);
 
                 const float alignToCeilingStartDist = 5f;
                 const float alignToCeilingEndDist = 2f;

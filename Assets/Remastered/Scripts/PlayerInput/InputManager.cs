@@ -48,10 +48,14 @@ public class InputManager : MonoBehaviour {
             module.Enable(false);
         }
 
-        #if (UNITY_EDITOR)
-        EnableInputType(EInputType.Keys, true);
-        EnableInputType(EInputType.Tilt, true);
-        #endif
+        // Keyboard/gamepad everywhere except phones; tilt on phones (and in the editor,
+        // where Unity Remote can supply it).
+        if (Application.isEditor || !Application.isMobilePlatform) {
+            EnableInputType(EInputType.Keys, true);
+        }
+        if (Application.isEditor || Application.isMobilePlatform) {
+            EnableInputType(EInputType.Tilt, true);
+        }
 	}
 	
     public void EnableInputType(EInputType type, bool e) {

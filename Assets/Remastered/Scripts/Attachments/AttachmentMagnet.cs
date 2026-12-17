@@ -31,7 +31,6 @@ public class AttachmentMagnet : AttachmentBase {
             float t = Mathf.Clamp01((magnetDist - sensors.localCeilingDist)/magnetDist);
             Vector3 magnetForce = sensors.upVector * Mathf.Lerp(magnetStrengthMin, magnetStrengthMax, t);
             moveForce.airMove += magnetForce;
-            Debug.Log("Magnet force: " + magnetForce);
         } else {
             lineRenderer.positionCount = 0;
             lineRenderer.enabled = false;

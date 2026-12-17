@@ -1,0 +1,147 @@
+using UnityEngine;
+
+// A plain list of every live level, grouped by world, shown over the world map.
+// Open it with the "Levels" button on the map or the L key; Escape closes it.
+// Development builds and the editor also get an "Unlock all" switch.
+public class LevelListMenu : MonoBehaviour {
+
+    static bool gameCompletePending;
+
+    bool visible;
+    bool showGameComplete;
+    bool unlockAllView;
+    Vector2 scroll;
+
+    // Called when the player finishes the last level of the last world.
+    public static void ShowGameComplete() {
+        gameCompletePending = true;
+    }
+
+    bool OnMap {
+        get {
+            return GameManager.Instance != null
+                && GameManager.Instance.currentState == EGameState.Unloaded
+                && ProgressManager.instance != null;
+        }
+    }
+
+    bool DebugAvailable {
+        get { return Application.isEditor || Debug.isDebugBuild; }
+    }
+
+    void Update() {
+        if (!OnMap) {
+            visible = false;
+            return;
+        }
+        if (gameCompletePending) {
+            gameCompletePending = false;
+            showGameComplete = true;
+            visible = true;
+        }
+        if (Input.GetKeyDown(KeyCode.L)) {
+            visible = !visible;
+        }
+        if (visible && Input.GetKeyDown(KeyCode.Escape)) {
+            visible = false;
+        }
+    }
+
+    void OnGUI() {
+        if (!OnMap) {
+            return;
+        }
+        GUIScale.Apply();
+        float w = GUIScale.Width;
+        float h = GUIScale.Height;
+
+        if (!visible) {
+            if (GUI.Button(new Rect(w - 130, 10, 120, 36), "Levels (L)")) {
+                visible = true;
+            }
+            return;
+        }
+
+        float panelW = Mathf.Min(520f, w - 40f);
+        float panelH = h - 40f;
+        GUILayout.BeginArea(new Rect((w - panelW) / 2f, 20f, panelW, panelH), GUIScale.Box);
+
+        GUILayout.BeginHorizontal();
+        GUILayout.Label("Levels");
+        GUILayout.FlexibleSpace();
+        if (GUILayout.Button("Close", GUILayout.Width(80))) {
+            visible = false;
+            showGameComplete = false;
+        }
+        GUILayout.EndHorizontal();
+
+        if (showGameComplete) {
+            GUILayout.Label("You have finished every level. Congratulations!");
+        }
+
+        if (DebugAvailable) {
+            GUILayout.BeginHorizontal();
+            unlockAllView = GUILayout.Toggle(unlockAllView, " Play locked levels (debug)");
+            if (GUILayout.Button("Unlock all in save", GUILayout.Width(150))) {
+                ProgressManager.instance.UnlockAll();
+                AppController.Instance.LoadWorldMap(ProgressManager.CurrentWorldNumber);
+            }
+            GUILayout.EndHorizontal();
+        }
+
+        scroll = GUILayout.BeginScrollView(scroll);
+        for (int world = 1; world <= ProgressManager.worldCount; world++) {
+            GUILayout.Space(6);
+            GUILayout.Label("World " + world + ": " + ProgressManager.instance.GetWorldName(world));
+
+            int levels = ProgressManager.levelCounts[world - 1];
+            const int perRow = 5;
+            for (int row = 0; row < levels; row += perRow) {
+                GUILayout.BeginHorizontal();
+                for (int level = row + 1; level <= Mathf.Min(row + perRow, levels); level++) {
+                    LevelButton(world, level);
+                }
+                GUILayout.FlexibleSpace();
+                GUILayout.EndHorizontal();
+            }
+        }
+        GUILayout.EndScrollView();
+        GUILayout.EndArea();
+    }
+
+    void LevelButton(int world, int level) {
+        LevelProgress progress = ProgressManager.instance.GetLevelProgress(world, level);
+        bool unlocked = progress != null && progress.unlocked;
+        bool playable = unlocked || unlockAllView;
+
+        string label = world + "-" + level;
+        if (progress != null && progress.passed) {
+            label += " ✓";
+        }
+        int tokens = CountTokens(progress);
+        if (tokens > 0) {
+            label += "\n" + new string('*', tokens);
+        } else if (!unlocked) {
+            label += "\nlocked";
+        }
+
+        bool wasEnabled = GUI.enabled;
+        GUI.enabled = playable;
+        if (GUILayout.Button(label, GUILayout.Width(88), GUILayout.Height(44))) {
+            visible = false;
+            showGameComplete = false;
+            AppController.Instance.PlayLevel(world, level);
+        }
+        GUI.enabled = wasEnabled;
+    }
+
+    static int CountTokens(LevelProgress progress) {
+        int n = 0;
+        if (progress != null && progress.bonusTokens != null) {
+            foreach (bool t in progress.bonusTokens) {
+                if (t) n++;
+            }
+        }
+        return n;
+    }
+}
