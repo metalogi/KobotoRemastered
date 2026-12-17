@@ -172,9 +172,16 @@ These are the earlier plan's Phases 2–4 and 6–7, kept for when the playable 
 
 ## Next steps
 
-1. Copy the physics materials, `fireworks.js`, `Button.js` and the two music tracks into the repo.
-2. Write the GUID remap for the 33 models and run it over the 60 level scenes and the prefabs.
-3. Add the three missing levels to the build list.
-4. Upgrade directly to Unity 6.
+1. Upgrade directly to Unity 6 (6000.4.4f1 is installed at `G:/Unity/6000.4.4f1`).
+2. Play levels 1–10 in Unity 6 and check that the remapped meshes and animations appear.
 
 Done so far: baseline commit and tag `baseline-2019.1` (2026-11-10); the original runs in Unity 5.6 (2026-11-11), with the joint-drive fix (2026-11-15).
+
+Stage 1 progress (2026-12-16), before the engine upgrade:
+
+- Eight physics materials restored to `Assets/Original/Standard Assets/Physic Materials` with their original GUIDs. The Unity 4 files are binary, so their values were decoded and written as text assets. Unity 5+ has no anisotropic friction, so `Rubber`'s second friction direction is dropped. The project's default physics material is unchanged (the original used `Ice`, which would make every collider without a material frictionless).
+- `fireworks.js`, `Button.js` and the two missing music tracks copied in with their `.meta` files.
+- References to the 33 Maya models that have FBX files remapped with `tools/remap_maya_to_fbx.py` (194 scene and prefab files). Six FBX importers switched to Legacy animation because legacy `Animation` components play their clips. `level_missing_assets.py` now reports only the 13 models with no FBX, the butterfly per-wing clips, and prefab-source links that do not affect rendering.
+- `level08.unity` renamed to `Level08.unity`; the build list now holds levels 1–10 in order.
+- Removed the unused legacy Image Effects (`Standard Assets/Effects`, `Standard Assets/Editor`), `Assets/Original/Editor`, and eight unused packages (ads, analytics, collab, HLAPI, package-manager-ui, purchasing, timeline, XR legacy input helpers). Nothing referenced them.
+- Opened in Unity 2019.1 in batch mode: imports and compiles with no errors.

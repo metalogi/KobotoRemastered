@@ -920,7 +920,7 @@ MeshCollider:
   m_Convex: 0
   m_InflateMesh: 0
   m_SkinWidth: 0.01
-  m_Mesh: {fileID: 4300000, guid: ce4de641e1fb545ed8dbd49a08919dd7, type: 3}
+  m_Mesh: {fileID: 4300000, guid: a687c52c9a70f9b4f9ed05efcaec0c69, type: 3}
 --- !u!65 &65728003099393248
 BoxCollider:
   m_ObjectHideFlags: 1

@@ -621,9 +621,9 @@ Animation:
   m_GameObject: {fileID: 100010}
   m_Enabled: 1
   serializedVersion: 3
-  m_Animation: {fileID: 7400000, guid: a1efe46def35347c0be325fefcf4dfb0, type: 3}
+  m_Animation: {fileID: 7400000, guid: af6f49e9bab90224c8fa16d09f760689, type: 3}
   m_Animations:
-  - {fileID: 7400000, guid: a1efe46def35347c0be325fefcf4dfb0, type: 3}
+  - {fileID: 7400000, guid: af6f49e9bab90224c8fa16d09f760689, type: 3}
   m_WrapMode: 0
   m_PlayAutomatically: 0
   m_AnimatePhysics: 0
@@ -639,9 +639,9 @@ Animation:
   m_GameObject: {fileID: 100014}
   m_Enabled: 1
   serializedVersion: 3
-  m_Animation: {fileID: 7400000, guid: db3c7725b42164e00b1dac7141621d80, type: 3}
+  m_Animation: {fileID: 7400000, guid: 8551790cf8c14d24b95298cadfdf8016, type: 3}
   m_Animations:
-  - {fileID: 7400000, guid: db3c7725b42164e00b1dac7141621d80, type: 3}
+  - {fileID: 7400000, guid: 8551790cf8c14d24b95298cadfdf8016, type: 3}
   m_WrapMode: 0
   m_PlayAutomatically: 0
   m_AnimatePhysics: 0

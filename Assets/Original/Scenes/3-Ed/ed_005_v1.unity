@@ -13056,7 +13056,7 @@ MeshCollider:
   m_Convex: 0
   m_InflateMesh: 0
   m_SkinWidth: 0.01
-  m_Mesh: {fileID: 4300002, guid: 1e891ef5a3d7a419baa68a90595b7fa4, type: 3}
+  m_Mesh: {fileID: 4300002, guid: 0d288df3fcc6242438f77552ad4a25a1, type: 3}
 --- !u!23 &669
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -14178,9 +14178,9 @@ Animation:
   m_GameObject: {fileID: 712}
   m_Enabled: 1
   serializedVersion: 3
-  m_Animation: {fileID: 7400000, guid: 1e891ef5a3d7a419baa68a90595b7fa4, type: 3}
+  m_Animation: {fileID: 7400000, guid: 0d288df3fcc6242438f77552ad4a25a1, type: 3}
   m_Animations:
-  - {fileID: 7400000, guid: 1e891ef5a3d7a419baa68a90595b7fa4, type: 3}
+  - {fileID: 7400000, guid: 0d288df3fcc6242438f77552ad4a25a1, type: 3}
   m_WrapMode: 0
   m_PlayAutomatically: 0
   m_AnimatePhysics: 0

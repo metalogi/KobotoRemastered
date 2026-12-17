@@ -1078,7 +1078,7 @@ MeshCollider:
   m_Convex: 0
   m_InflateMesh: 0
   m_SkinWidth: 0.01
-  m_Mesh: {fileID: 4300000, guid: 64b9da2d833fc4593b040edd62748ffa, type: 3}
+  m_Mesh: {fileID: 4300000, guid: 53da30d288b2b7c42813f52dccc4d8d6, type: 3}
 --- !u!1002 &6400001
 EditorExtensionImpl:
   serializedVersion: 6
@@ -1095,7 +1095,7 @@ MeshCollider:
   m_Convex: 0
   m_InflateMesh: 0
   m_SkinWidth: 0.01
-  m_Mesh: {fileID: 4300004, guid: 64b9da2d833fc4593b040edd62748ffa, type: 3}
+  m_Mesh: {fileID: 4300004, guid: 53da30d288b2b7c42813f52dccc4d8d6, type: 3}
 --- !u!1002 &6400003
 EditorExtensionImpl:
   serializedVersion: 6
@@ -1112,7 +1112,7 @@ MeshCollider:
   m_Convex: 0
   m_InflateMesh: 0
   m_SkinWidth: 0.01
-  m_Mesh: {fileID: 4300006, guid: 64b9da2d833fc4593b040edd62748ffa, type: 3}
+  m_Mesh: {fileID: 4300006, guid: 53da30d288b2b7c42813f52dccc4d8d6, type: 3}
 --- !u!1002 &6400005
 EditorExtensionImpl:
   serializedVersion: 6
@@ -1129,7 +1129,7 @@ MeshCollider:
   m_Convex: 0
   m_InflateMesh: 0
   m_SkinWidth: 0.01
-  m_Mesh: {fileID: 4300012, guid: 64b9da2d833fc4593b040edd62748ffa, type: 3}
+  m_Mesh: {fileID: 4300012, guid: 53da30d288b2b7c42813f52dccc4d8d6, type: 3}
 --- !u!1002 &6400007
 EditorExtensionImpl:
   serializedVersion: 6
@@ -1146,7 +1146,7 @@ MeshCollider:
   m_Convex: 0
   m_InflateMesh: 0
   m_SkinWidth: 0.01
-  m_Mesh: {fileID: 4300010, guid: 64b9da2d833fc4593b040edd62748ffa, type: 3}
+  m_Mesh: {fileID: 4300010, guid: 53da30d288b2b7c42813f52dccc4d8d6, type: 3}
 --- !u!1002 &6400009
 EditorExtensionImpl:
   serializedVersion: 6
@@ -1163,7 +1163,7 @@ MeshCollider:
   m_Convex: 0
   m_InflateMesh: 0
   m_SkinWidth: 0.01
-  m_Mesh: {fileID: 4300008, guid: 64b9da2d833fc4593b040edd62748ffa, type: 3}
+  m_Mesh: {fileID: 4300008, guid: 53da30d288b2b7c42813f52dccc4d8d6, type: 3}
 --- !u!1002 &6400011
 EditorExtensionImpl:
   serializedVersion: 6
@@ -1180,7 +1180,7 @@ MeshCollider:
   m_Convex: 0
   m_InflateMesh: 0
   m_SkinWidth: 0.01
-  m_Mesh: {fileID: 4300002, guid: 64b9da2d833fc4593b040edd62748ffa, type: 3}
+  m_Mesh: {fileID: 4300002, guid: 53da30d288b2b7c42813f52dccc4d8d6, type: 3}
 --- !u!1002 &6400013
 EditorExtensionImpl:
   serializedVersion: 6

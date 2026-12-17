@@ -194,10 +194,10 @@ Animation:
   m_GameObject: {fileID: 100002}
   m_Enabled: 1
   serializedVersion: 3
-  m_Animation: {fileID: 7400000, guid: 8b3162c7924c841c2ac5ffa821eea0cb, type: 3}
+  m_Animation: {fileID: 7400000, guid: 817e860d57a72a548a55f90c56a224f0, type: 3}
   m_Animations:
-  - {fileID: 7400000, guid: 8b3162c7924c841c2ac5ffa821eea0cb, type: 3}
-  - {fileID: 7400000, guid: 8b3162c7924c841c2ac5ffa821eea0cb, type: 3}
+  - {fileID: 7400000, guid: 817e860d57a72a548a55f90c56a224f0, type: 3}
+  - {fileID: 7400000, guid: 817e860d57a72a548a55f90c56a224f0, type: 3}
   m_WrapMode: 0
   m_PlayAutomatically: 0
   m_AnimatePhysics: 0

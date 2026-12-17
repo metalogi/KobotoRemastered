@@ -2687,7 +2687,7 @@ MeshCollider:
   m_Convex: 0
   m_InflateMesh: 0
   m_SkinWidth: 0.01
-  m_Mesh: {fileID: 4300002, guid: 1e891ef5a3d7a419baa68a90595b7fa4, type: 3}
+  m_Mesh: {fileID: 4300002, guid: 0d288df3fcc6242438f77552ad4a25a1, type: 3}
 --- !u!23 &189
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -2977,9 +2977,9 @@ Animation:
   m_GameObject: {fileID: 240}
   m_Enabled: 1
   serializedVersion: 3
-  m_Animation: {fileID: 7400000, guid: 1e891ef5a3d7a419baa68a90595b7fa4, type: 3}
+  m_Animation: {fileID: 7400000, guid: 0d288df3fcc6242438f77552ad4a25a1, type: 3}
   m_Animations:
-  - {fileID: 7400000, guid: 1e891ef5a3d7a419baa68a90595b7fa4, type: 3}
+  - {fileID: 7400000, guid: 0d288df3fcc6242438f77552ad4a25a1, type: 3}
   m_WrapMode: 0
   m_PlayAutomatically: 0
   m_AnimatePhysics: 0
@@ -7187,9 +7187,9 @@ Animation:
   m_GameObject: {fileID: 395}
   m_Enabled: 1
   serializedVersion: 3
-  m_Animation: {fileID: 7400000, guid: b9ba7e497d36743baadc75a4ba2dbd61, type: 3}
+  m_Animation: {fileID: 7400000, guid: 9b855995f0d49c840b92f7ba2d58df8c, type: 3}
   m_Animations:
-  - {fileID: 7400000, guid: b9ba7e497d36743baadc75a4ba2dbd61, type: 3}
+  - {fileID: 7400000, guid: 9b855995f0d49c840b92f7ba2d58df8c, type: 3}
   m_WrapMode: 2
   m_PlayAutomatically: 0
   m_AnimatePhysics: 0
@@ -8056,7 +8056,7 @@ MeshCollider:
   m_Convex: 0
   m_InflateMesh: 0
   m_SkinWidth: 0.01
-  m_Mesh: {fileID: 4300002, guid: 1e891ef5a3d7a419baa68a90595b7fa4, type: 3}
+  m_Mesh: {fileID: 4300002, guid: 0d288df3fcc6242438f77552ad4a25a1, type: 3}
 --- !u!65 &413
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -8123,9 +8123,9 @@ Animation:
   m_GameObject: {fileID: 464}
   m_Enabled: 1
   serializedVersion: 3
-  m_Animation: {fileID: 7400000, guid: 1e891ef5a3d7a419baa68a90595b7fa4, type: 3}
+  m_Animation: {fileID: 7400000, guid: 0d288df3fcc6242438f77552ad4a25a1, type: 3}
   m_Animations:
-  - {fileID: 7400000, guid: 1e891ef5a3d7a419baa68a90595b7fa4, type: 3}
+  - {fileID: 7400000, guid: 0d288df3fcc6242438f77552ad4a25a1, type: 3}
   m_WrapMode: 0
   m_PlayAutomatically: 0
   m_AnimatePhysics: 0
