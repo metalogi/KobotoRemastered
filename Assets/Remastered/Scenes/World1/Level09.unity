@@ -165,7 +165,6 @@ GameObject:
   m_Component:
   - component: {fileID: 156}
   - component: {fileID: 231}
-  - component: {fileID: 435}
   - component: {fileID: 488}
   - component: {fileID: 425}
   - component: {fileID: 502}
@@ -1515,15 +1514,6 @@ MeshFilter:
 AudioListener:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 8100000, guid: 13586ece5a6ae44d88983c813af48363,
-    type: 3}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 58}
-  m_Enabled: 1
---- !u!92 &435
-Behaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 9200000, guid: 13586ece5a6ae44d88983c813af48363,
     type: 3}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}

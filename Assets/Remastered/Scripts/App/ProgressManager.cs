@@ -167,7 +167,7 @@ public class ProgressManager : MonoBehaviour {
         if (WorldExists(worldIndex, levelIndex))
         {
             var levelProgress = gameProgress[worldIndex][levelIndex];
-            return levelProgress.bonusTokens[index];
+            return index >= 0 && index < levelProgress.bonusTokens.Length && levelProgress.bonusTokens[index];
         }
         return false;
     }
@@ -179,9 +179,13 @@ public class ProgressManager : MonoBehaviour {
         if (WorldExists(worldIndex, levelIndex))
         {
             var levelProgress = gameProgress[worldIndex][levelIndex];
+            levelProgress.bonusTokens = BonusTokenArray.Grow(levelProgress.bonusTokens, index + 1);
             levelProgress.bonusTokens[index] = true;
 
-            WriteToSaveData(levelProgress.levelUID, (s) => s.bonusTokens[index] = true);
+            WriteToSaveData(levelProgress.levelUID, (s) => {
+                s.bonusTokens = BonusTokenArray.Grow(s.bonusTokens, index + 1);
+                s.bonusTokens[index] = true;
+            });
             SaveToFile();
         }
     }
@@ -365,11 +369,34 @@ public class LevelProgress {
         unlocked = from.unlocked;
         passed = from.passed;
 
-        for (int i=0; i<3; i++)
+        if (from.bonusTokens != null)
         {
-            bonusTokens[i] = from.bonusTokens[i];
+            bonusTokens = BonusTokenArray.Grow(bonusTokens, from.bonusTokens.Length);
+            for (int i = 0; i < from.bonusTokens.Length; i++)
+            {
+                bonusTokens[i] = from.bonusTokens[i];
+            }
         }
-        
+    }
+}
+
+// Levels have different numbers of bonus tokens, so the per-level arrays grow to fit the highest
+// index used. They start at three entries, which existing save files already have.
+public static class BonusTokenArray
+{
+    public static bool[] Grow(bool[] tokens, int length)
+    {
+        if (tokens == null)
+        {
+            return new bool[Mathf.Max(length, 3)];
+        }
+        if (tokens.Length >= length)
+        {
+            return tokens;
+        }
+        var grown = new bool[length];
+        tokens.CopyTo(grown, 0);
+        return grown;
     }
 }
 

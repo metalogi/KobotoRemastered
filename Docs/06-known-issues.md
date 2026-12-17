@@ -43,8 +43,8 @@ Severity: **A** blocks a playable device build or loses progress; **B** wrong be
 
 | # | Sev | Issue |
 |---|---|---|
-| G1 | B | `Level/LevelObjectBonusToken.cs:50` passes `CurrentWorldNumber` as both world and level when loading collected state, so every level in world 1 reads level 1's tokens. Saving uses the right numbers. |
-| G2 | B | Bonus tokens are hard-wired to three per level (`bool[3]`), and each token's `index` must be set by hand in the scene. Original levels have varying token counts. |
+| G1 | B | **Fixed 2026-12-16:** tokens now read the current level's record. Symptom seen in play-testing: tokens showed as already collected (the faded look) in every level, because the save file had level 1's first two tokens collected. `Level/LevelObjectBonusToken.cs:50` passes `CurrentWorldNumber` as both world and level when loading collected state, so every level in world 1 reads level 1's tokens. Saving uses the right numbers. |
+| G2 | B | **Fixed 2026-12-16:** each token's index is assigned at level start by position (left to right, then bottom to top, then name), and the per-level arrays grow to fit, so any number of tokens works and nothing is numbered by hand. Hand-set indices in scenes are ignored. Level 2's third token had never been converted (it had only the old `BonusToken.js`, so it showed but could not be collected); it now has the remastered component too, so Level 2 has three tokens as the original did. Bonus tokens are hard-wired to three per level (`bool[3]`), and each token's `index` must be set by hand in the scene. Original levels have varying token counts. |
 | G3 | B | `Koboto/Koboto.cs:237–246` — `RemoveAttachmentOfType` (the path used when the player toggles a tool off) destroys the tool without calling `OnRemoveFromKoboto`. `AttachmentParachute` relies on that call to reset the centre of mass, so removing an open parachute leaves the creature's centre of mass shifted 3 units up. |
 | G4 | B | Only `TreeGuy` exists as a remastered creature; `UpgradeLevel` assigns it to every spawn. Level 9 originally used `Rushton-Blue`. |
 | G5 | B | Multi-creature levels are not supported end to end: `Level.SelectKoboto` only ever selects the first creature and nothing lets the player switch; `LevelObjectHome.isOccupied` is never set to true, so two creatures can enter one house. |
@@ -56,6 +56,7 @@ Severity: **A** blocks a playable device build or loses progress; **B** wrong be
 | G11 | C | 68 `Debug.Log` calls, several in per-physics-step paths (`LevelZone.AffectKobotoSenses`, `LevelZoneWind`, `AttachmentMagnet`, trigger enter/exit, the wheel-spin loop, the ground-alignment code). Costly and noisy on device. |
 | G13 | B | Physics is not the original's. Gravity is −15 where the scaled original is −9.08; the timestep is 100 Hz where the original ran 25 Hz; the original's default `Ice` physics material is absent. Falls are about 29% quicker than in the original. May be deliberate — needs a decision before tuning (doc 03). |
 | G12 | C | Tool tuning values are constants inside methods (magnet 400/10/12, jetpack 350 thrust / 0.9 s, alignment distances), so they cannot be tuned per creature or from the inspector. |
+| G14 | B | **Fixed 2026-12-16.** No music, only sound effects. The `Music` group in `Audio/AudioMix.mixer` had been turned down to −44.3 dB (effectively silent) in a 2018 commit ("more jetpack"), apparently while working on the jetpack; it is back at 0 dB. Also, `MusicPlayer`'s fade worked out its step once from `Time.deltaTime`, so a zero first frame would have left a track silent; it now advances on unscaled time each frame. Found in play-testing after the Unity 6 upgrade, but not caused by it. |
 
 ## Scenes and content
 

@@ -7,7 +7,10 @@ public class LevelObjectBonusToken : LevelObjectBase {
     static Material defaultMaterial;
     static Material ghostMaterial;
 
-    public int index;
+    // Assigned at level start by position (left to right), so tokens never need numbering by hand.
+    // Scenes may still hold an old hand-set "index" value; it is ignored.
+    [System.NonSerialized]
+    public int index = -1;
 
     bool alreadyCollected;
     bool collected;
@@ -45,12 +48,37 @@ public class LevelObjectBonusToken : LevelObjectBase {
 
     void LoadCollectedState()
     {
+        if (index < 0)
+        {
+            index = PositionIndex();
+        }
+        alreadyCollected = false;
         if (ProgressManager.instance != null)
         {
-            alreadyCollected = ProgressManager.instance.GetBonusTokenCollected(ProgressManager.CurrentWorldNumber, ProgressManager.CurrentWorldNumber, index);
+            alreadyCollected = ProgressManager.instance.GetBonusTokenCollected(ProgressManager.CurrentWorldNumber, ProgressManager.CurrentLevelNumber, index);
         }
-        
+
         SetCollected(alreadyCollected);
+    }
+
+    // This token's place among the level's tokens, ordered by x, then y, then name.
+    int PositionIndex()
+    {
+        Vector3 p = transform.position;
+        int rank = 0;
+        foreach (var other in FindObjectsByType<LevelObjectBonusToken>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            if (other == this || other.gameObject.scene != gameObject.scene)
+            {
+                continue;
+            }
+            Vector3 q = other.transform.position;
+            if (q.x < p.x || (q.x == p.x && (q.y < p.y || (q.y == p.y && string.CompareOrdinal(other.name, name) < 0))))
+            {
+                rank++;
+            }
+        }
+        return rank;
     }
 
     void SetCollected(bool state)

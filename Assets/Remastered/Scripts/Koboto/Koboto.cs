@@ -99,7 +99,7 @@ public class Koboto : KobotoMonoRigidbody {
     KobotoParameters parameters;
 
     Collider activeCollider;
-    PhysicMaterial physMat;
+    PhysicsMaterial physMat;
     Vector3 colliderBaseCenter;
     Vector3 colliderBaseSize;
 
@@ -342,7 +342,7 @@ public class Koboto : KobotoMonoRigidbody {
         RemoveAttachmentOfType(EAttachmentType.Parachute);
         float drownStart = transform.position.y;
         rb.useGravity = false;
-        rb.drag = 3f;
+        rb.linearDamping = 3f;
       
 
         rb.centerOfMass += transform.up;
@@ -468,7 +468,7 @@ public class Koboto : KobotoMonoRigidbody {
 
         physMat.dynamicFriction = moveForce.dynamicFriction;
         physMat.staticFriction = moveForce.staticFriction;
-        rb.drag = moveForce.airDrag;
+        rb.linearDamping = moveForce.airDrag;
 
         rb.useGravity = moveForce.useGravity;
 

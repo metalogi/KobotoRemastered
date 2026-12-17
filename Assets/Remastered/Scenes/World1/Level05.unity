@@ -1239,7 +1239,6 @@ GameObject:
   m_Component:
   - component: {fileID: 159}
   - component: {fileID: 227}
-  - component: {fileID: 433}
   - component: {fileID: 468}
   - component: {fileID: 424}
   - component: {fileID: 511}
@@ -3450,14 +3449,6 @@ BoxCollider:
 AudioListener:
   m_ObjectHideFlags: 0
   m_PrefabParentObject: {fileID: 8100000, guid: 13586ece5a6ae44d88983c813af48363,
-    type: 2}
-  m_PrefabInternal: {fileID: 0}
-  m_GameObject: {fileID: 107}
-  m_Enabled: 1
---- !u!92 &433
-Behaviour:
-  m_ObjectHideFlags: 0
-  m_PrefabParentObject: {fileID: 9200000, guid: 13586ece5a6ae44d88983c813af48363,
     type: 2}
   m_PrefabInternal: {fileID: 0}
   m_GameObject: {fileID: 107}

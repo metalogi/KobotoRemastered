@@ -86,7 +86,6 @@ GameObject:
   - component: {fileID: 4925716941347468}
   - component: {fileID: 20122428738969164}
   - component: {fileID: 124603017652272924}
-  - component: {fileID: 92650026519609614}
   - component: {fileID: 114299767932924542}
   m_Layer: 0
   m_Name: EndCam
@@ -382,13 +381,6 @@ BoxCollider:
   serializedVersion: 2
   m_Size: {x: 30, y: 25, z: 30}
   m_Center: {x: -1.0965843, y: 12, z: -0.021362305}
---- !u!92 &92650026519609614
-Behaviour:
-  m_ObjectHideFlags: 1
-  m_PrefabParentObject: {fileID: 0}
-  m_PrefabInternal: {fileID: 100100000}
-  m_GameObject: {fileID: 1501948779861298}
-  m_Enabled: 1
 --- !u!95 &95500533773053918
 Animator:
   serializedVersion: 3

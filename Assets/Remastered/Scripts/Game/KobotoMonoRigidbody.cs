@@ -26,7 +26,7 @@ public class KobotoMonoRigidbody : KobotoMono {
         if (!paused && (toState == EGameState.Paused || toState == EGameState.Map)) {
             Debug.Log("Pausing");
             wasKinematic = rb.isKinematic;
-            pauseVelocity = rb.velocity;
+            pauseVelocity = rb.linearVelocity;
             pauseAngularVelocity = rb.angularVelocity;
             paused = true;
             rb.isKinematic = true;
@@ -41,7 +41,7 @@ public class KobotoMonoRigidbody : KobotoMono {
             Debug.Log("Unpauseing");
             rb.isKinematic = wasKinematic;
             if (!wasKinematic) {
-                rb.velocity = pauseVelocity;
+                rb.linearVelocity = pauseVelocity;
                 rb.angularVelocity = pauseAngularVelocity;
             }
             paused = false;

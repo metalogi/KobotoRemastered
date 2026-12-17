@@ -18,7 +18,7 @@ Written 2026-11-09 and revised 2026-11-10 from an audit of the repository (code,
 
 ## Headline findings
 
-1. **The project opens and compiles in Unity 2019.1.10f1** with warnings only (editor log, 2026-11-09, taken one commit before the current HEAD). One shader (`MetalRef`) fails to compile. The branch `unity2019-upgrade` now sits at the newest commit, `3e109e3`.
+1. **Update 2026-12-16: the project is now on Unity 6 (6000.4.4f1)**, compiles cleanly, and levels 1–10 pass a load-and-run smoke test (doc 07, Stage 1). The original finding: **the project opens and compiles in Unity 2019.1.10f1** with warnings only (editor log, 2026-11-09, taken one commit before the current HEAD). One shader (`MetalRef`) fails to compile. The branch `unity2019-upgrade` now sits at the newest commit, `3e109e3`.
 2. **Two codebases live side by side.** `Assets/Original` is the Unity 4 game: 187 UnityScript (`.js`) files that no longer compile in any Unity since 2018.2, plus the art, prefabs and 199 scenes. `Assets/Remastered` is a C# rewrite (100 scripts, ~7,600 lines) that reuses the original art and scene geometry. The remastered level scenes are the original scenes with new C# components added and the old `.js` components left behind as missing scripts.
 3. **The game is 60 levels** — three worlds of 20. All 60 scenes are in the repo; 10 are ported, 50 remain.
 4. **Only seven of the ten ported levels are in the build settings**, and several code paths would stop a real device build from being playable: tilt/keyboard input is only enabled inside `#if UNITY_EDITOR`, and level-completion bookkeeping throws on the last level of a world.

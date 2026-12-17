@@ -105,7 +105,6 @@ GameObject:
   - component: {fileID: 4775199909532154}
   - component: {fileID: 20622214936650420}
   - component: {fileID: 124977273778425766}
-  - component: {fileID: 92799018249631042}
   - component: {fileID: 81873562713477304}
   m_Layer: 0
   m_Name: Camera
@@ -314,13 +313,6 @@ AudioListener:
   m_PrefabInternal: {fileID: 100100000}
   m_GameObject: {fileID: 1924112590972232}
   m_Enabled: 0
---- !u!92 &92799018249631042
-Behaviour:
-  m_ObjectHideFlags: 1
-  m_PrefabParentObject: {fileID: 0}
-  m_PrefabInternal: {fileID: 100100000}
-  m_GameObject: {fileID: 1924112590972232}
-  m_Enabled: 1
 --- !u!114 &114228439323395654
 MonoBehaviour:
   m_ObjectHideFlags: 1

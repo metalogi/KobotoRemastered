@@ -65,7 +65,7 @@ AudioMixerSnapshotController:
   m_SnapshotID: 613642c3dcfb41744b2aa73acc171d1a
   m_FloatValues:
     35d8b2c3addf7634b845974d0abe22f2: 1.2
-    da33fbee38143a6449aa9990cad322c8: -44.3
+    da33fbee38143a6449aa9990cad322c8: 0
   m_TransitionOverrides: {}
 --- !u!243 &243668625420419278
 AudioMixerGroupController:

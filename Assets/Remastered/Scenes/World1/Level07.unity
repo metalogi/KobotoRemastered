@@ -1466,7 +1466,6 @@ GameObject:
   m_Component:
   - component: {fileID: 118}
   - component: {fileID: 169}
-  - component: {fileID: 315}
   - component: {fileID: 337}
   - component: {fileID: 305}
   - component: {fileID: 366}
@@ -2884,15 +2883,6 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
---- !u!92 &315
-Behaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 9200000, guid: 13586ece5a6ae44d88983c813af48363,
-    type: 3}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 46}
-  m_Enabled: 1
 --- !u!120 &336
 LineRenderer:
   m_ObjectHideFlags: 0

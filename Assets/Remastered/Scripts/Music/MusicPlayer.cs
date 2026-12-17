@@ -80,14 +80,15 @@ public class MusicPlayer : MonoBehaviour {
             fadeToSource.Play ();
         }
 
-        float dT = Time.deltaTime / fadeTime;
+        // Advance on real time each frame, so a fade still completes if game time is paused
+        // or the first frame after a scene load reports zero delta time.
         float t = 0;
         while (t < 1f) {
             fadeToSource.volume = t;
             if (oldSource != null) {
                 oldSource.volume = 1f - t;
             }
-            t += dT;
+            t += Time.unscaledDeltaTime / Mathf.Max(fadeTime, 0.0001f);
             yield return null;
         }
         fadeToSource.volume = 1f;

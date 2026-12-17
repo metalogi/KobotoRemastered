@@ -9,8 +9,8 @@ public class IntroCamEditor : Editor {
     public override void OnInspectorGUI() {
         base.OnInspectorGUI();
         if (GUILayout.Button("Build Spline")) {
-            var homes = FindObjectsOfType<LevelObjectHome>();
-            var level = FindObjectOfType<Level>();
+            var homes = FindObjectsByType<LevelObjectHome>(FindObjectsSortMode.None);
+            var level = FindFirstObjectByType<Level>();
 
             Vector3 startPoint = Vector3.zero;
             foreach (var home in homes) {

@@ -137,7 +137,7 @@ public class KSpline : AbstractLine  {
         if (line == null || !showLine) { 
             return;
         }
-        line.SetVertexCount(npoints);
+        line.positionCount = npoints;
         for (int i=0; i<npoints; i++) {
             line.SetPosition (i, splineLUT[i]);
         }

@@ -2088,7 +2088,6 @@ GameObject:
   m_Component:
   - component: {fileID: 167}
   - component: {fileID: 285}
-  - component: {fileID: 492}
   - component: {fileID: 537}
   - component: {fileID: 471}
   - component: {fileID: 566}
@@ -4844,15 +4843,6 @@ AudioListener:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 112}
   m_Enabled: 0
---- !u!92 &492
-Behaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 9200000, guid: 13586ece5a6ae44d88983c813af48363,
-    type: 3}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 112}
-  m_Enabled: 1
 --- !u!111 &495
 Animation:
   m_ObjectHideFlags: 0

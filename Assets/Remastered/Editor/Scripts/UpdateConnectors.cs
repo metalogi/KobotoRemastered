@@ -28,7 +28,7 @@ public class UpdateConnectors : ScriptableObject
     static void UpdateAll()
     {
 
-        Connector[] connectors = FindObjectsOfType<Connector>();
+        Connector[] connectors = FindObjectsByType<Connector>(FindObjectsSortMode.None);
         foreach (Connector con in connectors)
         {
             //con.Init();

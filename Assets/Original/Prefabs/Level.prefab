@@ -104,7 +104,6 @@ GameObject:
   m_Component:
   - component: {fileID: 400010}
   - component: {fileID: 2000000}
-  - component: {fileID: 9200000}
   - component: {fileID: 12400000}
   - component: {fileID: 8100000}
   - component: {fileID: 11400000}
@@ -428,13 +427,6 @@ AudioSource:
 --- !u!1002 &8200001
 EditorExtensionImpl:
   serializedVersion: 6
---- !u!92 &9200000
-Behaviour:
-  m_ObjectHideFlags: 1
-  m_PrefabParentObject: {fileID: 0}
-  m_PrefabInternal: {fileID: 100100000}
-  m_GameObject: {fileID: 100010}
-  m_Enabled: 1
 --- !u!1002 &9200001
 EditorExtensionImpl:
   serializedVersion: 6

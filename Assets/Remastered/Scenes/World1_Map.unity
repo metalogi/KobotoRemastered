@@ -180,7 +180,6 @@ GameObject:
   m_Component:
   - component: {fileID: 66}
   - component: {fileID: 1312}
-  - component: {fileID: 1310}
   - component: {fileID: 1308}
   - component: {fileID: 1306}
   - component: {fileID: 1304}
@@ -1497,13 +1496,6 @@ AudioListener:
   m_GameObject: {fileID: 96}
   m_Enabled: 1
 --- !u!124 &1308
-Behaviour:
-  m_ObjectHideFlags: 0
-  m_PrefabParentObject: {fileID: 0}
-  m_PrefabInternal: {fileID: 0}
-  m_GameObject: {fileID: 96}
-  m_Enabled: 1
---- !u!92 &1310
 Behaviour:
   m_ObjectHideFlags: 0
   m_PrefabParentObject: {fileID: 0}
@@ -3813,7 +3805,6 @@ GameObject:
   - component: {fileID: 627498740}
   - component: {fileID: 627498736}
   - component: {fileID: 627498739}
-  - component: {fileID: 627498738}
   - component: {fileID: 627498737}
   m_Layer: 0
   m_Name: MainCam
@@ -3865,13 +3856,6 @@ AudioListener:
   m_PrefabInternal: {fileID: 0}
   m_GameObject: {fileID: 627498735}
   m_Enabled: 1
---- !u!92 &627498738
-Behaviour:
-  m_ObjectHideFlags: 0
-  m_PrefabParentObject: {fileID: 0}
-  m_PrefabInternal: {fileID: 0}
-  m_GameObject: {fileID: 627498735}
-  m_Enabled: 1
 --- !u!124 &627498739
 Behaviour:
   m_ObjectHideFlags: 0
@@ -3902,7 +3886,6 @@ GameObject:
   - component: {fileID: 646344522}
   - component: {fileID: 646344527}
   - component: {fileID: 646344526}
-  - component: {fileID: 646344525}
   - component: {fileID: 646344523}
   m_Layer: 0
   m_Name: CloseCam
@@ -3936,13 +3919,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   targetOffset: {x: 12.4, y: 1.59, z: -4}
---- !u!92 &646344525
-Behaviour:
-  m_ObjectHideFlags: 0
-  m_PrefabParentObject: {fileID: 0}
-  m_PrefabInternal: {fileID: 0}
-  m_GameObject: {fileID: 646344521}
-  m_Enabled: 1
 --- !u!124 &646344526
 Behaviour:
   m_ObjectHideFlags: 0
@@ -4947,7 +4923,6 @@ GameObject:
   - component: {fileID: 2126482135}
   - component: {fileID: 2126482134}
   - component: {fileID: 2126482133}
-  - component: {fileID: 2126482132}
   - component: {fileID: 2126482130}
   m_Layer: 0
   m_Name: DragCam
@@ -4967,13 +4942,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7c0558428c8144a1b90ec199d40c857a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
---- !u!92 &2126482132
-Behaviour:
-  m_ObjectHideFlags: 0
-  m_PrefabParentObject: {fileID: 0}
-  m_PrefabInternal: {fileID: 0}
-  m_GameObject: {fileID: 2126482129}
-  m_Enabled: 1
 --- !u!124 &2126482133
 Behaviour:
   m_ObjectHideFlags: 0

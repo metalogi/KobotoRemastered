@@ -15,7 +15,7 @@ public class CustomInspector_LevelObject : Editor {
     public override void OnInspectorGUI() {
         base.OnInspectorGUI ();
         serializedObject.Update();  
-        stateMaskProperty.intValue = (int)(EGameState)EditorGUILayout.EnumMaskPopup("Active states" , (EGameState)stateMaskProperty.intValue);
+        stateMaskProperty.intValue = (int)(EGameState)EditorGUILayout.EnumFlagsField("Active states" , (EGameState)stateMaskProperty.intValue);
         serializedObject.ApplyModifiedProperties();
     }
 }
