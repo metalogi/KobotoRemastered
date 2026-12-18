@@ -137,6 +137,19 @@ public class Koboto : KobotoMonoRigidbody {
     // Set while this creature is carried by another (magnet link); see RideOn.
     Koboto carrier;
 
+    // Walkable ground touched in the last physics step (from collision contacts), for righting a
+    // creature that has come to rest on its side or edge, where the down probe cannot see the ground.
+    bool touchingGround;
+    Vector3 touchingGroundNormal;
+    bool touchedGroundThisStep;
+    Vector3 touchedGroundNormal;
+    bool touchingWall;
+    bool touchedWallThisStep;
+    // Ground steeper than this is a wall, and leaning on it is not lying on it.
+    const float MaxWalkableAngle = 60f;
+    // Further than this from the ground's normal while touching it, the creature rights itself.
+    const float ToppledAngle = 20f;
+
     protected override void Init(EGameState gameState) {
         parameters = GetComponent<KobotoParameters>();
         soundPlayer = GetComponent<KobotoSoundPlayer> ();
@@ -520,6 +533,13 @@ public class Koboto : KobotoMonoRigidbody {
 
         cameraPivotOffset = Vector3.Lerp(cameraPivotOffset, cameraPivotOffsetTarget, Time.fixedDeltaTime * 4.0f);
 
+        // Contacts reported after the last physics step.
+        touchingGround = touchedGroundThisStep;
+        touchingGroundNormal = touchedGroundNormal;
+        touchedGroundThisStep = false;
+        touchingWall = touchedWallThisStep;
+        touchedWallThisStep = false;
+
         switch (currentState) {
         case KobotoState.Alive:
             if (carrier != null) {
@@ -556,6 +576,7 @@ public class Koboto : KobotoMonoRigidbody {
         }
         
         ProcessMoveForce(moveForce, inputData, sensors, parameters);
+        RightIfToppled(moveForce, sensors);
 
         physMat.dynamicFriction = moveForce.dynamicFriction;
         physMat.staticFriction = moveForce.staticFriction;
@@ -668,6 +689,68 @@ public class Koboto : KobotoMonoRigidbody {
                    // moveForce.airMove = input.move * Vector3.forward * parameters.airMoveStrength;
                 }
             } 
+        }
+    }
+
+    // A creature touching walkable ground but tilted well off it (landed on its side or edge) is not
+    // "on the ground" to the sensors: the down probe points away from it, so the air rules apply, and
+    // with a tool that tilts to the input (the spring) holding a direction kept it propped on its edge.
+    // Here it turns to the ground's normal instead, ignoring the tilt input, until it is back on its
+    // feet. The original held the creature's rotation with a very stiff joint, so it never stayed down.
+    // In the air against a wall (the sensors can take a wall for a ceiling), holding towards it
+    // pinned the creature there at its tilted angle; it now turns upright and slides down.
+    void RightIfToppled(KobotoMoveForce moveForce, KobotoSensor sensors) {
+        if (sensors.onGround || (sensors.onCeiling && moveForce.alignToCeiling)) {
+            return;
+        }
+        if (touchingGround) {
+            if (Vector3.Angle(kobotoTransform.up, touchingGroundNormal) < ToppledAngle) {
+                return;
+            }
+            moveForce.upRotation = Utils.TiltFromUpVector(touchingGroundNormal);
+        } else if (touchingWall) {
+            moveForce.upRotation = Quaternion.identity;
+            moveForce.dynamicFriction = 0f;
+            moveForce.staticFriction = 0f;
+        } else {
+            return;
+        }
+        moveForce.tiltAngle = 0f;
+        moveForce.tiltStrength = 0f;
+    }
+
+    void OnCollisionEnter(Collision collision) {
+        RecordGroundContacts(collision);
+    }
+
+    void OnCollisionStay(Collision collision) {
+        RecordGroundContacts(collision);
+    }
+
+    void RecordGroundContacts(Collision collision) {
+        if (rb == null) {
+            return;
+        }
+        Vector3 centre = rb.worldCenterOfMass;
+        for (int i = 0; i < collision.contactCount; i++) {
+            ContactPoint contact = collision.GetContact(i);
+            Vector3 n = contact.normal;
+            // Make the normal point from the surface towards this creature.
+            if (Vector3.Dot(n, centre - contact.point) < 0f) {
+                n = -n;
+            }
+            float slope = Vector3.Angle(n, Vector3.up);
+            if (slope > MaxWalkableAngle) {
+                if (slope < 180f - MaxWalkableAngle) {
+                    touchedWallThisStep = true;
+                }
+                continue;
+            }
+            // Keep the flattest ground touched.
+            if (!touchedGroundThisStep || n.y > touchedGroundNormal.y) {
+                touchedGroundNormal = n;
+                touchedGroundThisStep = true;
+            }
         }
     }
 

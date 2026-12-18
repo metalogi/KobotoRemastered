@@ -163,8 +163,10 @@ public class AttachmentSpring : AttachmentBase {
                 charging = true;
                 Debug.Log("Land " + sensors.velocity);
 
-                landingRotation = Utils.TiltFromUpVector(sensors.upVector);
-                
+                // Stand up to the ground while charging, however it landed: holding the landing
+                // angle left it propped on its edge and bounced it off sideways.
+                landingRotation = Utils.TiltFromUpVector(sensors.groundNormal);
+
                 if (sensors.positionTrail.Count < 2 ) {
                     bounceVelNormal = preferredBounceSpeed * firstBounceFactor;
                     bounceVelTangent = 0f;

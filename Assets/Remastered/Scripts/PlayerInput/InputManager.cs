@@ -73,8 +73,12 @@ public class InputManager : MonoBehaviour {
         return data;
     }
 
+    // Added to the player's input; tests use it to hold a direction.
+    [System.NonSerialized]
+    public float simulatedMove;
+
     public void FixedUpdate() {
-        data.move = 0f;
+        data.move = simulatedMove;
 
         foreach (InputModule module in activeModules) {
             data.move += module.Read();
