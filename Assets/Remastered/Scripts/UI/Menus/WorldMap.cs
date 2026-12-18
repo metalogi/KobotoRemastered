@@ -42,10 +42,28 @@ public class WorldMap : KobotoMono {
     }
 
     public void Update() {
-        if (Input.GetMouseButtonUp(0)) {
-           // AppController.Instance.LoadLevel(ProgressManager.CurrentWorldNumber, ProgressManager.CurrentLevelNumber);
+        if (Input.GetKeyDown(KeyCode.Escape) && !LevelListMenu.IsOpenOrJustClosed) {
+            BackToWorldSelect();
         }
     }
+
+    // Back to the world select screen (the original map's back button), top left.
+    void OnGUI() {
+        if (LevelListMenu.IsOpenOrJustClosed) {
+            return;
+        }
+        GUIScale.Apply();
+        if (GUI.Button(new Rect(10, 10, 120, 36), "< Worlds")) {
+            BackToWorldSelect();
+        }
+    }
+
+    void BackToWorldSelect() {
+        if (AppController.Instance != null) {
+            AppController.Instance.LoadWorldSelect();
+        }
+    }
+
 
     public void SelectLevel(LevelSelector selector) {
         

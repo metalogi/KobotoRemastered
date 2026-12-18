@@ -8,6 +8,19 @@ using UnityEngine;
 public class LevelListMenu : MonoBehaviour {
 
     static bool gameCompletePending;
+    static LevelListMenu instance;
+    static int escapeFrame = -1;
+
+    // True while the list is open, or if Escape closed it this frame (so the map's own Escape
+    // handling does not also act on the same key press).
+    public static bool IsOpenOrJustClosed {
+        get { return (instance != null && instance.visible) || escapeFrame == Time.frameCount; }
+    }
+
+    void Awake() {
+        instance = this;
+    }
+
 
     bool visible;
     bool showGameComplete;
@@ -25,7 +38,9 @@ public class LevelListMenu : MonoBehaviour {
         get {
             return GameManager.Instance != null
                 && GameManager.Instance.currentState == EGameState.Unloaded
-                && ProgressManager.instance != null;
+                && ProgressManager.instance != null
+                && AppController.Instance != null && !AppController.Instance.OnWorldSelect;
+
         }
     }
 
@@ -48,7 +63,9 @@ public class LevelListMenu : MonoBehaviour {
         }
         if (visible && Input.GetKeyDown(KeyCode.Escape)) {
             visible = false;
+            escapeFrame = Time.frameCount;
         }
+
     }
 
     void OnGUI() {

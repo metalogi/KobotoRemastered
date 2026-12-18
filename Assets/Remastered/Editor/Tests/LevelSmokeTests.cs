@@ -91,6 +91,12 @@ public class LevelSmokeTests
     // device, so run without -nographics. Screen-space overlay UI is not included.
     static void Capture(int level)
     {
+        Capture(string.Format("World1_Level{0:00}.png", level));
+    }
+
+    // Also used by WorldSelectTests.
+    internal static void Capture(string fileName)
+    {
         string dir = System.Environment.GetEnvironmentVariable("KUBRIK_SMOKE_SHOTS");
         if (string.IsNullOrEmpty(dir) || SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null)
             return;
@@ -112,7 +118,7 @@ public class LevelSmokeTests
         tex.ReadPixels(new Rect(0, 0, rt.width, rt.height), 0, 0);
         tex.Apply();
         RenderTexture.active = prev;
-        System.IO.File.WriteAllBytes(System.IO.Path.Combine(dir, string.Format("World1_Level{0:00}.png", level)), tex.EncodeToPNG());
+        System.IO.File.WriteAllBytes(System.IO.Path.Combine(dir, fileName), tex.EncodeToPNG());
         Object.DestroyImmediate(tex);
         rt.Release();
         Object.DestroyImmediate(rt);

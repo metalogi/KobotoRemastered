@@ -12,6 +12,9 @@ EditorBuildSettings:
     path: Assets/Remastered/Scenes/Main.unity
     guid: 1f9d53060e8a2471c99283284a7b7821
   - enabled: 1
+    path: Assets/Remastered/Scenes/WorldSelect.unity
+    guid: 89cccaa112653344190de421f6ea50c5
+  - enabled: 1
     path: Assets/Remastered/Scenes/World1_Map.unity
     guid: a9c281a76b4684247bae6adf61546d4b
   - enabled: 1

@@ -43,6 +43,11 @@ public class ProgressManager : MonoBehaviour {
 
     #endregion
 
+    // A world unlocked by the level just finished, not yet shown opening on the world select
+    // screen (0: none). Not saved: the unlock plays once, straight after the level.
+    int pendingWorldUnlock;
+
+
     public static void Init(bool forceNewGame) {
         if (instance != null) {
             return;
@@ -148,8 +153,12 @@ public class ProgressManager : MonoBehaviour {
             if (currentWorldIndex == worldCount - 1) {
                 gameBeaten = true;
             } else {
+                if (!worldsUnlocked[currentWorldIndex + 1]) {
+                    pendingWorldUnlock = currentWorldIndex + 2;
+                }
                 worldsUnlocked[currentWorldIndex + 1] = true;
                 LevelProgress firstLevelNextWorldProgress = gameProgress[currentWorldIndex + 1][0];
+
                 firstLevelNextWorldProgress.unlocked = true;
 
                 WriteToSaveData(firstLevelNextWorldProgress.levelUID, (s) => s.unlocked = true);
@@ -224,6 +233,31 @@ public class ProgressManager : MonoBehaviour {
         get { return gameBeaten; }
     }
 
+    // For the world select screen. World numbers count live worlds, as everywhere else; a world
+    // that is not live yet (no levels converted) is always locked.
+    public bool IsWorldUnlocked(int worldNumber) {
+        int i = worldNumber - 1;
+        return i >= 0 && i < gameProgress.Count && worldsUnlocked != null && i < worldsUnlocked.Length && worldsUnlocked[i];
+    }
+
+    // Returns the world that has just been unlocked and forgets it, so its unlock shows once.
+    public int TakePendingWorldUnlock() {
+        int world = pendingWorldUnlock;
+        pendingWorldUnlock = 0;
+        return world;
+    }
+
+    // Display name of any world in GameData by position, live or not (the world select screen
+    // shows worlds whose levels are not converted yet).
+    public static string GetAnyWorldName(int worldNumber) {
+        if (gameData != null && worldNumber >= 1 && worldNumber <= gameData.worldData.Count) {
+            var world = gameData.worldData[worldNumber - 1];
+            return string.IsNullOrEmpty(world.displayName) ? world.worldUID : world.displayName;
+        }
+        return "World " + worldNumber;
+    }
+
+
     // Debug: unlock every live level and world (does not mark anything passed).
     public void UnlockAll() {
         for (int w = 0; w < gameProgress.Count; w++) {
@@ -247,7 +281,9 @@ public class ProgressManager : MonoBehaviour {
             }
         }
         gameBeaten = false;
+        pendingWorldUnlock = 0;
         InitAsNewPlayer();
+
         SetCurrentLevelToLastUnlocked();
     }
 

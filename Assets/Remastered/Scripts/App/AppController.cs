@@ -31,6 +31,12 @@ public class AppController : MonoBehaviour {
 
     Scene currentMapScene;
 
+    public const string WorldSelectScenePath = sceneRoot + "WorldSelect";
+
+    // True while the world select screen is loaded (or loading).
+    public bool OnWorldSelect { get; private set; }
+
+
     void Start(){
         if (GetComponent<LevelListMenu>() == null) gameObject.AddComponent<LevelListMenu>();
         if (GetComponent<PhysicsDebugPanel>() == null) gameObject.AddComponent<PhysicsDebugPanel>();
@@ -38,8 +44,9 @@ public class AppController : MonoBehaviour {
         GameEvents.AddGameStateEnteredListener(GameStateEnteredListener);
 
         GameEvents.AddListener<BonusTokenData>(EGameEvent.CollectedBonusToken, OnCollectedBonusToken);
-      
-        LoadWorldMap(1);
+
+        LoadWorldSelect();
+
 
         int autoWorld, autoLevel;
         if (TryGetPlayLevelArgument(out autoWorld, out autoLevel)) {
@@ -87,8 +94,22 @@ public class AppController : MonoBehaviour {
         StartCoroutine(TransitionToScene(ToolTestScenePath, EGameState.Intro));
     }
 
+    // The world select screen (Scenes/WorldSelect, the original worldSelectScreen): the splash
+    // screen leads here, the map's back button returns here, and finishing a world comes back here
+    // to show the next world opening.
+    public void LoadWorldSelect() {
+        PlayingToolTestLevel = false;
+        if (!Application.CanStreamedLevelBeLoaded(FullPath(WorldSelectScenePath))) {
+            Debug.LogWarning("The world select scene is not in the build; showing the world map");
+            LoadWorldMap(ProgressManager.CurrentWorldNumber);
+            return;
+        }
+        StartCoroutine(TransitionToScene(WorldSelectScenePath, EGameState.Unloaded));
+    }
+
     public void LoadWorldMap(int world) {
         PlayingToolTestLevel = false;
+
         if (ProgressManager.CurrentWorldNumber != world) {
             // set current world, and level to last unlocked in that world
             ProgressManager.instance.SetCurrentLevelToLastUnlockedInWorld(world);
@@ -150,8 +171,9 @@ public class AppController : MonoBehaviour {
                 LoadWorldMap(currentWorld);
                 LevelListMenu.ShowGameComplete();
             } else if (ProgressManager.CurrentWorldNumber != currentWorld) {
-                // Crossed into a new world: show that world's map.
-                LoadWorldMap(ProgressManager.CurrentWorldNumber);
+                // Crossed into a new world: the world select screen shows it opening.
+                LoadWorldSelect();
+
             } else {
                 LoadLevel(ProgressManager.CurrentWorldNumber, ProgressManager.CurrentLevelNumber);
             }
@@ -173,8 +195,10 @@ public class AppController : MonoBehaviour {
         }
 
         inTransition = true;
-        
+        OnWorldSelect = scenePath == WorldSelectScenePath;
+
         yield return StartCoroutine(ShowLoadingScreen());
+
 
         if (!string.IsNullOrEmpty(currentLevelScenePath)) {
             Debug.Log("unloading scene from path " + FullPath(currentLevelScenePath));
