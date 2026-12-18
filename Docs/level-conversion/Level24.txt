@@ -1,0 +1,10 @@
+number: 24
+original: 3-Ed/mah
+scene: Assets/Remastered/Scenes/World2/Level04.unity
+status: needs mechanics
+creatures: RushtonYellow
+tools: DoubleWheels, Magnet
+needs: MagnoProp x2, NoWorldCollision x6, RigLocker x2
+presentation: Cloud x3, Tutorial2
+problems: 
+notes: house model ig kept as scenery; 2 bonus tokens

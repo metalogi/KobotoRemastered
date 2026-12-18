@@ -1,0 +1,10 @@
+number: 55
+original: 3-Ed/dominos
+scene: Assets/Remastered/Scenes/World3/Level15.unity
+status: needs mechanics
+creatures: RushtonYellow
+tools: DoubleWheels, Magnet, Spring
+needs: ArtificalGravity x9, DominoControl x7, MagnoProp x7, RigLocker x9, rollingShell x2, ShatterBlast x3
+presentation: butterfly x2, Interest x7, Tutorial2
+problems: 
+notes: house model nutHut_baked kept as scenery; 3 bonus tokens; 2 objects with missing scripts

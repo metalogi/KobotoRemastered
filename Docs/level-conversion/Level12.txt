@@ -1,0 +1,10 @@
+number: 12
+original: 3-Ed/springEasy
+scene: Assets/Remastered/Scenes/World1/Level12.unity
+status: ready
+creatures: RushtonBlue
+tools: Wheels, Spring, Magnet
+needs: 
+presentation: Cloud x4, Tutorial2
+problems: 
+notes: 2 bonus tokens; 2 objects with missing scripts

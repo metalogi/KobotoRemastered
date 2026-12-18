@@ -1,0 +1,10 @@
+number: 47
+original: 3-Ed/spikyRollHammer
+scene: Assets/Remastered/Scenes/World3/Level07.unity
+status: needs mechanics
+creatures: RushtonBlue
+tools: Wheels, Jetpack x0, Hammer
+needs: ArtificalGravity, PhysicsBlock x6, RigLocker x7, ShatterBlast x4, SpikeyRoller
+presentation: butterfly x2, Interest, RollSound, Tutorial2
+problems: 
+notes: house model nutHut_baked kept as scenery; 3 bonus tokens; 1 jetpack pickup; 1 objects with missing scripts

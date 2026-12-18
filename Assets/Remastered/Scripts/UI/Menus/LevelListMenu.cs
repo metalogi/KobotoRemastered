@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // A plain list of every live level, grouped by world, shown over the world map.
@@ -153,6 +154,9 @@ public class LevelListMenu : MonoBehaviour {
                 GUILayout.EndHorizontal();
             }
         }
+        if (DebugAvailable) {
+            ConvertedLevelButtons();
+        }
         GUILayout.EndScrollView();
         GUILayout.EndArea();
     }
@@ -181,6 +185,50 @@ public class LevelListMenu : MonoBehaviour {
             AppController.Instance.PlayLevel(world, level);
         }
         GUI.enabled = wasEnabled;
+    }
+
+    // Debug: levels made by the level converter (Stage 4) that are in the build but not yet in
+    // GameData. They play like the tool test level, recording nothing. Docs/10-level-conversion.md
+    // says which are complete and which still need mechanics.
+    List<string> convertedScenes;
+
+    void ConvertedLevelButtons() {
+        if (convertedScenes == null) {
+            var live = new HashSet<string>();
+            for (int world = 1; world <= ProgressManager.worldCount; world++) {
+                for (int level = 1; level <= ProgressManager.levelCounts[world - 1]; level++) {
+                    live.Add(ProgressManager.instance.GetScenePath(world, level));
+                }
+            }
+            convertedScenes = new List<string>();
+            for (int world = 1; world <= 3; world++) {
+                for (int slot = 1; slot <= 20; slot++) {
+                    string path = "World" + world + "/Level" + slot.ToString("00");
+                    if (!live.Contains(path) && Application.CanStreamedLevelBeLoaded("Remastered/Scenes/" + path)) {
+                        convertedScenes.Add(path);
+                    }
+                }
+            }
+        }
+        if (convertedScenes.Count == 0) {
+            return;
+        }
+        GUILayout.Space(10);
+        GUILayout.Label("Converted levels, not in the game yet (debug; see doc 10)");
+        const int perRow = 5;
+        for (int i = 0; i < convertedScenes.Count; i += perRow) {
+            GUILayout.BeginHorizontal();
+            for (int j = i; j < Mathf.Min(i + perRow, convertedScenes.Count); j++) {
+                string path = convertedScenes[j];
+                string label = path.Replace("World", "W").Replace("/Level", "-");
+                if (GUILayout.Button(label, GUILayout.Width(88), GUILayout.Height(32))) {
+                    visible = false;
+                    AppController.Instance.PlayTestScene(path);
+                }
+            }
+            GUILayout.FlexibleSpace();
+            GUILayout.EndHorizontal();
+        }
     }
 
     static int CountTokens(LevelProgress progress) {

@@ -1,0 +1,10 @@
+number: 50
+original: 3-Ed/spikyRollJetPacks
+scene: Assets/Remastered/Scenes/World3/Level10.unity
+status: ready
+creatures: TvBunnyBlue
+tools: DoubleWheels, Jetpack x0, Parachute
+needs: 
+presentation: butterfly x2, Interest x5, Tutorial2
+problems: 
+notes: house model nutHut_baked kept as scenery; 3 bonus tokens; 15 jetpack pickups; 13 objects with missing scripts

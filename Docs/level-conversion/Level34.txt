@@ -1,0 +1,10 @@
+number: 34
+original: 3-Ed/badCloudFree
+scene: Assets/Remastered/Scenes/World2/Level14.unity
+status: needs mechanics
+creatures: RushtonYellow
+tools: DoubleWheels, Jetpack x1, Spring
+needs: Chase2
+presentation: Cloud x4, Tutorial2
+problems: 
+notes: house model ig kept as scenery; 3 bonus tokens; 6 jetpack pickups; 1 objects with missing scripts

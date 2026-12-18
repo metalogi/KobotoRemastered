@@ -1,0 +1,10 @@
+number: 57
+original: 3-Ed/cacterpiller3
+scene: Assets/Remastered/Scenes/World3/Level17.unity
+status: needs mechanics
+creatures: RushtonBlue
+tools: DoubleWheels, Jetpack x25, Hammer
+needs: ArtificalGravity x3, Button x9, Caterpiller, CaterpillerControl, CaterpillerFood x3, RigLocker x3, Switch x4, TriggerT
+presentation: butterfly x2, Interest x2, Tutorial2
+problems: 
+notes: house model nutHut_baked kept as scenery; 3 bonus tokens; 1 objects with missing scripts

@@ -1,0 +1,10 @@
+number: 37
+original: 3-Ed/snow1
+scene: Assets/Remastered/Scenes/World2/Level17.unity
+status: ready
+creatures: RushtonYellow
+tools: Wheels, Jetpack x2, Parachute
+needs: 
+presentation: Cloud x2, Tutorial2
+problems: 
+notes: 1 instances of a missing prefab (scenery) removed; house model ig kept as scenery; 4 bonus tokens; 11 jetpack pickups; 1 objects with missing scripts

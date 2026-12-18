@@ -1,0 +1,10 @@
+number: 11
+original: 3-Ed/easyJet
+scene: Assets/Remastered/Scenes/World1/Level11.unity
+status: ready
+creatures: RushtonBlue
+tools: Wheels, Jetpack x4
+needs: 
+presentation: Cloud x2, Tutorial2
+problems: 
+notes: 1 instances of a missing prefab (scenery) removed; 4 objects scaled up for models the remaster imports at 0.1 (wheelA); 2 bonus tokens; 5 jetpack pickups

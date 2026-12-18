@@ -1,0 +1,10 @@
+number: 48
+original: 3-Ed/catapiller
+scene: Assets/Remastered/Scenes/World3/Level08.unity
+status: needs mechanics
+creatures: RushtonBlue
+tools: DoubleWheels
+needs: ArtificalGravity x3, Caterpiller, CaterpillerControl, CaterpillerFood x3, RigLocker x3, TriggerT
+presentation: butterfly, Interest x3, Tutorial2
+problems: 
+notes: house model nutHut_baked kept as scenery; 2 bonus tokens; 1 objects with missing scripts

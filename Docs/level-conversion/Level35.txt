@@ -1,0 +1,10 @@
+number: 35
+original: 3-Ed/introducingQuadWheels0
+scene: Assets/Remastered/Scenes/World2/Level15.unity
+status: needs mechanics
+creatures: Fisheye, TreeGuy
+tools: Wheels, DoubleWheels, Catapult
+needs: ArtificalGravity, Falltree, IgnoreCollisions x2, NoWorldCollision x2, PhysicsBlock x2, PhysicsEnabler x2, RigLocker, rollingShell, ShatterBlast
+presentation: Cloud x4, Interest x2, Tutorial2
+problems: 
+notes: house model ig kept as scenery; house model ig kept as scenery; 2 houses; 2 bonus tokens; 1 objects with missing scripts

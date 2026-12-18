@@ -1,0 +1,10 @@
+number: 30
+original: 3-Ed/coulpling
+scene: Assets/Remastered/Scenes/World2/Level10.unity
+status: ready
+creatures: RushtonBlue, RushtonYellow
+tools: Magnet, DoubleWheels, Wheels
+needs: 
+presentation: Cloud x4, LookAtPlayer, Tutorial2
+problems: 
+notes: 1 objects scaled up for models the remaster imports at 0.1 (poyo); house model ig kept as scenery; house model ig kept as scenery; 2 houses; 2 bonus tokens; 1 objects with missing scripts

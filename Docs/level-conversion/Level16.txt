@@ -1,0 +1,10 @@
+number: 16
+original: 3-Ed/springMag
+scene: Assets/Remastered/Scenes/World1/Level16.unity
+status: ready
+creatures: RushtonBlue
+tools: Wheels, Spring, Magnet
+needs: 
+presentation: Cloud x4, Interest x2, Tutorial2
+problems: 
+notes: 3 bonus tokens; platform spCube moved once in the original; it now goes back and forth

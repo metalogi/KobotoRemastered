@@ -1,0 +1,10 @@
+number: 32
+original: 3-Ed/floatingScales
+scene: Assets/Remastered/Scenes/World2/Level12.unity
+status: needs mechanics
+creatures: RushtonYellow
+tools: Wheels, Spring
+needs: blockPlatform x20, EyeScales x10, NoCritterCollision x10, NoWorldCollision x5, Physics_LockPosition x15, PhysicsBlock x15, positionConstraint x10, rotationConstaint x15
+presentation: Cloud x2, Interest x5, Tutorial2
+problems: 
+notes: house model ig kept as scenery; 3 bonus tokens; 11 objects with missing scripts

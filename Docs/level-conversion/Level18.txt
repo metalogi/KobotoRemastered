@@ -1,0 +1,10 @@
+number: 18
+original: 3-Ed/2_Tutorial
+scene: Assets/Remastered/Scenes/World1/Level18.unity
+status: needs mechanics
+creatures: RushtonYellow, RushtonBlue
+tools: Wheels x2
+needs: Door, RuntimeConnector x4
+presentation: Cloud x3, Tutorial2
+problems: 
+notes: 1 instances of a missing prefab (scenery) removed; 4 objects scaled up for models the remaster imports at 0.1 (wheelA); 2 houses; 2 bonus tokens; 1 objects with missing scripts

@@ -1,0 +1,10 @@
+number: 36
+original: 3-Ed/snowScales
+scene: Assets/Remastered/Scenes/World2/Level16.unity
+status: needs mechanics
+creatures: RushtonYellow
+tools: DoubleWheels, Spring
+needs: blockPlatform x8, DoorRB x2, EyeScales x4, IgnoreCollisions, NoCritterCollision x4, NoWorldCollision x2, Physics_LockPosition x6, PhysicsBlock x9, positionConstraint x4, RigLocker x5, rotationConstaint x6
+presentation: Anger, Cloud x2, Interest x5, Tutorial2
+problems: 
+notes: house model ig kept as scenery; 3 bonus tokens; 1 mesh colliders on moving bodies made convex; 6 objects with missing scripts

@@ -1,0 +1,10 @@
+number: 31
+original: 3-Ed/probMagfixed
+scene: Assets/Remastered/Scenes/World2/Level11.unity
+status: needs mechanics
+creatures: TreeGuy, Fisheye
+tools: Magnet, Propellor, Wheels
+needs: TriggerMultiple x4
+presentation: Cloud x4, Tutorial2
+problems: 
+notes: house model ig kept as scenery; house model ig kept as scenery; 2 houses; 3 bonus tokens; 8 one-shot stompers (each stomps once; a button fired them in the original); 9 objects with missing scripts

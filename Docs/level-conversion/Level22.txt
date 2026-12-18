@@ -1,0 +1,10 @@
+number: 22
+original: 3-Ed/easy_snow
+scene: Assets/Remastered/Scenes/World2/Level02.unity
+status: ready
+creatures: RushtonYellow
+tools: DoubleWheels, Jetpack x0, Parachute
+needs: 
+presentation: Cloud x3, LookAtPlayer x4, Tutorial2
+problems: 
+notes: 4 objects scaled up for models the remaster imports at 0.1 (poyo); house model ig kept as scenery; 3 bonus tokens; 23 jetpack pickups

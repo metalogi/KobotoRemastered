@@ -1,0 +1,10 @@
+number: 46
+original: 3-Ed/W3_para
+scene: Assets/Remastered/Scenes/World3/Level06.unity
+status: ready
+creatures: Fisheye
+tools: Parachute, Jetpack x4
+needs: 
+presentation: butterfly, Tutorial2
+problems: 
+notes: house model nutHut_baked kept as scenery; 4 bonus tokens; 2 jetpack pickups; 2 objects with missing scripts

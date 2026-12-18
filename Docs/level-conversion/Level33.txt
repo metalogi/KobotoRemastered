@@ -1,0 +1,10 @@
+number: 33
+original: 3-Ed/mediumSpringMag
+scene: Assets/Remastered/Scenes/World2/Level13.unity
+status: ready
+creatures: RushtonBlue
+tools: Magnet, Spring
+needs: 
+presentation: Cloud x4, ReflectionManager x8, Tutorial2
+problems: 
+notes: house model ig kept as scenery; 2 bonus tokens; camera offset zone without a collider skipped; camera offset zone without a collider skipped; 9 objects with missing scripts

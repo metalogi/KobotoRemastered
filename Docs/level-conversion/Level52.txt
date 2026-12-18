@@ -1,0 +1,10 @@
+number: 52
+original: 3-Ed/W3_chase
+scene: Assets/Remastered/Scenes/World3/Level12.unity
+status: needs mechanics
+creatures: TvBunnyBlue
+tools: Wheels, Jetpack x0, Hammer
+needs: ArtificalGravity, Button x2, Chase, PhysicsBlock x2, RigLocker x3, ShatterBlast x2, SpikeyRoller, Switch x2
+presentation: butterfly, Interest x4, RollSound, Tutorial2
+problems: 
+notes: house model nutHut_baked kept as scenery; 4 bonus tokens; 11 jetpack pickups; platform Monsta moved once in the original; it now goes back and forth; 2 objects with missing scripts

@@ -1,0 +1,10 @@
+number: 20
+original: 3-Ed/easySpringMag
+scene: Assets/Remastered/Scenes/World1/Level20.unity
+status: ready
+creatures: RushtonBlue
+tools: Magnet, Spring
+needs: 
+presentation: Cloud x4, Tutorial2
+problems: 
+notes: 1 instances of a missing prefab (scenery) removed; 2 bonus tokens; camera offset zone without a collider skipped; camera offset zone without a collider skipped; 5 objects with missing scripts

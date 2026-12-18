@@ -1,0 +1,10 @@
+number: 15
+original: 3-Ed/propPlat
+scene: Assets/Remastered/Scenes/World1/Level15.unity
+status: ready
+creatures: TreeGuy
+tools: Propellor, Magnet, Parachute
+needs: 
+presentation: Interest x2, Tutorial2
+problems: 
+notes: 2 instances of a missing prefab (scenery) removed; 4 objects scaled up for models the remaster imports at 0.1 (wheelA); 3 bonus tokens; 3 objects with missing scripts

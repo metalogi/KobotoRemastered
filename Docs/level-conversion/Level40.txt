@@ -1,0 +1,10 @@
+number: 40
+original: 3-Ed/snowScalePoyo
+scene: Assets/Remastered/Scenes/World2/Level20.unity
+status: needs mechanics
+creatures: Poyo, TreeGuy
+tools: Wheels, Jetpack x2, Parachute x2
+needs: ArtificalGravity x2, EyeScales x4, NoCritterCollision x4, NoWorldCollision x5, Physics_LockPosition x6, PhysicsBlock x8, positionConstraint x4, RigLocker x3, rotationConstaint x6
+presentation: Cloud x3, Interest x3, Tutorial2
+problems: 
+notes: house model ig kept as scenery; house model ig kept as scenery; 2 houses; 3 bonus tokens; 8 jetpack pickups; 5 objects with missing scripts

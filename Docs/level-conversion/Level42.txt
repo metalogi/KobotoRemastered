@@ -1,0 +1,10 @@
+number: 42
+original: 3-Ed/W3_000
+scene: Assets/Remastered/Scenes/World3/Level02.unity
+status: needs mechanics
+creatures: RushtonBlue
+tools: Wheels, Jetpack x0, Parachute
+needs: RigLocker, rollingShell, ShatterBlast x2
+presentation: butterfly, Interest x5, Tutorial2
+problems: 
+notes: house model nutHut_baked kept as scenery; 3 bonus tokens; 14 jetpack pickups; 4 objects with missing scripts

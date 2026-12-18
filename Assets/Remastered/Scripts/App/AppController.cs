@@ -90,8 +90,21 @@ public class AppController : MonoBehaviour {
             Debug.LogError("The tool test level is not in the build list; run Koboto > Tools > Build Tool Test Level");
             return;
         }
+        PlayTestScene(ToolTestScenePath);
+    }
+
+    // Plays a level scene that is not (yet) in GameData, such as a converted level waiting for its
+    // wave (Stage 5), like the tool test level: winning or leaving it records nothing and returns
+    // to the map. scenePath is relative to Assets/Remastered/Scenes, without ".unity"
+    // (for example "World1/Level11").
+    public void PlayTestScene(string scenePath) {
+        if (!scenePath.StartsWith(sceneRoot)) scenePath = sceneRoot + scenePath;
+        if (!Application.CanStreamedLevelBeLoaded(FullPath(scenePath))) {
+            Debug.LogError("Scene " + scenePath + " is not in the build list");
+            return;
+        }
         PlayingToolTestLevel = true;
-        StartCoroutine(TransitionToScene(ToolTestScenePath, EGameState.Intro));
+        StartCoroutine(TransitionToScene(scenePath, EGameState.Intro));
     }
 
     // The world select screen (Scenes/WorldSelect, the original worldSelectScreen): the splash

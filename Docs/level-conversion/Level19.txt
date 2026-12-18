@@ -1,0 +1,10 @@
+number: 19
+original: 3-Ed/easyCatapult
+scene: Assets/Remastered/Scenes/World1/Level19.unity
+status: needs mechanics
+creatures: TreeGuy, Fisheye
+tools: Wheels x2, Catapult
+needs: DoorRB x3, MountPoint
+presentation: Cloud x4, Tutorial2
+problems: 
+notes: 2 houses; 2 bonus tokens

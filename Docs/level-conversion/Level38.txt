@@ -1,0 +1,10 @@
+number: 38
+original: 3-Ed/movables2
+scene: Assets/Remastered/Scenes/World2/Level18.unity
+status: needs mechanics
+creatures: TvBunnyBlue, TvBunnyYellow
+tools: DoubleWheels, Magnet, Spring
+needs: ArtificalGravity x5, BreakableWall x7, MagnoProp x3, NoWorldCollision x3, PhysicsBlock x18, RigLocker x21, rollingShell x2
+presentation: Cloud x2, Interest x4, Tutorial2
+problems: 
+notes: house model ig kept as scenery; house model ig kept as scenery; 2 houses; 3 bonus tokens; 1 objects with missing scripts

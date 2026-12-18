@@ -23,6 +23,9 @@ public class LevelObjectHome : LevelObjectBase {
             koboto.Rescue(this);
             koboto.ParentToTransform (rescuedKobotoParent);
             animator.SetTrigger ("Rescue");
+            // One creature per house, as in the original (EndGate.occupied): on levels with
+            // several creatures each needs a house of its own.
+            isOccupied = true;
         }
     }
 

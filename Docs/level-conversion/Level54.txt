@@ -1,0 +1,10 @@
+number: 54
+original: 3-Ed/W3_prop
+scene: Assets/Remastered/Scenes/World3/Level14.unity
+status: ready
+creatures: RushtonBlue
+tools: Propellor, Magnet, Parachute
+needs: 
+presentation: butterfly, Interest x3, Tutorial2
+problems: 
+notes: house model nutHut_baked kept as scenery; 2 bonus tokens; 5 objects with missing scripts

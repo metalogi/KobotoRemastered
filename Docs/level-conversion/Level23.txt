@@ -1,0 +1,10 @@
+number: 23
+original: 3-Ed/SnowScaleSimple
+scene: Assets/Remastered/Scenes/World2/Level03.unity
+status: needs mechanics
+creatures: RushtonYellow
+tools: Wheels, Spring
+needs: ArtificalGravity x2, blockPlatform x8, EyeScales x4, NoCritterCollision x4, NoWorldCollision x2, Physics_LockPosition x6, PhysicsBlock x8, positionConstraint x4, RigLocker x2, rotationConstaint x6
+presentation: Cloud x2, Interest x2, Tutorial2
+problems: 
+notes: house model ig kept as scenery; 2 bonus tokens; 4 objects with missing scripts

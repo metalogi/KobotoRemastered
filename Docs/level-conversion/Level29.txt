@@ -1,0 +1,10 @@
+number: 29
+original: 3-Ed/ed_013
+scene: Assets/Remastered/Scenes/World2/Level09.unity
+status: needs mechanics
+creatures: TreeGuy, RushtonBlue
+tools: Wheels x2
+needs: ArtificalGravity, IgnoreCollisions x2, PhysicsBlock, RigLocker, rollingShell, RuntimeConnector x2, ShatterBlast x2, tipOver
+presentation: Cloud x4, Interest, InterestingObject
+problems: 
+notes: house model ig kept as scenery; house model ig kept as scenery; 2 houses; 3 bonus tokens; 1 objects with missing scripts

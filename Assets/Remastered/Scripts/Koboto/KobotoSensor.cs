@@ -60,7 +60,9 @@ public class KobotoSensor {
     public bool landedThisFrame;
     public bool launchedThisFrame;
 
-    public Quaternion airBaseRotation;
+    // Upright until the first launch sets it: a creature that spawns in the air has no launch, and
+    // the default all-zero quaternion made the upright correction spin it as it fell.
+    public Quaternion airBaseRotation = Quaternion.identity;
 
     public float onGroundTime;
     public float onCeilingTime;

@@ -1,0 +1,10 @@
+number: 13
+original: 3-Ed/JetPackTut
+scene: Assets/Remastered/Scenes/World1/Level13.unity
+status: ready
+creatures: TreeGuy
+tools: Wheels, Jetpack x2, Parachute
+needs: 
+presentation: cable x12, Cloud x2, Interest, Tutorial2
+problems: 
+notes: 3 instances of a missing prefab (scenery) removed; 4 objects scaled up for models the remaster imports at 0.1 (wheelA); 3 bonus tokens; 13 jetpack pickups

@@ -1,0 +1,10 @@
+number: 59
+original: 3-Ed/huntForJetPacks
+scene: Assets/Remastered/Scenes/World3/Level19.unity
+status: ready
+creatures: Fisheye
+tools: Propellor, Jetpack x0, Magnet
+needs: 
+presentation: butterfly, Tutorial2
+problems: 
+notes: house model nutHut_baked kept as scenery; 3 bonus tokens; 5 jetpack pickups; 4 objects with missing scripts

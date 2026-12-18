@@ -1,0 +1,10 @@
+number: 39
+original: 3-Ed/chase_slope
+scene: Assets/Remastered/Scenes/World2/Level19.unity
+status: needs mechanics
+creatures: RushtonYellow
+tools: Wheels, Jetpack x0, Hammer
+needs: Chase, SetChaseSpeed x4, ShatterBlast x2
+presentation: Cloud x6, Interest, LookAtPlayer x3, Tutorial2
+problems: 
+notes: 3 objects scaled up for models the remaster imports at 0.1 (poyo); house model ig kept as scenery; 3 bonus tokens; 15 jetpack pickups; platform Monsta moved once in the original; it now goes back and forth; 2 objects with missing scripts

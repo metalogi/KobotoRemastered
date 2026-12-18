@@ -1,0 +1,10 @@
+number: 51
+original: 3-Ed/spikyRollSwitches
+scene: Assets/Remastered/Scenes/World3/Level11.unity
+status: needs mechanics
+creatures: RushtonBlue
+tools: DoubleWheels, Propellor, Hammer
+needs: ArtificalGravity, Button x7, PhysicsBlock x15, RigLocker x16, ShatterBlast x2, SpikeyRoller, Switch x5
+presentation: butterfly x2, Interest, RollSound, Tutorial2
+problems: 
+notes: house model nutHut_baked kept as scenery; 4 bonus tokens; 1 objects with missing scripts

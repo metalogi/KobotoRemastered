@@ -124,8 +124,8 @@ Order levels by what they still need. Each wave adds a few mechanics, converts i
 | Wave | Needs | Levels | Running total |
 |---|---|---|---|
 | Already ported | — | 1–10 | 10 |
-| **1** | Creature variants only | 11, 13, 15, 16, 20, 22, 28, 33, 37, 41, 43, 46, 50, 54, 59 | 25 |
-| **2** | Multi-creature; Stomper (with a squashed death); Chase / Chase2 | 12, 14, 17, 21, 25, 27, 30, 34, 39, 53, 56 | 36 |
+| **1** | Creature variants and multi-creature (converted as "ready", Stage 4); stompers (ported 2026-12-18) | 11, 12, 13, 15, 16, 17, 20, 21, 22, 25, 28, 30, 33, 37, 41, 43, 46, 50, 54, 56, 59 | 31 |
+| **2** | Chase / Chase2 | 14, 27, 34, 39, 53 | 36 |
 | **3** | Physics props (plane-locked rigidbodies, custom gravity, collision layers for `NoWorldCollision` and the like); rolling shell; switches, buttons, doors (including rigidbody `DoorRB`) and triggers; spiky roller; magnetic props; scales | 23, 24, 26, 31, 32, 36, 38, 40, 42, 44, 45, 47, 51, 52, 60 | 51 |
 | **4** | One-offs: catapult levels, `RuntimeConnector`, `MountPoint`, `tipOver`, `Falltree`, `DominoControl`, `Floaty`; the caterpillar (`Caterpiller`, `CaterpillerControl`, `CaterpillerFood`; model recovered 2026-12-17) | 18, 19, 29, 35, 48, 49, 55, 57, 58 | 60 |
 
@@ -184,7 +184,7 @@ These are the earlier plan's Phases 2–4 and 6–7, kept for when the playable 
 
 1. Finish Stage 2: play the Windows build from the splash through level 10 by hand, and confirm progress survives a restart.
 2. Finish Stage 3: play the tool test level and tune each tool by feel ([09](09-tools.md)). Check the catapult model's orientation.
-3. Start Stage 4. Any gravity retuning of levels 1–10 can happen alongside.
+3. Stage 5, wave 1: play the 21 ready levels from the level list's debug section and tune them, then add them to `GameData` (World 1 slots 11–20 also need map houses, `MapHouseTool.AddHouses`). Worlds 2 and 3 need their maps, or the level list, before their levels can be reached normally.
 
 Done so far: baseline commit and tag `baseline-2019.1` (2026-11-10); the original runs in Unity 5.6 (2026-11-11), with the joint-drive fix (2026-11-15).
 
@@ -238,3 +238,35 @@ World select screen (2026-12-17), from the Later list, brought forward at Ed's r
 - Light intensities are doubled from the original's 0.45 to 0.9 (Unity 4 lit surfaces at twice the light intensity).
 - Checked: `WorldSelectTests` (boots to world select, World 1 open and lit, worlds 2–3 locked and dark, choosing World 1 opens its map, back returns) plus the smoke, tool and progress tests: 17 of 17 pass. With `KUBRIK_SMOKE_SHOTS` set it saves a picture of each world. The development build boots through world select into a level with no exceptions.
 - Not done: the snow globe's falling snow (legacy particles, removed in Unity 2018.3; would need a new particle system), the worlds' face animation (`Anibox`), and the trophy room.
+
+Stage 4 progress (2026-12-17), level table in [10](10-level-conversion.md):
+
+- **Shims.** `Docs/tools/gen_legacy_shims.py` generated a fields-only C# class for each of the 162 original `.js` scripts (`Assets/Original/Legacy`, namespace and assembly `Kubrik.Legacy`), with the fields of both the repo's edited copy and the pristine copy (the edited copies had commented out fields the scenes still hold, such as `SplineFollow.buttons`). Each shim's `.meta` took the `.js` file's GUID and the `.js.meta` got a new one; the `.js` files stay in place as text. `check_legacy_shims.py` compared 5,048 stored components in the 60 levels and the original prefabs with their shims: no field is dropped. Not shimmed: `Stomper 1.js` and `Stomper 2.js` (no level uses them; the names are not class names).
+- **Creatures.** `EKobotoType` has every original creature (TreeGuy, Poyo, Rushton Blue/Yellow/Pink, Fisheye, tvBunny Blue/Yellow/Pink, ShoeBox); its values are stored in scenes, so only append to it. *Koboto ▸ Creatures ▸ Build Creature Variants* (`CreatureSetupTool`) copies the TreeGuy prefab and swaps in each original creature's model, materials and animation. The originals share TreeGuy's `Juncore` values except mass (Poyo and ShoeBox are twice as heavy) and ShoeBox's size (about twice TreeGuy's), which carry over. The face is static (no `Anibox`). The remaster had re-imported TreeGuy and the tool models at scale 0.1 but not the other creatures, so their FBX files now import at 0.1 too.
+- **Multi-creature play.** Tab or clicking switched creatures already (Stage 3). A house now takes one creature, as `EndGate.occupied` did, so a two-creature level needs both houses.
+- **Converter.** *Koboto ▸ Levels* (`LevelConverter`, batch `-executeMethod LevelConverter.ConvertFromCommandLine -levels all`) copies an original scene to `Scenes/World<w>/Level<slot>.unity` and converts the copy. It never touches the original scenes or the hand-ported levels 1–10, and adds each converted scene to the build list. It handles:
+  - everything under a `Root` with `Level` at 0.1 scale; level objects that use the creature or tool models are scaled back up 10× to undo the re-import;
+  - the remastered Game, LevelCam, IntroCam (path from the house to the start) and, in World 1, W1Lights (worlds 2–3 keep their lights at double intensity);
+  - spawn points and creature types; tools, jetpack count, and per-tool limits on multi-creature levels;
+  - houses: World 1 houses are replaced by the remastered house; the igloo and nut hut are kept as scenery around an invisible remastered house;
+  - bonus tokens and jetpack pickups, replaced by their remastered prefabs;
+  - death zones; camera offset, forbidden and block zones; rotators; spline platforms and their triggers; wind streams; `SinY` bobbing (new `LevelObjectBob`); stompers (new `LevelObjectStomper`, a port of `Stomper.js`: its kill zone is live only while the head comes down, as in the original; one-shot stompers, which a button fired, stomp once on their own);
+  - world bounds from the level's colliders;
+  - Unity 4 leftovers: instances of the missing `plant1` model are dropped, and mesh colliders on moving bodies are made convex.
+- **Report.** Each conversion writes `Docs/level-conversion/LevelNN.txt`, and the combined table is [10](10-level-conversion.md): creatures, tools, status, the original components that still need a mechanic, presentation-only leftovers, and notes. Of levels 11–60, **21 are ready** (11, 12, 13, 15, 16, 17, 20, 21, 22, 25, 28, 30, 33, 37, 41, 43, 46, 50, 54, 56, 59) and 29 need mechanics, which match the waves below. The report also shows the `Button` levels the scene scan could not see (45, 51, 52, 57, 58, 60).
+- **Playing them.** Converted levels are in the build but not yet in `GameData`, so they are not on the map. In the editor and development builds, the level list (*Levels (L)*) has a debug section, *Converted levels*, that plays any of them like the tool test level (nothing is saved).
+- **Tests.** `ConvertedLevelTests` checks each converted scene's parts (Level, spawn points, tools, camera rig, world bounds, house, creature prefabs) and plays it from Main until after the intro plus 4 seconds, failing on any logged error, checking the creature types and that every running stomper's head moves. All 50 converted levels pass both checks (100 of 100 on 2026-12-18; with the existing smoke, tool, world select and progress tests the last full run was 117 of 117). With `KUBRIK_SMOKE_SHOTS` set it saves a picture during the intro and one in play. Screenshots looked right for the levels checked; Poyo (level 40) looks about twice TreeGuy's size, which needs checking against the original.
+- Converter approximations to check when tuning:
+  - platforms that moved once in the original now go back and forth;
+  - wind that a button switched on is always on;
+  - camera block zones' direction;
+  - the intro path is a straight line from the house to the first spawn point, 40 m out from the play plane (the original's `CameraSettings.Distance`, 400 units) and raised so it looks down 11° at them, like the game camera;
+  - world bounds are the colliders' box plus 10 m (30 m above);
+  - the house in worlds 2 and 3 has the World 1 house's shape.
+- Fixes after play-testing (2026-12-18):
+  - creatures that spawned touching the intro path's end point (a cube with a box collider, there for picking in the editor) were levered onto their side; `IntroCam` now switches the path's colliders off;
+  - `KobotoSensor.airBaseRotation` defaulted to an all-zero quaternion; it is now the identity;
+  - Rushton Blue's model was 2.37 lower than Yellow's and Pink's (an offset on the original's `Anibox`), which sank its feet; `CreatureSetupTool` no longer copies it;
+  - the intro path was 3.3 m from the play plane (a 10× misreading of levels 1–10) and is now 40 m;
+  - level 14 (needs Chase) still freezes its creature in mid-air inside the `BadCloud/Monsta` trigger.
+- Not done: creature face animation, tutorials (`Tutorial2`), and the creature a level starts with a tool attached (`SpawnPoint.startOffWith`, noted in the report). Presentation scripts (`Interest`, `LookAtPlayer`, clouds and others) are left in place but do nothing.
