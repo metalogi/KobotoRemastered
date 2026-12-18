@@ -16,7 +16,7 @@ Revised 2026-12-16. The goal changed from "restore all 60 levels to original pla
 |---|---|---|
 | D1 | Level scope | **As many of the 60 as practical.** Order and skip list below |
 | D2 | Reference for behaviour | **The original code** (pristine `.js`), not recordings. Use the Unity 5.6 copy only for spot checks |
-| D9 | Physics target | **Go back to the original gravity strength, −9.08** (the original's −90.81 at the remaster's 0.1× scale), and make it easy to tune. The remaster's −15 was a deliberate change, but it was only tried on the first few levels. Revisit after wave 2, when more levels are converted (Ed, 2026-12-16). Only gravity changes: the timestep stays at the remaster's 100 Hz |
+| D9 | Physics target | **Gravity −15** (Ed, 2026-12-18, after play-testing the converted levels). Gravity is tunable in `PhysicsSettings.asset` and live with F2. History: on 2026-12-16 it went back to the original's −9.08 (−90.81 at the remaster's 0.1× scale), because the remaster's −15 had only been tried on the first few levels; play-testing levels 11–60 brought it back to −15. Only gravity changes: the timestep stays at the remaster's 100 Hz |
 | D11 | First playable platform | **Unity editor and a Windows desktop build**, keyboard (and gamepad if cheap). iOS comes later, so D6 (Mac), D7 (controls) and D8 (minimum iOS) wait until then |
 | D4 | Render pipeline | **Stay on Built-in** until the game is playable |
 | D5 | Front end | **A plain level list** covering every playable level, plus the existing World 1 map. World 2/3 maps, tutorials and trophy room come later |
@@ -268,5 +268,7 @@ Stage 4 progress (2026-12-17), level table in [10](10-level-conversion.md):
   - `KobotoSensor.airBaseRotation` defaulted to an all-zero quaternion; it is now the identity;
   - Rushton Blue's model was 2.37 lower than Yellow's and Pink's (an offset on the original's `Anibox`), which sank its feet; `CreatureSetupTool` no longer copies it;
   - the intro path was 3.3 m from the play plane (a 10× misreading of levels 1–10) and is now 40 m;
+  - creatures got stuck on their side after landing, especially with the spring and left or right held: one resting on its edge wasn't on the ground by the sensor, so held input kept its air tilt. `Koboto` now rights a creature to the contact normal when it touches walkable ground more than 20° off, and turns it upright when it is airborne against a wall; the spring stands to the ground normal while charging. `UprightTests` covers this (24 cases);
+  - gravity raised to −15 (D9), set in `PhysicsSettings.asset`; `DynamicsManager` still says −9.08, but the asset overrides it at startup;
   - level 14 (needs Chase) still freezes its creature in mid-air inside the `BadCloud/Monsta` trigger.
 - Not done: creature face animation, tutorials (`Tutorial2`), and the creature a level starts with a tool attached (`SpawnPoint.startOffWith`, noted in the report). Presentation scripts (`Interest`, `LookAtPlayer`, clouds and others) are left in place but do nothing.
