@@ -12,4 +12,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 20ec69afc39546ea93b275e55503ef10, type: 3}
   m_Name: PhysicsSettings
   m_EditorClassIdentifier: 
-  gravity: -9.08
+  gravity: -15
