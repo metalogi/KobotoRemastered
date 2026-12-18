@@ -20,24 +20,35 @@ Revised 2026-12-16. The goal changed from "restore all 60 levels to original pla
 | D11 | First playable platform | **Unity editor and a Windows desktop build**, keyboard (and gamepad if cheap). iOS comes later, so D6 (Mac), D7 (controls) and D8 (minimum iOS) wait until then |
 | D4 | Render pipeline | **Stay on Built-in** until the game is playable |
 | D5 | Front end | **A plain level list** covering every playable level, plus the existing World 1 map. World 2/3 maps, tutorials and trophy room come later |
-| D10 | Maya | Not available (unchanged). Missing models are handled by the skip rule |
+| D10 | Maya | **Maya 2017/2018 is installed** (found 2026-12-17). It was used to export the 13 missing models from their original Maya files (below), so no level is skipped for a missing model any more |
 
 ## Missing models: which levels they affect
 
-The 13 models with no FBX were checked against how each level scene uses them (component types referencing the model, 2026-12-16). Only one of them is used for collision.
+The 13 models with no FBX were checked against how each level scene uses them (component types referencing the model, 2026-12-16). Only one of them is used for collision. **All 13 were recovered on 2026-12-17** (see below), so they no longer block or degrade any level.
 
-| Model | Levels | How the scene uses it | Treatment |
+| Model | Levels | How the scene uses it | Treatment (2026-12-17) |
 |---|---|---|---|
-| `hungry_caterpillar` | 48, 49, 57 (W3-8, W3-9, W3-17) | Skinned, animated creature that drives the caterpillar mechanic | **Skip these three levels** unless extraction from `buildTest/Data` turns out to be quick (time-box: half a day) |
-| `jetPakIceMonsta` | 27 (W2-7) | Mesh, **mesh collider**, animation: the ice-monster chaser | Try a primitive stand-in (box or capsule collider, simple mesh); skip if the chase does not work with it |
-| `chase_slope` | 39 (W2-19) | Animated mesh, no collider | Stand-in or remove; check during conversion whether the animation matters to gameplay |
-| `CAVE1/2/3` | 25 (W2-5) | Animated meshes, no collider | Visual only: remove or stand-in |
-| `snow1/2/3`, `snow1_lb` | 22, 37 (W2-2, W2-17) | Meshes, no collider | Visual only |
-| `bambooA` | 17 World 3 levels | Animated scenery | Visual only: remove |
-| `w1_bgTree` | 20 (W1-20) | Background mesh | Visual only |
-| `tutorialSign1@On` | 58 (W3-18) | Animation clip only | Ignore |
+| `hungry_caterpillar` | 48, 49, 57 (W3-8, W3-9, W3-17) | Skinned, animated creature that drives the caterpillar mechanic | **Recovered with its rig, skin and `walk`/`eat` clips. The three levels are no longer skipped**; they need the caterpillar mechanic ported (wave 4) |
+| `jetPakIceMonsta` | 27 (W2-7) | Mesh and **mesh collider** for the ice-monster chaser (the movement comes from a script; the model has no animation) | **Recovered**, collider meshes included. No stand-in needed |
+| `chase_slope` | 39 (W2-19) | Mesh, no collider | **Recovered**. No stand-in needed |
+| `CAVE1/2/3` | 25 (W2-5) | Meshes, no collider | **Recovered**. No stand-in needed |
+| `snow1/2/3`, `snow1_lb` | 22, 37 (W2-2, W2-17) | Meshes, no collider | **Recovered** |
+| `bambooA` | 17 World 3 levels | Animated scenery | **Recovered**, with its clip |
+| `w1_bgTree` | 20 (W1-20) | Background mesh | **Recovered** |
+| `tutorialSign1@On` | 58 (W3-18) | Animation clip | **Recovered**, with its clip |
+
+The "animation" earlier listed for `jetPakIceMonsta`, `chase_slope` and the caves is only the empty legacy `Animation` component that every Unity 4 model import added; none of those Maya files is animated.
 
 The other 33 models needed by the levels have FBX files in the repo and are fixed by GUID remap (Stage 1). Butterfly wing animation is lost (scenery only).
+
+How the 13 were recovered (2026-12-17):
+
+- Sources: the original `.mb` files, which survive in the git-ignored Unity 5.6 copy (`Original/KobotoU4_unity56/Assets/Local Assets/Models/...`). They were exported headless with Maya 2018 (`mayapy`, FBX plugin, animation baked over the playback range, no embedded textures, Y up, cm), the same method as the world select models. Each is written next to the other conversions as `Assets/Original/Local Assets/Models/<same subfolder>/<name>_fbx.fbx`; `tutorialSign1@On` became `tutorialSign1_On_fbx.fbx` to avoid Unity's `model@clip` file-name convention.
+- References: each `.meta` takes over the Maya file's GUID and the Unity 4 sub-asset IDs. The IDs come from the Unity 4 metas' `textMetaNamesToFileIDs` table, which lists the exact ID of every game object, transform, renderer, mesh filter, skinned renderer and `Animation` component, plus the mesh and clip IDs. The level scenes need no remapping, and `tools/level_missing_assets.py` no longer lists any of the 13.
+- Import settings: Legacy animation; unit conversion off, so 1 Maya cm = 1 unit (the other level FBXs give the same numbers: they are labelled metres and imported with conversion on); materials not imported (the scenes' renderers carry their own, and the `.mat` files are already in the repo); normals and animation compression as in the Unity 4 metas.
+- Caterpillar: 44 joints, 23 skinned meshes (22 hairs and the head), and 24 rigid body parts and legs parented to joints. The Unity 4 clip split is kept: `walk` (frames 1–52) and `eat` (53–105), under the IDs the levels' `Animation` components list. Unity 6 numbers the repeated joint names (`joint11`, `joint11 1` … `joint11 5`) the same way Unity 4 did, so the clip paths match the scene objects. The old `idle` clip had already been dropped from the Unity 4 import; only the test scene `colorTest2` still lists it.
+- `chase_slope.mb` now holds only `polySurface1`, the one mesh its level uses (the Unity 4 meta also named three meshes since deleted from the file).
+- Checked: Unity 6 imports all 13 without errors. Their vertices are identical to the Unity 4 project's own import cache (`Library/metadata`, 2013), including pivot handling, except 2 of 24 vertices of one jetPakIceMonsta collider, which differ by rounding. All 898 scene objects across the original scenes that link to the 13 models find an imported object of the right type, name and parent. Transforms that are not animated match the scenes exactly; the caterpillar scenes store a mid-animation pose on the animated joints.
 
 ## Stages
 
@@ -114,10 +125,9 @@ Order levels by what they still need. Each wave adds a few mechanics, converts i
 |---|---|---|---|
 | Already ported | — | 1–10 | 10 |
 | **1** | Creature variants only | 11, 13, 15, 16, 20, 22, 28, 33, 37, 41, 43, 46, 50, 54, 59 | 25 |
-| **2** | Multi-creature; Stomper (with a squashed death); Chase / Chase2 | 12, 14, 17, 21, 25, 30, 34, 53, 56, +27 and 39 if their stand-ins work | 34–36 |
-| **3** | Physics props (plane-locked rigidbodies, custom gravity, collision layers for `NoWorldCollision` and the like); rolling shell; switches, buttons, doors (including rigidbody `DoorRB`) and triggers; spiky roller; magnetic props; scales | 23, 24, 26, 31, 32, 36, 38, 40, 42, 44, 45, 47, 51, 52, 60 | 49–51 |
-| **4** | One-offs: catapult levels, `RuntimeConnector`, `MountPoint`, `tipOver`, `Falltree`, `DominoControl`, `Floaty` | 18, 19, 29, 35, 55, 58 | 55–57 |
-| Skipped | Caterpillar rig missing | 48, 49, 57 | — |
+| **2** | Multi-creature; Stomper (with a squashed death); Chase / Chase2 | 12, 14, 17, 21, 25, 27, 30, 34, 39, 53, 56 | 36 |
+| **3** | Physics props (plane-locked rigidbodies, custom gravity, collision layers for `NoWorldCollision` and the like); rolling shell; switches, buttons, doors (including rigidbody `DoorRB`) and triggers; spiky roller; magnetic props; scales | 23, 24, 26, 31, 32, 36, 38, 40, 42, 44, 45, 47, 51, 52, 60 | 51 |
+| **4** | One-offs: catapult levels, `RuntimeConnector`, `MountPoint`, `tipOver`, `Falltree`, `DominoControl`, `Floaty`; the caterpillar (`Caterpiller`, `CaterpillerControl`, `CaterpillerFood`; model recovered 2026-12-17) | 18, 19, 29, 35, 48, 49, 55, 57, 58 | 60 |
 
 Notes:
 
@@ -143,7 +153,7 @@ These are the earlier plan's Phases 2–4 and 6–7, kept for when the playable 
 - **iOS**: Mac or cloud build service (D6); tilt with sensitivity, dead zone and orientation handling, plus a touch alternative (I2, I3, D7); safe areas and aspect ratios (V4); player settings (R4, R5); device tuning.
 - **Front end**: World 2/3 maps, world select, tutorial overlay (`Tutorial2` data via shims, S6), settings screen.
 - **Presentation**: interest zones, creature face animation, shadows, per-world fog and colours (V3), scenery animation, sounds and death reactions (G7).
-- **Fidelity pass**, if wanted: compare against the Unity 5.6 copy level by level; extract the 13 missing models from `buildTest/Data` and restore the skipped caterpillar levels.
+- **Fidelity pass**, if wanted: compare against the Unity 5.6 copy level by level. (The 13 missing models were recovered on 2026-12-17, so the caterpillar levels are no longer skipped.)
 - **Modernisation**: project restructure, assembly definitions, ScriptableObject catalogues instead of `Resources.Load`, static event clean-up (G10), Input System, hardened save format (P8), more tests.
 - **Rendering and art**: URP (D4), shader rewrite, texture upscale, UI rebuild, audio mixer.
 - **Release**: performance, QA, store requirements.
