@@ -86,6 +86,10 @@ public class ToolTestLevelTests
         Assert.AreEqual(99, jetpack.count, "Starting jetpacks");
         a.JetpackButtonPressed();
         Assert.AreEqual(98, jetpack.count, "Jetpack count after a burn");
+        var jetpackButton = Object.FindAnyObjectByType<UIJetpackButton>();
+        Assert.IsNotNull(jetpackButton, "No jetpack button on the HUD");
+        Assert.IsTrue(jetpackButton.gameObject.activeInHierarchy, "Jetpack button hidden on a jetpack level");
+
         yield return Wait(1.5f);
 
         yield return new ExitPlayMode();

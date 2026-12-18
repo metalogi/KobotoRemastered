@@ -85,7 +85,13 @@ public class Level : KobotoMono {
         {
             UpdateCreatureSelection();
         }
+        if (currentGameState == EGameState.Play && KobotosReady && Input.GetKeyDown(KeyCode.Space)
+            && availableAttachments.Contains(EAttachmentType.Jetpack))
+        {
+            JetpackButtonPressed();
+        }
     }
+
 
     // On levels with more than one creature, Tab or clicking a creature picks which one the tool
     // buttons (and the camera) apply to. Tilting still moves every creature, as in the original.

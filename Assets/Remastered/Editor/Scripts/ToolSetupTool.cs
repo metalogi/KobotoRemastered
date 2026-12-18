@@ -5,7 +5,9 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Stage 3 asset setup: the Catapult tool prefab, its HUD button, and the tool test level.
+// Stage 3 asset setup: the Catapult tool prefab, the Catapult and Jetpack HUD buttons, and the
+// tool test level.
+
 // Each step can be re-run; it replaces what it made before.
 // Batch: Unity.exe -batchmode -quit -projectPath . -executeMethod ToolSetupTool.SetUpAll
 public static class ToolSetupTool
@@ -16,17 +18,21 @@ public static class ToolSetupTool
     const string CatapultMaterialPath = "Assets/Remastered/Materials/Attachments/Catapult.mat";
     const string CatapultSoundPath = "Assets/Original/FX/catapult_02d.wav";
     const string CatapultIconPath = "Assets/Remastered/Sprites/AttachmentIcons/Catapult.png";
+    const string JetpackIconPath = "Assets/Remastered/Sprites/AttachmentIcons/Jetpack.png";
+
     const string GamePrefabPath = "Assets/Remastered/Resources/Game.prefab";
     const string TestLevelSource = "Assets/Remastered/Scenes/World1/Level06.unity";
     const string TestLevelPath = "Assets/Remastered/Scenes/Test/ToolTest.unity";
 
-    [MenuItem("Koboto/Tools/Set Up Everything (Catapult, HUD button, test level)")]
+    [MenuItem("Koboto/Tools/Set Up Everything (Catapult, HUD buttons, test level)")]
     public static void SetUpAll()
     {
         BuildCatapultPrefab();
         AddCatapultButton();
+        AddJetpackButton();
         BuildToolTestLevel();
     }
+
 
     // ---------------------------------------------------------------- Catapult prefab
 
@@ -96,8 +102,21 @@ public static class ToolSetupTool
     [MenuItem("Koboto/Tools/Add Catapult HUD Button")]
     public static void AddCatapultButton()
     {
-        var icon = AssetDatabase.LoadAssetAtPath<Sprite>(CatapultIconPath);
-        if (icon == null) { Debug.LogError("ToolSetup: " + CatapultIconPath + " is not imported as a sprite"); return; }
+        AddButtonCopiedFromHammer(EAttachmentType.Catapult, CatapultIconPath, "CatapultButton", false);
+    }
+
+    // Game.prefab never had a jetpack button (the only one was a stray copy in the unused
+    // EasyJet scene), so jetpacks fitted at spawn could not be fired or counted.
+    [MenuItem("Koboto/Tools/Add Jetpack HUD Button")]
+    public static void AddJetpackButton()
+    {
+        AddButtonCopiedFromHammer(EAttachmentType.Jetpack, JetpackIconPath, "JetpackButton", true);
+    }
+
+    static void AddButtonCopiedFromHammer(EAttachmentType type, string iconPath, string name, bool jetpack)
+    {
+        var icon = AssetDatabase.LoadAssetAtPath<Sprite>(iconPath);
+        if (icon == null) { Debug.LogError("ToolSetup: " + iconPath + " is not imported as a sprite"); return; }
 
         var game = PrefabUtility.LoadPrefabContents(GamePrefabPath);
         try
@@ -105,7 +124,7 @@ public static class ToolSetupTool
             UIAttachmentButton hammer = null;
             foreach (var b in game.GetComponentsInChildren<UIAttachmentButton>(true))
             {
-                if (b.attachmentType == EAttachmentType.Catapult)
+                if (b.attachmentType == type)
                 {
                     Object.DestroyImmediate(b.gameObject);
                     continue;
@@ -114,6 +133,7 @@ public static class ToolSetupTool
             }
             if (hammer == null) { Debug.LogError("ToolSetup: no Hammer button in Game.prefab to copy"); return; }
 
+
             Sprite hammerIcon = null;
             foreach (var img in hammer.GetComponentsInChildren<Image>(true))
             {
@@ -121,9 +141,20 @@ public static class ToolSetupTool
             }
 
             var copy = Object.Instantiate(hammer.gameObject, hammer.transform.parent);
-            copy.name = "CatapultButton";
-            copy.transform.SetSiblingIndex(hammer.transform.GetSiblingIndex() + 1);
-            copy.GetComponent<UIAttachmentButton>().attachmentType = EAttachmentType.Catapult;
+            copy.name = name;
+            if (jetpack)
+            {
+                // Last in the row, apart from the fit/remove tool buttons.
+                copy.transform.SetAsLastSibling();
+                Object.DestroyImmediate(copy.GetComponent<UIAttachmentButton>());
+                copy.AddComponent<UIJetpackButton>().attachmentType = type;
+            }
+            else
+            {
+                copy.transform.SetSiblingIndex(hammer.transform.GetSiblingIndex() + 1);
+                copy.GetComponent<UIAttachmentButton>().attachmentType = type;
+            }
+
             int swapped = 0;
             foreach (var img in copy.GetComponentsInChildren<Image>(true))
             {
@@ -133,9 +164,10 @@ public static class ToolSetupTool
                     swapped++;
                 }
             }
-            if (swapped == 0) Debug.LogWarning("ToolSetup: could not find the hammer icon on the copied button; set the catapult icon by hand");
+            if (swapped == 0) Debug.LogWarning("ToolSetup: could not find the hammer icon on the copied button; set the " + type + " icon by hand");
             PrefabUtility.SaveAsPrefabAsset(game, GamePrefabPath);
-            Debug.Log("ToolSetup: added the Catapult button to Game.prefab");
+            Debug.Log("ToolSetup: added the " + type + " button to Game.prefab");
+
         }
         finally
         {

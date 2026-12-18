@@ -54,8 +54,16 @@ public class UIJetpackButton : UIAttachmentButton {
             }
         }
 
-        countText.text = count.ToString();
+        if (countText != null) {
+            countText.text = count.ToString();
+        } else {
+            ShowToolsLeft(count);
+        }
 
-        button.image.color = count>0? Color.white : new Color(1.0f, 1.0f, 1.0f, 0.5f);
+
+        if (button != null) {
+            button.image.color = count>0? Color.white : new Color(1.0f, 1.0f, 1.0f, 0.5f);
+        }
+
     }
 }
