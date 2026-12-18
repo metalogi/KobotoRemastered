@@ -122,7 +122,7 @@ Unity 4.2.0f4 is installed at `G:/Unity4` but cannot be licensed:
 
 - **Same as shipped:** scripts, scenes, prefabs, materials, textures, audio, and project settings (gravity, 25 Hz timestep, default `Ice` physics material).
 - **Different physics engine:** Unity 5 uses PhysX 3.3 and Unity 4 used PhysX 2.8. Rolling, friction and joints will feel similar but not identical.
-- **Missing models:** the 13 models with no FBX are absent, mostly in Worlds 2 and 3, and World 3 butterflies lack their wing animation.
+- **Missing models:** the 13 models with no FBX are absent, mostly in Worlds 2 and 3, and World 3 butterflies lack their wing animation. (The 13 have since been exported from the original Maya files into the Unity 6 project, 2026-12-17; the 5.6 copy itself is unchanged.)
 - **Other differences:** fixed-function shader effects that Unity 5 dropped (reflections, projector shadows) do not render. A few objects (for example the main camera in level 1) still report a missing script; these have not been investigated yet.
 
 Since the plan revision of 2026-12-16, this copy is a spot-check reference only. Behaviour is taken from the original code, and the copy is run when the code leaves a specific question open. The earlier plan to record all 60 levels was dropped.

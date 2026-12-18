@@ -1,0 +1,438 @@
+fileFormatVersion: 2
+guid: ea4d7a70f4dbf4142bd3c3edc90fdf8b
+timeCreated: 1491072471
+licenseType: Free
+ModelImporter:
+  serializedVersion: 19
+  fileIDToRecycleName:
+    100000: caterpillar_bodypart_02
+    100002: caterpillar_bodypart_03
+    100004: caterpillar_bodypart_04
+    100006: caterpillar_bodypart_05
+    100008: caterpillar_bodypart_06
+    100010: caterpillar_bodypart_07
+    100012: caterpillar_bodypart_08
+    100014: caterpillar_bodypart_10
+    100016: hair_01
+    100018: hair_02
+    100020: hair_03
+    100022: hair_04
+    100024: hair_05
+    100026: hair_06
+    100028: hair_07
+    100030: hair_08
+    100032: hair_09
+    100034: hair_10
+    100036: hair_12
+    100038: hair_13
+    100040: hair_14
+    100042: hair_15
+    100044: hair_16
+    100046: hair_17
+    100048: hair_18
+    100050: hair_19
+    100052: hair_22
+    100054: hair_24
+    100056: hair_25
+    100058: hair_26
+    100060: hair_group
+    100062: head
+    100064: //RootNode
+    100066: joint1
+    100068: joint10
+    100070: joint11
+    100072: joint11 1
+    100074: joint11 2
+    100076: joint11 3
+    100078: joint11 4
+    100080: joint11 5
+    100082: joint12
+    100084: joint12 1
+    100086: joint12 2
+    100088: joint12 3
+    100090: joint12 4
+    100092: joint12 5
+    100094: joint13
+    100096: joint14
+    100098: joint14 1
+    100100: joint14 2
+    100102: joint14 3
+    100104: joint14 4
+    100106: joint14 5
+    100108: joint15
+    100110: joint15 1
+    100112: joint15 2
+    100114: joint15 3
+    100116: joint15 4
+    100118: joint15 5
+    100120: joint16
+    100122: joint17
+    100124: joint18
+    100126: joint19
+    100128: joint2
+    100130: joint20
+    100132: joint22
+    100134: joint23
+    100136: joint24
+    100138: joint25
+    100140: joint3
+    100142: joint4
+    100144: joint5
+    100146: joint6
+    100148: joint7
+    100150: joint8
+    100152: joint9
+    100154: leg_01
+    100156: leg_02
+    100158: leg_03
+    100160: leg_04
+    100162: leg_05
+    100164: leg_06
+    100166: leg_07
+    100168: leg_08
+    100170: leg_09
+    100172: leg_10
+    100174: leg_11
+    100176: leg_12
+    100178: leg_13
+    100180: leg_14
+    100182: leg_15
+    100184: leg_16
+    400000: caterpillar_bodypart_02
+    400002: caterpillar_bodypart_03
+    400004: caterpillar_bodypart_04
+    400006: caterpillar_bodypart_05
+    400008: caterpillar_bodypart_06
+    400010: caterpillar_bodypart_07
+    400012: caterpillar_bodypart_08
+    400014: caterpillar_bodypart_10
+    400016: hair_01
+    400018: hair_02
+    400020: hair_03
+    400022: hair_04
+    400024: hair_05
+    400026: hair_06
+    400028: hair_07
+    400030: hair_08
+    400032: hair_09
+    400034: hair_10
+    400036: hair_12
+    400038: hair_13
+    400040: hair_14
+    400042: hair_15
+    400044: hair_16
+    400046: hair_17
+    400048: hair_18
+    400050: hair_19
+    400052: hair_22
+    400054: hair_24
+    400056: hair_25
+    400058: hair_26
+    400060: hair_group
+    400062: head
+    400064: //RootNode
+    400066: joint1
+    400068: joint10
+    400070: joint11
+    400072: joint11 1
+    400074: joint11 2
+    400076: joint11 3
+    400078: joint11 4
+    400080: joint11 5
+    400082: joint12
+    400084: joint12 1
+    400086: joint12 2
+    400088: joint12 3
+    400090: joint12 4
+    400092: joint12 5
+    400094: joint13
+    400096: joint14
+    400098: joint14 1
+    400100: joint14 2
+    400102: joint14 3
+    400104: joint14 4
+    400106: joint14 5
+    400108: joint15
+    400110: joint15 1
+    400112: joint15 2
+    400114: joint15 3
+    400116: joint15 4
+    400118: joint15 5
+    400120: joint16
+    400122: joint17
+    400124: joint18
+    400126: joint19
+    400128: joint2
+    400130: joint20
+    400132: joint22
+    400134: joint23
+    400136: joint24
+    400138: joint25
+    400140: joint3
+    400142: joint4
+    400144: joint5
+    400146: joint6
+    400148: joint7
+    400150: joint8
+    400152: joint9
+    400154: leg_01
+    400156: leg_02
+    400158: leg_03
+    400160: leg_04
+    400162: leg_05
+    400164: leg_06
+    400166: leg_07
+    400168: leg_08
+    400170: leg_09
+    400172: leg_10
+    400174: leg_11
+    400176: leg_12
+    400178: leg_13
+    400180: leg_14
+    400182: leg_15
+    400184: leg_16
+    2300000: caterpillar_bodypart_02
+    2300002: caterpillar_bodypart_03
+    2300004: caterpillar_bodypart_04
+    2300006: caterpillar_bodypart_05
+    2300008: caterpillar_bodypart_06
+    2300010: caterpillar_bodypart_07
+    2300012: caterpillar_bodypart_08
+    2300014: caterpillar_bodypart_10
+    2300016: leg_01
+    2300018: leg_02
+    2300020: leg_03
+    2300022: leg_04
+    2300024: leg_05
+    2300026: leg_06
+    2300028: leg_07
+    2300030: leg_08
+    2300032: leg_09
+    2300034: leg_10
+    2300036: leg_11
+    2300038: leg_12
+    2300040: leg_13
+    2300042: leg_14
+    2300044: leg_15
+    2300046: leg_16
+    3300000: caterpillar_bodypart_02
+    3300002: caterpillar_bodypart_03
+    3300004: caterpillar_bodypart_04
+    3300006: caterpillar_bodypart_05
+    3300008: caterpillar_bodypart_06
+    3300010: caterpillar_bodypart_07
+    3300012: caterpillar_bodypart_08
+    3300014: caterpillar_bodypart_10
+    3300016: leg_01
+    3300018: leg_02
+    3300020: leg_03
+    3300022: leg_04
+    3300024: leg_05
+    3300026: leg_06
+    3300028: leg_07
+    3300030: leg_08
+    3300032: leg_09
+    3300034: leg_10
+    3300036: leg_11
+    3300038: leg_12
+    3300040: leg_13
+    3300042: leg_14
+    3300044: leg_15
+    3300046: leg_16
+    4300000: hair_02
+    4300002: hair_01
+    4300004: hair_03
+    4300006: hair_06
+    4300008: hair_04
+    4300010: hair_05
+    4300012: hair_08
+    4300014: hair_07
+    4300016: hair_09
+    4300018: hair_10
+    4300020: hair_13
+    4300022: hair_16
+    4300024: hair_14
+    4300026: hair_15
+    4300028: hair_19
+    4300030: hair_17
+    4300032: hair_18
+    4300034: hair_26
+    4300036: hair_24
+    4300038: hair_25
+    4300040: hair_22
+    4300042: hair_12
+    4300044: leg_15
+    4300046: leg_16
+    4300048: caterpillar_bodypart_10
+    4300050: head
+    4300052: leg_03
+    4300054: leg_04
+    4300056: caterpillar_bodypart_07
+    4300058: leg_01
+    4300060: leg_02
+    4300062: caterpillar_bodypart_08
+    4300064: leg_05
+    4300066: leg_06
+    4300068: caterpillar_bodypart_06
+    4300070: leg_07
+    4300072: leg_08
+    4300074: caterpillar_bodypart_05
+    4300076: leg_09
+    4300078: leg_10
+    4300080: caterpillar_bodypart_04
+    4300082: leg_11
+    4300084: leg_12
+    4300086: caterpillar_bodypart_03
+    4300088: leg_14
+    4300090: leg_13
+    4300092: caterpillar_bodypart_02
+    7400004: walk
+    7400008: eat
+    11100000: //RootNode
+    13700000: hair_01
+    13700002: hair_02
+    13700004: hair_03
+    13700006: hair_04
+    13700008: hair_05
+    13700010: hair_06
+    13700012: hair_07
+    13700014: hair_08
+    13700016: hair_09
+    13700018: hair_10
+    13700020: hair_12
+    13700022: hair_13
+    13700024: hair_14
+    13700026: hair_15
+    13700028: hair_16
+    13700030: hair_17
+    13700032: hair_18
+    13700034: hair_19
+    13700036: hair_22
+    13700038: hair_24
+    13700040: hair_25
+    13700042: hair_26
+    13700044: head
+  materials:
+    importMaterials: 0
+    materialName: 0
+    materialSearch: 1
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    animationCompression: 0
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    clipAnimations:
+    - serializedVersion: 16
+      name: walk
+      takeName: Take 001
+      firstFrame: 1
+      lastFrame: 52
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 0
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 0
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: eat
+      takeName: Take 001
+      firstFrame: 53
+      lastFrame: 105
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 0
+      loopBlend: 0
+      loopBlendOrientation: 0
+      loopBlendPositionY: 0
+      loopBlendPositionXZ: 0
+      keepOriginalOrientation: 0
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 0
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+      curves: []
+      events: []
+      transformMask: []
+      maskType: 0
+      maskSource: {instanceID: 0}
+      additiveReferencePoseFrame: 0
+    isReadable: 1
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    importBlendShapes: 1
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    optimizeMeshForGPU: 1
+    keepQuads: 0
+    weldVertices: 1
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVPackMargin: 4
+    useFileScale: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 1
+    tangentImportMode: 3
+  importAnimation: 1
+  copyAvatar: 0
+  humanDescription:
+    serializedVersion: 2
+    human: []
+    skeleton: []
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    rootMotionBoneName: 
+    rootMotionBoneRotation: {x: 0, y: 0, z: 0, w: 1}
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  animationType: 1
+  humanoidOversampling: 1
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
