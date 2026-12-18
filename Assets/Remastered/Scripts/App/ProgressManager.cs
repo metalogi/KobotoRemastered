@@ -236,7 +236,23 @@ public class ProgressManager : MonoBehaviour {
         SaveToFile();
     }
 
+    // Debug: forget every passed level, unlocked level and world, and collected bonus token, and
+    // save, leaving the same state as a new player (only level 1 of world 1 unlocked).
+    public void ClearProgress() {
+        foreach (var world in gameProgress) {
+            foreach (var level in world) {
+                level.unlocked = false;
+                level.passed = false;
+                level.bonusTokens = new bool[bonusTokensPerLevel];
+            }
+        }
+        gameBeaten = false;
+        InitAsNewPlayer();
+        SetCurrentLevelToLastUnlocked();
+    }
+
     public LevelProgress GetLevelProgress(int worldNumber, int levelNumber) {
+
         if (WorldExists(worldNumber - 1, levelNumber - 1)) {
             return gameProgress[worldNumber - 1][levelNumber - 1];
         }

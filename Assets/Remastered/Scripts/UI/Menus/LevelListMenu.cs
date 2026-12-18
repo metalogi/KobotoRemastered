@@ -2,7 +2,9 @@ using UnityEngine;
 
 // A plain list of every live level, grouped by world, shown over the world map.
 // Open it with the "Levels" button on the map or the L key; Escape closes it.
-// Development builds and the editor also get an "Unlock all" switch.
+// Development builds and the editor also get debug buttons: play locked levels, unlock all,
+// clear progress (asks to confirm) and the tool test level.
+
 public class LevelListMenu : MonoBehaviour {
 
     static bool gameCompletePending;
@@ -10,7 +12,9 @@ public class LevelListMenu : MonoBehaviour {
     bool visible;
     bool showGameComplete;
     bool unlockAllView;
+    bool confirmClear;
     Vector2 scroll;
+
 
     // Called when the player finishes the last level of the last world.
     public static void ShowGameComplete() {
@@ -56,11 +60,13 @@ public class LevelListMenu : MonoBehaviour {
         float h = GUIScale.Height;
 
         if (!visible) {
+            confirmClear = false;
             if (GUI.Button(new Rect(w - 130, 10, 120, 36), "Levels (L)")) {
                 visible = true;
             }
             return;
         }
+
 
         float panelW = Mathf.Min(520f, w - 40f);
         float panelH = h - 40f;
@@ -91,7 +97,28 @@ public class LevelListMenu : MonoBehaviour {
                 AppController.Instance.PlayToolTestLevel();
             }
             GUILayout.EndHorizontal();
+
+            GUILayout.BeginHorizontal();
+            if (!confirmClear) {
+                if (GUILayout.Button("Clear progress", GUILayout.Width(150))) {
+                    confirmClear = true;
+                }
+            } else {
+                GUILayout.Label("Forget every passed level and collected token?");
+                if (GUILayout.Button("Yes, clear", GUILayout.Width(100))) {
+                    confirmClear = false;
+                    unlockAllView = false;
+                    ProgressManager.instance.ClearProgress();
+                    AppController.Instance.LoadWorldMap(ProgressManager.CurrentWorldNumber);
+                }
+                if (GUILayout.Button("Cancel", GUILayout.Width(80))) {
+                    confirmClear = false;
+                }
+            }
+            GUILayout.FlexibleSpace();
+            GUILayout.EndHorizontal();
         }
+
 
         scroll = GUILayout.BeginScrollView(scroll);
         for (int world = 1; world <= ProgressManager.worldCount; world++) {
