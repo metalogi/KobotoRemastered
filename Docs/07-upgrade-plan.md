@@ -184,7 +184,7 @@ These are the earlier plan's Phases 2–4 and 6–7, kept for when the playable 
 
 1. Finish Stage 2: play the Windows build from the splash through level 10 by hand, and confirm progress survives a restart.
 2. Finish Stage 3: play the tool test level and tune each tool by feel ([09](09-tools.md)). Check the catapult model's orientation.
-3. Stage 5, wave 1: play the 21 ready levels from the level list's debug section and tune them, then add them to `GameData` (World 1 slots 11–20 also need map houses, `MapHouseTool.AddHouses`). Worlds 2 and 3 need their maps, or the level list, before their levels can be reached normally.
+3. Stage 5, wave 1: play the 21 ready levels from the level list's debug section and tune them, then add them to `GameData` (World 1's are in, with map houses, since 2026-12-18). Worlds 2 and 3 need their maps, or the level list, before their levels can be reached normally.
 
 Done so far: baseline commit and tag `baseline-2019.1` (2026-11-10); the original runs in Unity 5.6 (2026-11-11), with the joint-drive fix (2026-11-15).
 
@@ -216,7 +216,7 @@ Stage 2 progress (2026-12-16):
 - Level list: a *Levels (L)* button on the world map lists every live level by world, with completion and tokens collected. Development builds add *Play locked levels* and *Unlock all in save*.
 - Windows build: *Koboto ▸ Build Windows (development/release)*, or `-executeMethod BuildWindows.BuildDevelopment` in batch mode, writes `Builds/Windows/Koboto.exe` (about 170 MB). Two command-line options help automated checks: `-skip-splash` skips the Play button, and `-play-level <world> <level>` opens a level once the map has loaded.
 - Checked: the smoke test passes for levels 1–10 and now also asserts that gravity comes from the settings asset. The development build, started with `-play-level 1 N` for each of levels 1–10, loads each level, reaches the Play state and logs no exceptions in 15 seconds. That run found the Level 10 camera bug (see G9 in [06](06-known-issues.md)).
-- World 1 map: houses for levels 7–10 added and the original level buttons hidden (G15). When a wave adds World 1 levels beyond 10, add their houses with `MapHouseTool.AddHouses(n)` (it places each at the original button `l<n−1>`), and the map test will fail until they exist.
+- World 1 map: houses for levels 7–10 added and the original level buttons hidden (G15). When a wave makes more World 1 levels live, run `MapHouseTool.AddHousesForLiveLevels` (see Stage 5 progress below); the map test fails until it is run.
 - Ed played levels 1–10 at both −9.08 and −15: all still playable, so few levels relied on the higher gravity. Gravity stays at −9.08 and the retune is a polish pass rather than a blocker.
 - Not checked yet: playing the build by hand from the splash (input, finishing levels, saving across restarts).
 
@@ -272,3 +272,11 @@ Stage 4 progress (2026-12-17), level table in [10](10-level-conversion.md):
   - gravity raised to −15 (D9), set in `PhysicsSettings.asset`; `DynamicsManager` still says −9.08, but the asset overrides it at startup;
   - level 14 (needs Chase) still freezes its creature in mid-air inside the `BadCloud/Monsta` trigger.
 - Not done: creature face animation, tutorials (`Tutorial2`), and the creature a level starts with a tool attached (`SpawnPoint.startOffWith`, noted in the report). Presentation scripts (`Interest`, `LookAtPlayer`, clouds and others) are left in place but do nothing.
+
+Stage 5 progress (2026-12-18):
+
+- **World 1 wave-1 levels in `GameData`.** World 1 now lists slots 11–20 (`w1l11`–`w1l20`, scenes `World1/Level11`–`Level20`). 11, 12, 13, 15, 16, 17 and 20 are live; 14 (Chase), 18 and 19 (wave 4) are listed but not live, so switching them on later is one flag and their save IDs are already fixed. They are not tuned yet.
+- **Map houses.** `MapHouseTool.AddHousesForLiveLevels` (menu *Koboto ▸ Map ▸ Add World 1 houses for live levels*, or batch `-executeMethod`) gives every live World 1 level a house named after its scene, at that level's original button, in `GameData` order; it replaces the old `AddHouses(n)`. Levels not live yet leave a gap on the path. The map test now checks the houses against the live levels by name and order.
+- **Numbering.** The game numbers levels by live entries, so while 14 is not live the map shows original level 15 as "Level 14" and the level list as 1-14, and so on (20 shows as 17). Save IDs use the original slot, so this only affects the displayed number.
+- **Saves from before.** A save made when fewer levels were live now unlocks the level after any passed one, and is no longer "game beaten" if the last live level isn't passed, so a player who had finished 1–10 can go on to 11. `ProgressTests` checks this; it now backs the real save up to a file, because entering play mode re-ran its set-up and had overwritten the save once.
+- **Known flaky test.** Level 36 (`World2/Level16`) logs `Invalid AABB` during its intro (something's bounds become NaN); when it lands during the test's screenshot, `ConvertedLevelTests` fails on it. It was there before the righting and gravity changes. Not investigated yet.

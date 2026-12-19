@@ -25,22 +25,19 @@ public class LevelSmokeTests
 
     static readonly int[] World1Levels = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 };
 
-    // The world map numbers its houses (LevelSelector) in hierarchy order, so it needs one per live
-    // level, and no leftover original LevelSelectButton objects should still be showing.
+    // The world map numbers its houses (LevelSelector) in hierarchy order and gives house i the i-th
+    // live level, so it needs one per live level, in GameData's order, each named after its level's
+    // scene. No leftover original LevelSelectButton objects should still be showing.
+    // MapHouseTool.AddHousesForLiveLevels fixes a failure here.
     [Test]
     public void World1MapHasAHouseForEveryLiveLevel()
     {
         EditorSceneManager.OpenScene("Assets/Remastered/Scenes/World1_Map.unity");
-        var gameData = Resources.Load<GameData>("GameData/GameData");
-        int liveLevels = gameData.worldData.First(w => w.live).levelData.Count(l => l.live);
+        string[] expected = MapHouseTool.LiveHouseNames();
 
         var map = Object.FindFirstObjectByType<WorldMap>();
-        var houses = map.GetComponentsInChildren<LevelSelector>(true);
-        Assert.AreEqual(liveLevels, houses.Length, "Houses on the World 1 map");
-        for (int i = 0; i < houses.Length; i++)
-        {
-            Assert.AreEqual("Level" + (i + 1).ToString("00"), houses[i].name, "House order");
-        }
+        var houses = map.GetComponentsInChildren<LevelSelector>(true).Select(h => h.name).ToArray();
+        Assert.AreEqual(expected, houses, "World 1 map houses, in order");
 
         var visibleOriginalButtons = Object.FindObjectsByType<Transform>(FindObjectsSortMode.None)
             .Where(t => System.Text.RegularExpressions.Regex.IsMatch(t.name, @"^l\d+$"))

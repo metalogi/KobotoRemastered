@@ -408,11 +408,31 @@ public class ProgressManager : MonoBehaviour {
                 }
             }
 
+            UnlockLevelsAfterPassedOnes();
             return true;
                 
         }
         return false;
         
+    }
+
+    // A save made before a level went live (added after the last level, or switched on between two
+    // others) has it locked even though the level before it is passed. Unlock it, as finishing the
+    // level before would have. Likewise the game is no longer beaten once the last live level is
+    // one the player has not passed. Saved only with the next save.
+    void UnlockLevelsAfterPassedOnes() {
+        foreach (var world in gameProgress) {
+            for (int i = 1; i < world.Count; i++) {
+                if (world[i - 1].passed && !world[i].unlocked) {
+                    world[i].unlocked = true;
+                    WriteToSaveData(world[i].levelUID, (s) => s.unlocked = true);
+                }
+            }
+        }
+        var lastWorld = gameProgress[gameProgress.Count - 1];
+        if (gameBeaten && !lastWorld[lastWorld.Count - 1].passed) {
+            gameBeaten = false;
+        }
     }
 
     LevelProgress FindLevelProgress(string levelUID)
