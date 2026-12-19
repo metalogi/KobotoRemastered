@@ -29,7 +29,12 @@ public class LineAttachTrigger : LevelObjectBase {
         lineAttach.Freeze(false);
     } 
 
+    // Only a trigger set to stop on exit freezes the platform again (TriggerSpline.stopOnExit); the
+    // others start it and leave it running, so a platform that carries the creature out of the
+    // trigger keeps going back and forth.
     protected override void OnKobotoExit(Koboto koboto) {
-        lineAttach.Freeze(true);
-    } 
+        if (freezeOnExit) {
+            lineAttach.Freeze(true);
+        }
+    }
 }

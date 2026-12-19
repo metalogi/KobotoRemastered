@@ -570,7 +570,9 @@ public static class LevelConverter
             attach.line = line;
             attach.t = Mathf.Clamp01(f.startT);
             float length = SplineLength(f.spline);
-            float speed = Mathf.Abs(f.pathSpeed);
+            // pathSpeed is in original units per second (10x the converted level's); the original
+            // took sLength / pathSpeed per trip.
+            float speed = Mathf.Abs(f.pathSpeed) * Scale;
             attach.moveTime = speed > 0.001f ? length / speed : (f.moveTime > 0 ? f.moveTime : 4f);
             attach.pauseTime = f.endHoldTime;
             attach.cycle = f.cycle && !f.pingPong;
@@ -623,14 +625,38 @@ public static class LevelConverter
         if (spline.GetComponent<LineRenderer>() == null) spline.gameObject.AddComponent<LineRenderer>().enabled = false;
         var k = spline.gameObject.AddComponent<KSpline>();
         k.showLine = false;
+        // The original's curve: its sampling (1 point per section is straight lines) and tangents.
+        // Tangents come from the control points' local z scale, which the 0.1 level scale leaves as
+        // it was, so they shrink with Scale here to keep the curve's shape.
+        k.pointsPerSection = Mathf.Max(1, spline.pointsPerSection);
+        k.tangentScale = spline.tangentScale * Scale;
+        k.rebuildCurve = spline.rebuildCurve;
+        k.rebuildPoints = spline.rebuildPoints > 1 ? spline.rebuildPoints : 32;
         return k;
     }
 
+    // Length of the original's curve (Spline.WriteLUT then GetLength) at the converted level's
+    // scale: positions are already 0.1 scale, tangents are scaled to match.
     static float SplineLength(L.Spline spline)
     {
-        float len = 0;
         var pts = (spline.splinePoints ?? new Transform[0]).Where(p => p != null).ToArray();
-        for (int i = 1; i < pts.Length; i++) len += Vector3.Distance(pts[i - 1].position, pts[i].position);
+        int perSection = Mathf.Max(1, spline.pointsPerSection);
+        float tangentScale = spline.tangentScale * Scale;
+        float len = 0;
+        Vector3 prev = pts.Length > 0 ? pts[0].position : Vector3.zero;
+        for (int seg = 0; seg < pts.Length - 1; seg++)
+        {
+            Vector3 p0 = pts[seg].position, p1 = pts[seg + 1].position;
+            Vector3 m0 = pts[seg].forward * pts[seg].localScale.z * tangentScale;
+            Vector3 m1 = pts[seg + 1].forward * pts[seg + 1].localScale.z * tangentScale;
+            for (int i = 1; i <= perSection; i++)
+            {
+                float t = (float)i / perSection, t2 = t * t, t3 = t2 * t;
+                Vector3 p = (2 * t3 - 3 * t2 + 1) * p0 + (t3 - 2 * t2 + t) * m0 + (-2 * t3 + 3 * t2) * p1 + (t3 - t2) * m1;
+                len += Vector3.Distance(prev, p);
+                prev = p;
+            }
+        }
         return len;
     }
 
@@ -838,9 +864,12 @@ public static class LevelConverter
 
     static void AddToBuildSettings(string path)
     {
+        // Converting again makes a new scene asset with a new GUID, so an existing entry is
+        // replaced in place (same position) to keep its GUID current.
         var scenes = EditorBuildSettings.scenes.ToList();
-        if (scenes.Any(s => s.path == path)) return;
-        scenes.Add(new EditorBuildSettingsScene(path, true));
+        var entry = new EditorBuildSettingsScene(path, true);
+        int i = scenes.FindIndex(s => s.path == path);
+        if (i >= 0) scenes[i] = entry; else scenes.Add(entry);
         EditorBuildSettings.scenes = scenes.ToArray();
     }
 }

@@ -13,7 +13,9 @@ public class KSpline : AbstractLine  {
     Transform[] splinePoints;
     int npoints;
     Vector3[] splineLUT;
-    float tangentScale = 2;
+    // Tangent length per unit of a control point's local z scale. Converted levels set it to the
+    // original's value times the 0.1 level scale, since the control points' scale was not shrunk.
+    public float tangentScale = 2;
    
 
 
