@@ -10,7 +10,8 @@ using UnityEngine.TestTools;
 // A spline platform started by a trigger (LineAttachTrigger) must keep going back and forth after
 // the creature leaves the trigger, unless the trigger is set to stop on exit (as the original
 // TriggerSpline.stopOnExit). Level 12's spCube once moved up once and stopped.
-// The creature is moved into the trigger, then back to its spawn point, and the platform watched.
+// The creature is moved into the trigger, then back to its spawn point, and the platform watched;
+// part way out the map view is opened and closed, which must not move the platform back.
 //
 //   Unity.exe -batchmode -projectPath <project> -runTests -testPlatform EditMode
 //             -testFilter PlatformTriggerTests -testResults <xml> -logFile <log>
@@ -64,7 +65,24 @@ public class PlatformTriggerTests
         koboto.transform.position = home;
         rb.linearVelocity = Vector3.zero;
 
-        // Watch long enough for a trip out, a pause, the trip back and a margin.
+        // Part way out, open the map view and close it: the platform must carry on from where it
+        // was, not snap back to the start of its line.
+        start = EditorApplication.timeSinceStartup;
+        while (platform.t < 0.3f)
+        {
+            Assert.Less(EditorApplication.timeSinceStartup - start, platform.moveTime + 2f, "platform did not start moving");
+            yield return null;
+        }
+        float beforeMap = platform.t;
+        GameManager.Instance.ShowMap();
+        while (GameManager.Instance.currentState != EGameState.Map) yield return null;
+        yield return WaitSeconds(0.3f);
+        GameManager.Instance.HideMap();
+        while (GameManager.Instance.currentState != EGameState.Play) yield return null;
+        yield return null;
+        Assert.GreaterOrEqual(platform.t, beforeMap - 0.01f, "platform snapped back after the map view");
+
+        // Watch long enough for the rest of the trip out, a pause, the trip back and a margin.
         float cycle = 2f * (platform.moveTime + platform.pauseTime) + 2f;
         float maxT = startT;
         bool returned = false;

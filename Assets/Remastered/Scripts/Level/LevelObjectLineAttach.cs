@@ -64,9 +64,11 @@ public class LevelObjectLineAttach : LevelObjectBase {
         bool wasActive = isActive;
         base.DidEnterGameState (gameState, fromState);
         if (isActive) {
-            t = startT;
-            phaseTime = 0f;
+            // Back from the map view or pause, carry on from where the platform was; otherwise
+            // (a new start or a restart) go back to the start of the line.
             if (fromState != EGameState.Paused && fromState != EGameState.Map) {
+                t = startT;
+                phaseTime = 0f;
                 phase = startState;
                 frozen = startFrozen;
                 dT = 0f;

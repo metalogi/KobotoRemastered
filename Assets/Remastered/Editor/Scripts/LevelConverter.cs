@@ -176,8 +176,14 @@ public static class LevelConverter
         var report = new Report { spec = spec };
         string dir = Path.GetDirectoryName(spec.ScenePath).Replace('\\', '/');
         EnsureFolder(dir);
-        AssetDatabase.DeleteAsset(spec.ScenePath);
-        if (!AssetDatabase.CopyAsset(spec.OriginalPath, spec.ScenePath))
+        // Converting again overwrites the scene file in place, so it keeps its .meta and GUID (the
+        // build list and anything else that refers to it stay valid).
+        if (File.Exists(spec.ScenePath))
+        {
+            File.Copy(spec.OriginalPath, spec.ScenePath, true);
+            AssetDatabase.ImportAsset(spec.ScenePath, ImportAssetOptions.ForceUpdate);
+        }
+        else if (!AssetDatabase.CopyAsset(spec.OriginalPath, spec.ScenePath))
             throw new System.Exception("could not copy " + spec.OriginalPath);
         var scene = EditorSceneManager.OpenScene(spec.ScenePath, OpenSceneMode.Single);
 
@@ -561,6 +567,11 @@ public static class LevelConverter
         foreach (var f in root.GetComponentsInChildren<L.SplineFollow>(true))
         {
             if (f.spline == null) { report.notes.Add("spline follower " + f.name + " has no spline"); continue; }
+            // Objects inside a prefab instance (the original platform.prefab has the follower under
+            // its spline) cannot be reparented, so the follower would stay under the spline, become a
+            // control point and have its renderer hidden. Unpack such instances first.
+            UnpackPrefabInstance(f.gameObject);
+            UnpackPrefabInstance(f.spline.gameObject);
             KSpline line = MakeKSpline(f.spline, report);
             if (line == null) continue;
             // A follower under its spline would count as a control point.
@@ -600,6 +611,14 @@ public static class LevelConverter
         }
         foreach (var f in attaches.Keys.ToList()) Object.DestroyImmediate(f);
         foreach (var p in root.GetComponentsInChildren<L.platform>(true)) Object.DestroyImmediate(p);
+    }
+
+    static void UnpackPrefabInstance(GameObject go)
+    {
+        if (!PrefabUtility.IsPartOfPrefabInstance(go)) return;
+        GameObject root = PrefabUtility.GetOutermostPrefabInstanceRoot(go);
+        if (root != null)
+            PrefabUtility.UnpackPrefabInstance(root, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
     }
 
     static int Get(SortedDictionary<string, int> d, string k) { int v; return d.TryGetValue(k, out v) ? v : 0; }

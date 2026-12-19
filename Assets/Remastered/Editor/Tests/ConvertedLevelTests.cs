@@ -43,6 +43,10 @@ public class ConvertedLevelTests
         Assert.IsNotNull(Object.FindFirstObjectByType<LevelObjectHome>(), "house");
         foreach (var s in level.kobotoSpawnInfo)
             Assert.IsNotNull(KobotoFactory.GetTemplate(s.kobotoType), "creature prefab " + s.kobotoType);
+        // A platform under its own spline would be read as a control point (and hidden).
+        foreach (var attach in Object.FindObjectsByType<LevelObjectLineAttach>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            if (attach.line != null)
+                Assert.IsFalse(attach.transform.IsChildOf(attach.line.transform), "platform " + attach.name + " is under its own spline");
     }
 
     [UnityTest]

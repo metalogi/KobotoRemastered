@@ -289,7 +289,7 @@ Camera:
     height: 1
   near clip plane: 0.3
   far clip plane: 1000
-  field of view: 60
+  field of view: 30
   orthographic: 0
   orthographic size: 5
   m_Depth: 0
@@ -365,10 +365,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   target: {fileID: 0}
   stackSize: 12
-  aimYOffset: 2
-  baseOutDist: 10
-  speedOutDistMultilpier: 0.4
-  maxOutDist: 30
+  aimYOffset: -3
+  baseOutDist: 40
+  speedOutDistMultilpier: 1.6
+  maxOutDist: 80
   zoomOutSpeed: 2
   zoomInSpeed: 1
 --- !u!114 &114657040160988728
