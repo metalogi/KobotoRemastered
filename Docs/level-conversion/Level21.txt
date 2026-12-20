@@ -5,6 +5,6 @@ status: ready
 creatures: RushtonBlue
 tools: Wheels, Spring
 needs: 
-presentation: Cloud x4, LookAtPlayer x3, Tutorial2
+presentation: Cloud x4, Tutorial2
 problems: 
 notes: 3 objects scaled up for models the remaster imports at 0.1 (poyo); house model ig kept as scenery; 3 bonus tokens; 3 objects with missing scripts

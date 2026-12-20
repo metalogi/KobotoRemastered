@@ -74,7 +74,7 @@ public static class LevelConverter
     static readonly HashSet<string> Converted = new HashSet<string> {
         "SpawnPoint", "UIEditor", "EndGate", "BonusToken", "PickUpComponent", "DeathZone", "CameraOffsetZone",
         "ForbiddenZone", "BlockCamera", "rotateZ", "Spline", "SplineFollow", "platform", "TriggerSpline", "Jetstream",
-        "SinY", "Stomper",
+        "SinY", "Stomper", "LookAtPlayer",
     };
     // Scripts whose job the remastered systems already do, or leftovers with no effect in a level.
     static readonly HashSet<string> Covered = new HashSet<string> {
@@ -85,7 +85,7 @@ public static class LevelConverter
     };
     // Presentation only (doc 07: they do not block a level; added later).
     static readonly HashSet<string> Presentation = new HashSet<string> {
-        "Tutorial2", "TutTrigger", "Interest", "InterestingObject", "LookAtPlayer", "Anger", "ReflectionManager",
+        "Tutorial2", "TutTrigger", "Interest", "InterestingObject", "Anger", "ReflectionManager",
         "RollSound", "AnimatedObject", "Cloud", "butterfly", "cable", "OceanFloat",
     };
 
@@ -271,6 +271,7 @@ public static class LevelConverter
         ConvertSplines(root, report);
         ConvertJetstreams(root, report);
         ConvertBobbers(root, report);
+        ConvertLookAts(root, report);
 
 
         // Rig: HUD and input (Game), cameras (LevelCam), intro path, world bounds.
@@ -425,6 +426,18 @@ public static class LevelConverter
             bob.frequency = s.freq;
             var rb = s.GetComponent<Rigidbody>();
             if (rb != null) rb.isKinematic = true;
+            Object.DestroyImmediate(s);
+        }
+    }
+
+    // LookAtPlayer: turns to watch the selected creature (the World 2 penguins).
+    static void ConvertLookAts(Transform root, Report report)
+    {
+        foreach (var s in root.GetComponentsInChildren<L.LookAtPlayer>(true))
+        {
+            UnpackPrefabInstance(s.gameObject); // the penguins are W2Poyo1 prefab instances
+            var look = s.gameObject.AddComponent<LookAtCreature>();
+            look.towardsCamera = 60f * Scale; // the original aims 60 units towards the camera
             Object.DestroyImmediate(s);
         }
     }
