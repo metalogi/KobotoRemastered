@@ -71,8 +71,8 @@ public class Connector : MonoBehaviour
         leftUVsSide = new Vector2[4];
         rightUVsSide = new Vector2[4];
 
-        MeshRenderer parRend = parentLeft.GetComponent<MeshRenderer>();
-        Collider parPhys = parentLeft.GetComponent<Collider>();
+        MeshRenderer parRend = parentLeft != null ? parentLeft.GetComponent<MeshRenderer>() : null;
+        Collider parPhys = parentLeft != null ? parentLeft.GetComponent<Collider>() : null;
         if (parRend)
         {
             if (parRend.sharedMaterials.Length > 1) leftMat = parRend.sharedMaterials[1];
@@ -88,7 +88,7 @@ public class Connector : MonoBehaviour
         //CMeshRenderer.material = leftMat;
 
         CMeshCollider.sharedMesh = CMesh;
-        CMeshCollider.material = parPhys.sharedMaterial;
+        if (parPhys != null) CMeshCollider.material = parPhys.sharedMaterial;
 
         side = new GameObject("side");
         sideMesh = new Mesh();
@@ -217,6 +217,22 @@ public class Connector : MonoBehaviour
 
             }
 
+            Vector3 m0 = (leftEdge[0] - rightEdge[0]).magnitude * continuity * parentLeft.TransformDirection(new Vector3(-1, 0, 0));
+            Vector3 m1 = (leftEdge[0] - rightEdge[0]).magnitude * continuity * parentRight.TransformDirection(new Vector3(-1, 0, 0));
+            BuildFromEdges(n, leftEdge, rightEdge, m0, m1, parentLeft.up, parentRight.up);
+        }
+    }
+
+    // Builds the mesh from the four edge points at each end, the end tangents and the end normals.
+    // Also used to rebuild a connector whose ends are lost, from the edges and tangents of its mesh.
+    public void BuildFromEdges(int n, Vector3[] left, Vector3[] right, Vector3 m0, Vector3 m1, Vector3 upLeft, Vector3 upRight)
+    {
+        numPoints = n;
+        if (leftEdge == null || leftEdge.Length != 4) leftEdge = new Vector3[4];
+        if (rightEdge == null || rightEdge.Length != 4) rightEdge = new Vector3[4];
+        if (left != leftEdge) System.Array.Copy(left, leftEdge, 4);
+        if (right != rightEdge) System.Array.Copy(right, rightEdge, 4);
+        {
             leftUVs[0] = new Vector2(-uvScale.x, 0);
             leftUVs[1] = new Vector2(-uvScale.x, 0);
             leftUVs[2] = new Vector2(-uvScale.x, uvScale.y);
@@ -248,13 +264,12 @@ public class Connector : MonoBehaviour
             sTris = new int[12 * (n - 1)];
             sUvs = new Vector2[4 * n];
 
-            Vector3 m0 = (leftEdge[0] - rightEdge[0]).magnitude * continuity * parentLeft.TransformDirection(new Vector3(-1, 0, 0));
-            Vector3 m1 = (leftEdge[0] - rightEdge[0]).magnitude * continuity * parentRight.TransformDirection(new Vector3(-1, 0, 0));
-
             for (int spline = 0; spline < 4; spline++)
             {
-                for (float t = 0; t <= 1.0f; t += 1.0f / (float)(n - 1))
+                // Counted, not stepped: adding 1/(n-1) in floats stops a point short for some n (12).
+                for (int k = 0; k < n; k++)
                 {
+                    float t = k / (float)(n - 1);
                     verts[vi] = Hermite(t, leftEdge[spline], rightEdge[spline], m0, m1);
 
                     if (spline < 2) sNorms[vi] = new Vector3(1, 0, 0);
@@ -314,12 +329,12 @@ public class Connector : MonoBehaviour
             }
 
             //end normals use parent objects
-            norms[0] = parentLeft.up;
+            norms[0] = upLeft;
             norms[2 * n] = norms[0];
             norms[n] = -norms[0];
             norms[3 * n] = -norms[0];
 
-            norms[n - 1] = parentRight.up;
+            norms[n - 1] = upRight;
             norms[3 * n - 1] = norms[n - 1];
             norms[2 * n - 1] = -norms[n - 1];
             norms[4 * n - 1] = -norms[n - 1];

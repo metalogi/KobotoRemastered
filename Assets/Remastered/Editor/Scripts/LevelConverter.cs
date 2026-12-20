@@ -272,6 +272,7 @@ public static class LevelConverter
         ConvertJetstreams(root, report);
         ConvertBobbers(root, report);
         ConvertLookAts(root, report);
+        SmoothConnectors(root, report); // last of the changes to the level's ground: built from where it is
 
 
         // Rig: HUD and input (Game), cameras (LevelCam), intro path, world bounds.
@@ -440,6 +441,16 @@ public static class LevelConverter
             look.towardsCamera = 60f * Scale; // the original aims 60 units towards the camera
             Object.DestroyImmediate(s);
         }
+    }
+
+    // Connectors (the curved ground between two platforms) keep the original's data and mesh. The
+    // remaster uses twice the points along each curve for smoother slopes, so they are rebuilt here.
+    static void SmoothConnectors(Transform root, Report report)
+    {
+        int done, all;
+        UpdateConnectors.MultiplyPoints(root.GetComponentsInChildren<L.Connector>(true).Select(c => c.gameObject),
+            UpdateConnectors.PointsMultiplier, out done, out all);
+        if (all > 0) report.notes.Add(done + " of " + all + " connectors rebuilt with " + UpdateConnectors.PointsMultiplier + "x the points");
     }
 
     // Stomper: a piston with a kill zone under its head that is live only while it comes down.
