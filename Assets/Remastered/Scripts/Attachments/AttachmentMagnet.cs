@@ -77,11 +77,14 @@ public class AttachmentMagnet : AttachmentBase {
 
     public override void ModifyMoveForce(KobotoMoveForce moveForce, InputData input, KobotoSensor sensors, KobotoParameters parameters) {
         relinkTimer -= Time.fixedDeltaTime;
-        moveForce.airForcesSet = true;
 
         if (linked != null) {
+            moveForce.airForcesSet = true;
             return;
         }
+        // Otherwise the pull below is added on top of the usual air rules, so the creature keeps
+        // the air control its other tools give it (setting airForcesSet here took it away: a spring
+        // creature given a magnet in the air no longer answered left or right).
 
         Collider above;
         float gap;

@@ -682,7 +682,8 @@ public class Koboto : KobotoMonoRigidbody {
                     moveForce.tiltStrength = 1f;
                     moveForce.tiltAngle = moveForce.airTiltResponse * input.move * parameters.maxAirTilt ;
 
-                    moveForce.airMove = input.move * Vector3.forward * parameters.airMoveStrength * moveForce.airMoveResponse;
+                    // Added to, not replacing, so a pull a tool added (the magnet) still applies.
+                    moveForce.airMove += input.move * Vector3.forward * parameters.airMoveStrength * moveForce.airMoveResponse;
                     //float inputTiltAmount = 45f * Mathf.Clamp01(sensors.inAirTime - 0.5f);
                    // moveForce.tiltAngle = inputTiltAmount * input.move;
 
