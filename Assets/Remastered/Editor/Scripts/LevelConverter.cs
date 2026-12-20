@@ -14,7 +14,8 @@ using L = Kubrik.Legacy;
 // original is never changed. The original .js components load into the Kubrik.Legacy shims, so
 // their data is read directly. The converter:
 //   - puts everything under a "Root" with Level, scaled 0.1 (the original ran at 10x scale),
-//   - adds the remastered rig (Game, LevelCam, IntroCam with a path from the house to the start, W1Lights),
+//   - adds the remastered rig (Game, LevelCam, IntroCam with a path from the house to the start, W1Lights
+//     in World 1, else shadows from the level's own sun), and fireworks at the house for the win,
 //   - spawn points and creature types (SpawnPoint), tools and jetpack count (UIEditor),
 //   - the house (EndGate), bonus tokens, jetpack pickups (replaced by the remastered prefabs),
 //   - death zones, camera offset zones, forbidden zones, rotators, spline platforms and their
@@ -64,6 +65,9 @@ public static class LevelConverter
     const string IntroCamPrefab = "Assets/Remastered/Resources/IntroCam.prefab";
     const string HousePrefab = "Assets/Remastered/Resources/Prefabs/LevelObjects/house.prefab";
     const string W1LightsPrefab = "Assets/Remastered/Prefabs/W1Lights.prefab";
+    const string FireworksPrefab = "Assets/Remastered/Prefabs/Fireworks.prefab";
+    // Where level 1 (hand-ported) has its fireworks: the prefab's root, from the house, in world units.
+    static readonly Vector3 FireworksFromHouse = new Vector3(0f, 13.66f, -279.05f);
     const string TokenPrefab = "Assets/Original/Prefabs/LevelObject/BonusToken.prefab";
     const string PickupPrefab = "Assets/Original/Prefabs/Components/JetpackPickUp.prefab";
     public const string ReportFolder = "Docs/level-conversion";
@@ -262,6 +266,7 @@ public static class LevelConverter
         ConvertSpawnPoints(root, level, report);
         ConvertTools(root, level, report);
         Transform house = ConvertHouse(root, report);
+        AddFireworks(root);
         ReplaceAll<L.BonusToken>(root, TokenPrefab, bt => bt.transform.parent != null && bt.transform.parent.name.StartsWith("BonusToken") ? bt.transform.parent : bt.transform, report, "bonus token");
         ReplaceAll<L.PickUpComponent>(root, PickupPrefab, p => p.transform, report, "jetpack pickup");
         ConvertStompers(root, report); // before the death zones: each stomper switches its own
@@ -315,7 +320,92 @@ public static class LevelConverter
             // Unity 4 lit surfaces at twice the light intensity.
             foreach (var light in root.GetComponentsInChildren<Light>(true))
                 light.intensity *= 2f;
+            CastShadows(root);
         }
+    }
+
+    // Worlds 2 and 3 keep their own lights: the brightest directional one casts shadows, as the
+    // World 1 rig's sun does, with the same settings.
+    static bool CastShadows(Transform root)
+    {
+        var lights = root.GetComponentsInChildren<Light>(true).Where(l => l.type == LightType.Directional && l.enabled).ToList();
+        if (lights.Count == 0 || lights.Any(l => l.shadows != LightShadows.None)) return false;
+        var sun = lights.OrderByDescending(l => l.intensity).First();
+        var rigSun = AssetDatabase.LoadAssetAtPath<GameObject>(W1LightsPrefab).GetComponentsInChildren<Light>(true)
+            .First(l => l.shadows != LightShadows.None);
+        sun.shadows = rigSun.shadows;
+        sun.shadowStrength = rigSun.shadowStrength;
+        sun.shadowBias = rigSun.shadowBias;
+        sun.shadowNormalBias = rigSun.shadowNormalBias;
+        sun.shadowNearPlane = rigSun.shadowNearPlane;
+        RenderSettings.sun = sun;
+        return true;
+    }
+
+    // The fireworks that go off when the level is won, at each house as in level 1 (the original
+    // had them on the house prefab). They go under the house, so they move with it.
+    static int AddFireworks(Transform root)
+    {
+        int added = 0;
+        foreach (var home in root.GetComponentsInChildren<LevelObjectHome>(true))
+        {
+            Transform house = home.transform.parent != null && home.transform.parent.name.StartsWith("house") ? home.transform.parent : home.transform;
+            var fw = Instantiate(FireworksPrefab, house);
+            fw.transform.position = home.transform.position + FireworksFromHouse;
+            fw.transform.rotation = Quaternion.identity;
+            fw.transform.localScale = Vector3.one * (Scale / house.lossyScale.x);
+            fw.transform.SetAsLastSibling();
+            added++;
+        }
+        return added;
+    }
+
+    // Brings levels converted (or hand-ported) before these were added up to date, in place:
+    // fireworks at the house where a level has none, and a shadow-casting light (the World 1 rig
+    // in World 1, else the level's brightest light). Saves the levels it changes.
+    //   -executeMethod LevelConverter.AddShadowsAndFireworksFromCommandLine
+    public static void AddShadowsAndFireworksFromCommandLine()
+    {
+        var log = new StringBuilder("Shadows and fireworks:\n");
+        foreach (var spec in Levels)
+        {
+            if (!File.Exists(spec.ScenePath)) continue;
+            var scene = EditorSceneManager.OpenScene(spec.ScenePath);
+            var level = Object.FindFirstObjectByType<Level>(FindObjectsInactive.Include);
+            if (level == null) { log.AppendLine("  " + spec.ScenePath + ": no Level"); continue; }
+            Transform root = level.transform;
+            var changes = new List<string>();
+            if (Object.FindObjectsByType<LevelObjectFireworks>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length == 0)
+            {
+                int n = 0;
+                foreach (var go in scene.GetRootGameObjects()) n += AddFireworks(go.transform);
+                if (n > 0) changes.Add(n + " fireworks");
+            }
+            bool shadows = Object.FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+                .Any(l => l.type == LightType.Directional && l.enabled && l.shadows != LightShadows.None);
+            if (!shadows)
+            {
+                if (spec.world == 1)
+                {
+                    foreach (var light in Object.FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                        if (light.type == LightType.Directional) Object.DestroyImmediate(light.gameObject.GetComponents<Component>().Length <= 2 && light.transform.childCount == 0 ? (Object)light.gameObject : light);
+                    var rig = Instantiate(W1LightsPrefab, root);
+                    RenderSettings.sun = rig.GetComponentsInChildren<Light>(true).First(l => l.shadows != LightShadows.None);
+                    changes.Add("World 1 light rig");
+                }
+                else
+                {
+                    bool done = false;
+                    foreach (var go in scene.GetRootGameObjects()) done |= CastShadows(go.transform);
+                    if (done) changes.Add("shadows from " + RenderSettings.sun.name);
+                }
+            }
+            if (changes.Count == 0) continue;
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            log.AppendLine("  " + spec.ScenePath + ": " + string.Join(", ", changes));
+        }
+        Debug.Log(log);
     }
 
     static void ConvertSpawnPoints(Transform root, Level level, Report report)
