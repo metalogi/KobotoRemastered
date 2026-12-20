@@ -321,7 +321,102 @@ public static class LevelConverter
             foreach (var light in root.GetComponentsInChildren<Light>(true))
                 light.intensity *= 2f;
             CastShadows(root);
+            if (spec.world == 2) ApplyLook(World2Tuned, new[] { root });
         }
+    }
+
+    // World 2's look, tuned by hand in level 22: the ambient, the shadow-casting sun and the
+    // fill light (the directional light without shadows). The snow and edge colours are in
+    // their materials. ApplyWorld2LookFromCommandLine copies level 22's look to the others; keep
+    // these values in step with it (LevelPresentationTests checks).
+    public struct Look
+    {
+        public Color ambient, subtractiveShadow, sun, fill;
+        public float sunIntensity;
+        public override string ToString() => $"ambient {ambient}, subtractive shadow {subtractiveShadow}, sun {sun} x{sunIntensity}, fill {fill}";
+    }
+
+    public static readonly Look World2Tuned = new Look
+    {
+        ambient = new Color(0.17777778f, 0.17777778f, 0.2f, 1f),
+        subtractiveShadow = new Color(0.467451f, 0.512734f, 0.627451f, 1f),
+        sun = new Color(1f, 1f, 1f, 1f),
+        sunIntensity = 1.75f,
+        fill = new Color(0.30129f, 0.53258765f, 0.726f, 1f),
+    };
+
+    public const int World2Reference = 22;
+
+    static bool SameColor(Color a, Color b) => Mathf.Abs(a.r - b.r) + Mathf.Abs(a.g - b.g) + Mathf.Abs(a.b - b.b) < 0.003f;
+
+    public static Light Sun(IEnumerable<Transform> roots) => roots.SelectMany(r => r.GetComponentsInChildren<Light>(true))
+        .FirstOrDefault(l => l.type == LightType.Directional && l.enabled && l.shadows != LightShadows.None);
+
+    public static IEnumerable<Light> Fills(IEnumerable<Transform> roots) => roots.SelectMany(r => r.GetComponentsInChildren<Light>(true))
+        .Where(l => l.type == LightType.Directional && l.shadows == LightShadows.None);
+
+    // The open scene's look. Its fill is the first fill light's colour (clear if it has none).
+    public static Look ReadLook(IEnumerable<Transform> roots)
+    {
+        var sun = Sun(roots);
+        var fill = Fills(roots).FirstOrDefault();
+        return new Look
+        {
+            ambient = RenderSettings.ambientSkyColor,
+            subtractiveShadow = RenderSettings.subtractiveShadowColor,
+            sun = sun != null ? sun.color : Color.clear,
+            sunIntensity = sun != null ? sun.intensity : 0f,
+            fill = fill != null ? fill.color : Color.clear,
+        };
+    }
+
+    // Gives the open scene the look. Returns what it changed.
+    static List<string> ApplyLook(Look look, IEnumerable<Transform> roots)
+    {
+        var changes = new List<string>();
+        if (!SameColor(RenderSettings.ambientSkyColor, look.ambient) || !SameColor(RenderSettings.subtractiveShadowColor, look.subtractiveShadow))
+        {
+            RenderSettings.ambientSkyColor = look.ambient;
+            RenderSettings.subtractiveShadowColor = look.subtractiveShadow;
+            changes.Add("ambient");
+        }
+        var sun = Sun(roots);
+        if (sun != null && (!SameColor(sun.color, look.sun) || Mathf.Abs(sun.intensity - look.sunIntensity) > 0.001f))
+        {
+            sun.color = look.sun;
+            sun.intensity = look.sunIntensity;
+            EditorUtility.SetDirty(sun);
+            changes.Add("sun");
+        }
+        foreach (var fill in Fills(roots))
+        {
+            if (look.fill.a == 0f || SameColor(fill.color, look.fill)) continue;
+            fill.color = look.fill;
+            EditorUtility.SetDirty(fill);
+            changes.Add("fill");
+        }
+        return changes;
+    }
+
+    // Copies level 22's look to the other converted World 2 levels, in place, and logs it (to
+    // copy into World2Tuned). Saves the levels it changes.
+    //   -executeMethod LevelConverter.ApplyWorld2LookFromCommandLine
+    public static void ApplyWorld2LookFromCommandLine()
+    {
+        var reference = EditorSceneManager.OpenScene(Get(World2Reference).ScenePath);
+        var look = ReadLook(reference.GetRootGameObjects().Select(g => g.transform));
+        var log = new StringBuilder("World 2 look from level " + World2Reference + ": " + look + "\n");
+        foreach (var spec in Levels.Where(s => s.world == 2 && s.number != World2Reference))
+        {
+            if (!File.Exists(spec.ScenePath)) continue;
+            var scene = EditorSceneManager.OpenScene(spec.ScenePath);
+            var changes = ApplyLook(look, scene.GetRootGameObjects().Select(g => g.transform));
+            if (changes.Count == 0) { log.AppendLine("  " + spec.ScenePath + ": already has it"); continue; }
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            log.AppendLine("  " + spec.ScenePath + ": " + string.Join(", ", changes));
+        }
+        Debug.Log(log);
     }
 
     // Worlds 2 and 3 keep their own lights: the brightest directional one casts shadows, as the
