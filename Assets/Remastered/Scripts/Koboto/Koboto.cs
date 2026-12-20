@@ -700,7 +700,21 @@ public class Koboto : KobotoMonoRigidbody {
     // feet. The original held the creature's rotation with a very stiff joint, so it never stayed down.
     // In the air against a wall (the sensors can take a wall for a ceiling), holding towards it
     // pinned the creature there at its tilted angle; it now turns upright and slides down.
+    // In a corner (touching walkable ground and a wall at once) the floor wins. The sensors and the
+    // wheel probes can take the wall for ground, so the creature turned onto the wall until the
+    // sensors lost the floor, then this righted it to the floor, over and over, and it stayed stuck.
     void RightIfToppled(KobotoMoveForce moveForce, KobotoSensor sensors) {
+        if (touchingGround && touchingWall) {
+            bool aimedAtWall = Mathf.Abs(Utils.AngleFromWorldUp(moveForce.upRotation)) > MaxWalkableAngle;
+            bool offTheFloor = Vector3.Angle(kobotoTransform.up, touchingGroundNormal) >= ToppledAngle;
+            if (!aimedAtWall && !offTheFloor) {
+                return;
+            }
+            moveForce.upRotation = Utils.TiltFromUpVector(touchingGroundNormal);
+            moveForce.tiltAngle = 0f;
+            moveForce.tiltStrength = 0f;
+            return;
+        }
         if (sensors.onGround || (sensors.onCeiling && moveForce.alignToCeiling)) {
             return;
         }
