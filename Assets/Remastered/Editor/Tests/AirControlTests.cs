@@ -66,12 +66,23 @@ public class AirControlTests
 
         float before = k.transform.position.z;
         InputManager.Instance.simulatedMove = direction;
-        yield return Wait(HoldSeconds);
+        var path = new System.Text.StringBuilder();
+        double holdStart = EditorApplication.timeSinceStartup, nextLog = holdStart;
+        while (EditorApplication.timeSinceStartup < holdStart + HoldSeconds)
+        {
+            if (EditorApplication.timeSinceStartup >= nextLog)
+            {
+                nextLog += 0.1;
+                path.AppendFormat("  t={0:0.0} z={1:0.00} y={2:0.00} vz={3:0.0}\n", EditorApplication.timeSinceStartup - holdStart,
+                    k.transform.position.z, k.transform.position.y, k.Body.linearVelocity.z);
+            }
+            yield return null;
+        }
         InputManager.Instance.simulatedMove = 0f;
         float moved = k.transform.position.z - before;
 
         Debug.Log("AirControlTests " + (magnetInAir ? "spring + magnet" : "spring") + ", input " + direction
-                  + ": moved " + moved.ToString("0.00") + " m");
+                  + ": moved " + moved.ToString("0.00") + " m\n" + path);
         Assert.AreEqual(KobotoState.Alive, k.currentState, "creature died");
         Assert.Greater(direction * moved, MinMove, "did not move the way the input pointed");
         yield return new ExitPlayMode();
