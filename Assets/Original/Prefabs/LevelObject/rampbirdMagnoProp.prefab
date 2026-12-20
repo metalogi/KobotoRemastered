@@ -688,7 +688,7 @@ MeshFilter:
   m_PrefabParentObject: {fileID: 0}
   m_PrefabInternal: {fileID: 100100000}
   m_GameObject: {fileID: 100008}
-  m_Mesh: {fileID: 4300000, guid: 25477550b503fb946a272fcd3fe6f0b1, type: 3}
+  m_Mesh: {fileID: 4300006, guid: 25477550b503fb946a272fcd3fe6f0b1, type: 3}
 --- !u!1002 &3300007
 EditorExtensionImpl:
   serializedVersion: 6

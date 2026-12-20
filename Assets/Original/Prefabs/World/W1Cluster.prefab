@@ -1085,7 +1085,7 @@ MeshFilter:
   m_PrefabParentObject: {fileID: 0}
   m_PrefabInternal: {fileID: 100100000}
   m_GameObject: {fileID: 100002}
-  m_Mesh: {fileID: 4300002, guid: 5b9c6038db63dcc4197f2a8f39e05920, type: 3}
+  m_Mesh: {fileID: 4300000, guid: 5b9c6038db63dcc4197f2a8f39e05920, type: 3}
 --- !u!1002 &3300001
 EditorExtensionImpl:
   serializedVersion: 6
@@ -1105,7 +1105,7 @@ MeshFilter:
   m_PrefabParentObject: {fileID: 0}
   m_PrefabInternal: {fileID: 100100000}
   m_GameObject: {fileID: 100008}
-  m_Mesh: {fileID: 4300002, guid: 5b9c6038db63dcc4197f2a8f39e05920, type: 3}
+  m_Mesh: {fileID: 4300000, guid: 5b9c6038db63dcc4197f2a8f39e05920, type: 3}
 --- !u!1002 &3300005
 EditorExtensionImpl:
   serializedVersion: 6
@@ -1125,7 +1125,7 @@ MeshFilter:
   m_PrefabParentObject: {fileID: 0}
   m_PrefabInternal: {fileID: 100100000}
   m_GameObject: {fileID: 100014}
-  m_Mesh: {fileID: 4300002, guid: 5b9c6038db63dcc4197f2a8f39e05920, type: 3}
+  m_Mesh: {fileID: 4300000, guid: 5b9c6038db63dcc4197f2a8f39e05920, type: 3}
 --- !u!1002 &3300009
 EditorExtensionImpl:
   serializedVersion: 6
