@@ -278,6 +278,7 @@ public static class LevelConverter
         ConvertBobbers(root, report);
         ConvertLookAts(root, report);
         SmoothConnectors(root, report); // last of the changes to the level's ground: built from where it is
+        ConvertReflections(root, report);
 
 
         // Rig: HUD and input (Game), cameras (LevelCam), intro path, world bounds.
@@ -286,6 +287,8 @@ public static class LevelConverter
         level.cameraController = levelCam.GetComponentInChildren<CameraController>(true);
         AddWorldBounds(root, level, house, report);
         AddIntroCam(root, level, house, report);
+        int hidden = HideMaterialless(scene.GetRootGameObjects().Select(g => g.transform));
+        if (hidden > 0) report.notes.Add(hidden + " renderers without a material switched off");
 
         // After everything is added: Unity 5+ only lets a moving rigidbody use a convex mesh
         // collider (Unity 4 allowed any). Level 36 has its house standing on a balance scale.
@@ -415,6 +418,79 @@ public static class LevelConverter
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
             log.AppendLine("  " + spec.ScenePath + ": " + string.Join(", ", changes));
+        }
+        Debug.Log(log);
+    }
+
+    // The original's reflections were copies of each reflected object (ReflectionManager) without
+    // a material. The water plane they name gets a WaterReflection that draws those objects, and
+    // the creatures, mirrored; the copies, and their cable copies, are removed. A copy whose
+    // object or plane is gone (level 10's balloon, already so in the original) is just removed.
+    // Any plane tagged reflectionPlane reflects the creatures, as Juncore did.
+    static int ConvertReflections(Transform root, Report report)
+    {
+        int moved = 0;
+        var remove = new HashSet<GameObject>();
+        foreach (var rm in root.GetComponentsInChildren<L.ReflectionManager>(true))
+        {
+            var copy = rm.transform.parent != null && rm.transform.parent.name.EndsWith("_reflection")
+                       && rm.transform.parent.GetComponent<LineRenderer>() != null ? rm.transform.parent.gameObject : rm.gameObject;
+            remove.Add(copy);
+            var real = rm.real != null ? rm.real.GetComponent<Renderer>() : null;
+            if (rm.refPlane == null || real == null) continue;
+            var water = Reflector(rm.refPlane);
+            if (!water.reflected.Contains(real)) { water.reflected.Add(real); moved++; }
+        }
+        foreach (var t in root.GetComponentsInChildren<Transform>(true))
+            if (t.CompareTag("reflectionPlane")) Reflector(t.gameObject);
+        foreach (var go in remove) if (go != null) Object.DestroyImmediate(go);
+        if (remove.Count > 0) report.notes.Add(remove.Count + " reflection copies replaced by WaterReflection (" + moved + " objects reflected)");
+        return remove.Count;
+    }
+
+    static WaterReflection Reflector(GameObject plane)
+    {
+        var water = plane.GetComponent<WaterReflection>();
+        if (water == null) { water = plane.AddComponent<WaterReflection>(); water.hideBelow = 2f * Scale; }
+        return water;
+    }
+
+    // Unity 4 drew nothing for a renderer without a material; Unity now draws it magenta. The
+    // original left some that way: spline platforms' path lines, the reflection copies, empty
+    // connectors' sides. Switches off each renderer whose materials are all missing.
+    static int HideMaterialless(IEnumerable<Transform> roots)
+    {
+        int n = 0;
+        foreach (var r in roots.SelectMany(t => t.GetComponentsInChildren<Renderer>(true)))
+        {
+            if (!r.enabled || r is ParticleSystemRenderer) continue;
+            var mats = r.sharedMaterials;
+            if (mats.Length > 0 && mats.Any(m => m != null)) continue;
+            if (mats.Length == 0 && !(r is LineRenderer) && !(r is TrailRenderer)) continue; // draws nothing already
+            r.enabled = false;
+            n++;
+        }
+        return n;
+    }
+
+    // Brings saved levels up to date in place: reflections and renderers without a material, as
+    // above. Saves the levels it changes.
+    //   -executeMethod LevelConverter.FixReflectionsAndMateriallessFromCommandLine
+    public static void FixReflectionsAndMateriallessFromCommandLine()
+    {
+        var log = new StringBuilder("Reflections and renderers without a material:\n");
+        foreach (var spec in Levels)
+        {
+            if (!File.Exists(spec.ScenePath)) continue;
+            var scene = EditorSceneManager.OpenScene(spec.ScenePath);
+            var roots = scene.GetRootGameObjects().Select(g => g.transform).ToList();
+            var report = new Report();
+            int copies = roots.Sum(r => ConvertReflections(r, report));
+            int hidden = HideMaterialless(roots);
+            if (copies == 0 && hidden == 0) continue;
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            log.AppendLine("  " + spec.ScenePath + ": " + string.Join("; ", report.notes) + (hidden > 0 ? " " + hidden + " switched off" : ""));
         }
         Debug.Log(log);
     }

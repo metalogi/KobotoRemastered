@@ -22,6 +22,19 @@ public class LevelPresentationTests
         Assert.That(shadowLights.Count, Is.EqualTo(1), "one directional light casting shadows");
     }
 
+    // Nothing draws magenta for want of a material, and the original's reflection copies are gone
+    // (WaterReflection draws the reflections).
+    [Test]
+    public void NoRendererWithoutAMaterial([ValueSource(nameof(Levels))] int number)
+    {
+        EditorSceneManager.OpenScene(LevelConverter.Get(number).ScenePath);
+        var bare = Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+            .Where(r => r.enabled && !(r is ParticleSystemRenderer) && r.sharedMaterials.Length > 0 && r.sharedMaterials.All(m => m == null))
+            .Select(r => r.name).ToList();
+        Assert.IsEmpty(bare, "renderers without a material");
+        Assert.IsEmpty(Object.FindObjectsByType<Kubrik.Legacy.ReflectionManager>(FindObjectsInactive.Include, FindObjectsSortMode.None), "reflection copies");
+    }
+
     static int[] World2Levels() { return Levels().Where(n => LevelConverter.Get(n).world == 2).ToArray(); }
 
     // World 2 levels have the look tuned in level 22, and the converter's copy of it is current.
