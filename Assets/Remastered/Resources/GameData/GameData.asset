@@ -98,24 +98,88 @@ MonoBehaviour:
       live: 1
   - worldUID: Snow
     displayName: 
-    live: 0
+    live: 1
     levelData:
-    - levelUID: w1l1
+    - levelUID: w2l1
       displayName: 
-      scenePath: World1/Level01
+      scenePath: World2/Level01
       live: 1
-    - levelUID: w1l2
+    - levelUID: w2l2
       displayName: 
-      scenePath: World1/Level02
+      scenePath: World2/Level02
       live: 1
-    - levelUID: w1l3
+    - levelUID: w2l3
       displayName: 
-      scenePath: World1/Level03
-      live: 1
-    - levelUID: w1l4
+      scenePath: World2/Level03
+      live: 0
+    - levelUID: w2l4
       displayName: 
-      scenePath: World1/Level04
+      scenePath: World2/Level04
+      live: 0
+    - levelUID: w2l5
+      displayName: 
+      scenePath: World2/Level05
       live: 1
+    - levelUID: w2l6
+      displayName: 
+      scenePath: World2/Level06
+      live: 0
+    - levelUID: w2l7
+      displayName: 
+      scenePath: World2/Level07
+      live: 0
+    - levelUID: w2l8
+      displayName: 
+      scenePath: World2/Level08
+      live: 1
+    - levelUID: w2l9
+      displayName: 
+      scenePath: World2/Level09
+      live: 0
+    - levelUID: w2l10
+      displayName: 
+      scenePath: World2/Level10
+      live: 1
+    - levelUID: w2l11
+      displayName: 
+      scenePath: World2/Level11
+      live: 0
+    - levelUID: w2l12
+      displayName: 
+      scenePath: World2/Level12
+      live: 0
+    - levelUID: w2l13
+      displayName: 
+      scenePath: World2/Level13
+      live: 1
+    - levelUID: w2l14
+      displayName: 
+      scenePath: World2/Level14
+      live: 0
+    - levelUID: w2l15
+      displayName: 
+      scenePath: World2/Level15
+      live: 0
+    - levelUID: w2l16
+      displayName: 
+      scenePath: World2/Level16
+      live: 0
+    - levelUID: w2l17
+      displayName: 
+      scenePath: World2/Level17
+      live: 1
+    - levelUID: w2l18
+      displayName: 
+      scenePath: World2/Level18
+      live: 0
+    - levelUID: w2l19
+      displayName: 
+      scenePath: World2/Level19
+      live: 0
+    - levelUID: w2l20
+      displayName: 
+      scenePath: World2/Level20
+      live: 0
   - worldUID: Jungle
     displayName: 
     live: 0

@@ -184,7 +184,7 @@ These are the earlier plan's Phases 2–4 and 6–7, kept for when the playable 
 
 1. Finish Stage 2: play the Windows build from the splash through level 10 by hand, and confirm progress survives a restart.
 2. Finish Stage 3: play the tool test level and tune each tool by feel ([09](09-tools.md)). Check the catapult model's orientation.
-3. Stage 5, wave 1: play the 21 ready levels from the level list's debug section and tune them, then add them to `GameData` (World 1's are in, with map houses, since 2026-12-18). Worlds 2 and 3 need their maps, or the level list, before their levels can be reached normally.
+3. Stage 5, wave 1: play the 21 ready levels and tune them. World 1's (since 2026-12-18) and World 2's (since 2026-12-19) are in `GameData` with map houses; World 3's still need its map (`menuMachine.unity`, the same way as World 2's) before they can be reached normally.
 
 Done so far: baseline commit and tag `baseline-2019.1` (2026-11-10); the original runs in Unity 5.6 (2026-11-11), with the joint-drive fix (2026-11-15).
 
@@ -289,3 +289,11 @@ Stage 5 progress (2026-12-18):
 - **Numbering.** The game numbers levels by live entries, so while 14 is not live the map shows original level 15 as "Level 14" and the level list as 1-14, and so on (20 shows as 17). Save IDs use the original slot, so this only affects the displayed number.
 - **Saves from before.** A save made when fewer levels were live now unlocks the level after any passed one, and is no longer "game beaten" if the last live level isn't passed, so a player who had finished 1–10 can go on to 11. `ProgressTests` checks this; it now backs the real save up to a file, because entering play mode re-ran its set-up and had overwritten the save once.
 - **Known flaky test.** Level 36 (`World2/Level16`) logs `Invalid AABB` during its intro (something's bounds become NaN); when it lands during the test's screenshot, `ConvertedLevelTests` fails on it. It was there before the righting and gravity changes. Not investigated yet.
+
+Stage 5 progress (2026-12-19):
+
+- **World 2 map.** `World2_Map` is built from the original `menuSnow.unity` by `WorldMapSetupTool` (menu *Koboto ▸ Map ▸ Build World 2 map*, or batch `-executeMethod WorldMapSetupTool.BuildWorld2Map`), the way `World1_Map` was made from `menu.unity`: the original scene with its scenery, its front-end camera switched off and its level buttons hidden, plus World 1's map controller (`WorldMap`, its cameras and canvases) and event system, and a house per live level at its original button. The two originals share a layout (the map turned 90°, the cameras in the same places), so the controller carries over unchanged apart from the camera start. Rebuilding overwrites the scene in place (same GUID); it follows `World1_Map` in the build list. The houses are World 1's model; the original snow map had its own button houses, which are hidden like World 1's.
+- **World 2 in `GameData`.** The Snow world's placeholder rows (copies of World 1's) are replaced by slots 21–40 (`w2l1`–`w2l20`, scenes `World2/Level01`–`Level20`), and the world is live. Live: the wave-1 levels 21, 22, 25, 28, 30, 33 and 37 (`w2l1`, `w2l2`, `w2l5`, `w2l8`, `w2l10`, `w2l13`, `w2l17`); the rest wait for later waves. They are not tuned yet.
+- **Unlocking.** World 2 opens when World 1's last live level is passed. A save that passed it before World 2 went live now gets World 2 and its first level unlocked on load, as the level unlocks already did.
+- **Map camera.** The snow path is about 270 m long against World 1's 145 m, so the map camera now starts at the current level's house (framed as the first house is) instead of always at level 1. This applies to World 1's map too.
+- **House tool.** `MapHouseTool` now takes a world (*Add World 2 houses for live levels*, batch `MapHouseTool.AddWorld2HousesForLiveLevels`), and finds the original buttons by their `LevelSelectButton` component. The map test checks both worlds' houses, and a new test loads World 2's map through `AppController`.

@@ -48,7 +48,9 @@ public class WorldSelectTests
             Assert.AreEqual(unlocked, w.worldLight.intensity > 0f, "World " + w.worldNumber + " light should be on only when unlocked");
         }
         Assert.IsTrue(ws.worlds[0].unlocked, "World 1 should always be unlocked");
-        Assert.IsFalse(ProgressManager.instance.IsWorldUnlocked(2), "World 2 has no converted levels yet and should be locked");
+        // World 2 opens once World 1's last live level is passed, so its state depends on the save
+        // (checked against the screen above); World 3 has no live levels yet and stays locked.
+        Assert.IsFalse(ProgressManager.instance.IsWorldUnlocked(3), "World 3 has no live levels yet and should be locked");
 
         // With KUBRIK_SMOKE_SHOTS set (and graphics), save a picture of each world in turn.
         var move = typeof(WorldSelect).GetMethod("Move", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);

@@ -28,21 +28,57 @@ public class LevelSmokeTests
     // The world map numbers its houses (LevelSelector) in hierarchy order and gives house i the i-th
     // live level, so it needs one per live level, in GameData's order, each named after its level's
     // scene. No leftover original LevelSelectButton objects should still be showing.
-    // MapHouseTool.AddHousesForLiveLevels fixes a failure here.
+    // Koboto > Map > Add World N houses for live levels (MapHouseTool) fixes a failure here.
     [Test]
-    public void World1MapHasAHouseForEveryLiveLevel()
+    public void MapHasAHouseForEveryLiveLevel([Values(1, 2)] int world)
     {
-        EditorSceneManager.OpenScene("Assets/Remastered/Scenes/World1_Map.unity");
-        string[] expected = MapHouseTool.LiveHouseNames();
+        EditorSceneManager.OpenScene(MapHouseTool.MapScene(world));
+        string[] expected = MapHouseTool.LiveHouseNames(world);
 
         var map = Object.FindFirstObjectByType<WorldMap>();
+        Assert.IsNotNull(map, "World " + world + " map has no WorldMap");
         var houses = map.GetComponentsInChildren<LevelSelector>(true).Select(h => h.name).ToArray();
-        Assert.AreEqual(expected, houses, "World 1 map houses, in order");
+        Assert.AreEqual(expected, houses, "World " + world + " map houses, in order");
 
         var visibleOriginalButtons = Object.FindObjectsByType<Transform>(FindObjectsSortMode.None)
             .Where(t => System.Text.RegularExpressions.Regex.IsMatch(t.name, @"^l\d+$"))
             .Select(t => t.name).ToArray();
         Assert.IsEmpty(visibleOriginalButtons, "Original level buttons still active");
+    }
+
+    // World 2's map (built from the original menuSnow by WorldMapSetupTool) loads through AppController
+    // as choosing the world would, with a house per live level, and runs without errors.
+    [UnityTest]
+    public IEnumerator World2MapLoads()
+    {
+        EditorSceneManager.OpenScene(MainScene);
+        yield return new EnterPlayMode();
+
+        double start = EditorApplication.timeSinceStartup;
+        while (AppController.Instance == null || ProgressManager.instance == null)
+        {
+            Assert.Less(EditorApplication.timeSinceStartup - start, LoadTimeout, "AppController did not start");
+            yield return null;
+        }
+        yield return WaitSeconds(2f);
+
+        AppController.Instance.LoadWorldMap(2);
+        start = EditorApplication.timeSinceStartup;
+        WorldMap map = null;
+        while ((map = Object.FindAnyObjectByType<WorldMap>()) == null || map.gameObject.scene.name != "World2_Map")
+        {
+            Assert.Less(EditorApplication.timeSinceStartup - start, LoadTimeout, "World 2 map did not load");
+            yield return null;
+        }
+        yield return WaitSeconds(RunSeconds);
+
+        Capture("World2_Map.png");
+        Assert.AreEqual(2, ProgressManager.CurrentWorldNumber, "current world");
+        // Houses of locked levels hide themselves, so count them all.
+        Assert.AreEqual(MapHouseTool.LiveHouseNames(2).Length, map.GetComponentsInChildren<LevelSelector>(true).Length, "houses");
+        Assert.IsTrue(map.GetComponentsInChildren<LevelSelector>(true)[0].gameObject.activeSelf == ProgressManager.instance.IsLevelUnlocked(2, 1),
+            "first house shows exactly when level 1 of World 2 is unlocked");
+        yield return new ExitPlayMode();
     }
 
     [UnityTest]

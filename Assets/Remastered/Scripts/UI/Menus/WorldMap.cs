@@ -34,6 +34,15 @@ public class WorldMap : KobotoMono {
                 
         }
 
+        // Start the drag camera on the current level's house, framed the way the scene frames the
+        // first one (the World 2 path is about 270 m long, too far to drag back each time).
+        int selected = ProgressManager.CurrentLevelNumber - 1;
+        if (selected > 0 && selected < levelSelectors.Length) {
+            Vector3 shift = levelSelectors[selected].transform.position - levelSelectors[0].transform.position;
+            shift.x = 0f;
+            dragCam.transform.position += shift;
+        }
+
         camController.RegisterCamera("Drag", dragCam);
         camController.RegisterCamera("Swipe", swipeCam);
  
