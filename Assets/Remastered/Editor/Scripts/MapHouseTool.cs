@@ -22,11 +22,12 @@ using L = Kubrik.Legacy;
 public static class MapHouseTool {
 
     const string HousePrefab = "Assets/Remastered/Prefabs/Menus/World1_menu_house.prefab";
-    const string IglooHousePrefab = "Assets/Remastered/Prefabs/Menus/World2_menu_house.prefab";
 
-    // World 2's houses are igloos (see MakeWorld2HousesIgloos); the others, cottages.
+    // A world's own house, once made (see MakeLocalHouses): World 2's igloo, World 3's nut hut.
+    // Otherwise, and in World 1, the cottage.
     static string HousePrefabFor(int world) {
-        return world == 2 && AssetDatabase.LoadAssetAtPath<GameObject>(IglooHousePrefab) != null ? IglooHousePrefab : HousePrefab;
+        LocalHouse local = LocalHouses.FirstOrDefault(h => h.world == world);
+        return local != null && AssetDatabase.LoadAssetAtPath<GameObject>(local.prefab) != null ? local.prefab : HousePrefab;
     }
 
     public static string MapScene(int world) {
@@ -175,7 +176,10 @@ public static class MapHouseTool {
     [MenuItem("Koboto/Map/Build World 2 map connectors")]
     public static void BuildWorld2Connectors() { BuildConnectors(2); }
 
-    static void BuildConnectors(int world) {
+    [MenuItem("Koboto/Map/Build World 3 map connectors")]
+    public static void BuildWorld3Connectors() { BuildConnectors(3); }
+
+    public static void BuildConnectors(int world) {
         var scene = EditorSceneManager.OpenScene(MapScene(world));
         var sb = new StringBuilder("[MapHouseTool] Build World " + world + " map connectors\n");
         int built = 0;
@@ -207,6 +211,9 @@ public static class MapHouseTool {
     [MenuItem("Koboto/Map/Rest World 2 houses on platforms")]
     public static void RestWorld2Houses() { RestHouses(2, false); }
 
+    [MenuItem("Koboto/Map/Rest World 3 houses on platforms")]
+    public static void RestWorld3Houses() { RestHouses(3, false); }
+
     // -executeMethod MapHouseTool.RestHousesFromCommandLine -world 2 [-dryRun]
     public static void RestHousesFromCommandLine() {
         var args = System.Environment.GetCommandLineArgs();
@@ -214,8 +221,8 @@ public static class MapHouseTool {
         RestHouses(i >= 0 ? int.Parse(args[i + 1]) : 2, args.Contains("-dryRun"));
     }
 
-    // Stands each house on the floor under it (the "-floor" pieces and built connectors; not trees
-    // or clouds): its base HouseSink into the floor's top, the whole house on floor. A house that
+    // Stands each house on the floor under it (pieces named "...floor...", and connectors; not trees
+    // or clouds): its base SinkFor(world) into the floor's top, the whole house on floor. A house that
     // hangs off its floor moves along the path (z) by the least that puts it all on floor, keeping
     // close to its height. Logs each move; with dryRun, changes nothing.
     static void RestHouses(int world, bool dryRun) {
@@ -243,7 +250,7 @@ public static class MapHouseTool {
                 sb.AppendFormat("  {0}: no floor under it within {1:0.0}; left at {2}\n", house.name, reach, V(house.transform.position));
                 continue;
             }
-            float dy = bestTop - HouseSink - b.min.y;
+            float dy = bestTop - SinkFor(world) - b.min.y;
             bool moves = Mathf.Abs(dy) > 0.01f || Mathf.Abs(best) > 0.01f;
             sb.AppendFormat("  {0}: base {1:0.00} on floor {2:0.00}, move y {3:+0.00;-0.00;0}, z {4:+0.00;-0.00;0}{5}\n",
                 house.name, b.min.y, bestTop, dy, best, moves ? "" : " (already there)");
@@ -265,9 +272,17 @@ public static class MapHouseTool {
     // How far a house's base sits into its floor: the median of the World 1 houses as placed by hand.
     const float HouseSink = 0.15f;
 
+    // A world's own house may sit differently (World 3's nut hut stands on its shadow plane, which
+    // must stay just above the floor to show).
+    static float SinkFor(int world) {
+        LocalHouse local = LocalHouses.FirstOrDefault(h => h.world == world);
+        return local != null && local.sink.HasValue ? local.sink.Value : HouseSink;
+    }
+
     static bool IsFloor(Transform t) {
         for (; t != null; t = t.parent)
-            if (t.name.Contains("-floor") || t.GetComponent<Connector>() != null || t.GetComponent<L.Connector>() != null) return true;
+            if (t.name.IndexOf("floor", System.StringComparison.OrdinalIgnoreCase) >= 0
+                || t.GetComponent<Connector>() != null || t.GetComponent<L.Connector>() != null) return true;
         return false;
     }
 
@@ -315,25 +330,62 @@ public static class MapHouseTool {
         return any;
     }
 
-    // World 2's houses are igloos, as the original level buttons showed in World 2 (its
-    // LevelSelectButton holds the three worlds' house models). Makes World2_menu_house, a variant of
-    // World1_menu_house whose model wrapper (Selector/world1_house, which the select animation
-    // scales and turns by that name) holds the igloo, at the size the original button gave it, in
-    // place of the cottage. Then makes each World 2 map house one, keeping its place along the path,
-    // and rests it on the floor.
-    //   -executeMethod MapHouseTool.MakeWorld2HousesIgloos
+    // Each world's own house, as the original level button showed it in that world (its
+    // LevelSelectButton holds the three worlds' house models, each under a wrapper turned and scaled
+    // for the button): the model, its two parts' meshes and materials, the size the button gave it
+    // (where the cottage was 0.05) and where its second part sits.
+    class LocalHouse {
+        public int world;
+        public string name, prefab, model, materials;
+        public string main, mainMaterial, part, partMaterial;
+        public float scale;
+        public Vector3 partPosition;
+        public float? sink;
+    }
+
+    const string ModelDir = "Assets/Original/Local Assets/Models/World/";
+    static readonly LocalHouse[] LocalHouses = {
+        // The dome, and its snow skirt a little below it (as in houseW2).
+        new LocalHouse { world = 2, name = "igloos", prefab = "Assets/Remastered/Prefabs/Menus/World2_menu_house.prefab",
+            model = ModelDir + "world2_house_fbx.fbx", materials = ModelDir + "Materials/world2_house-ig_",
+            main = "world2_house", mainMaterial = "lambert4.mat", part = "ig:pPlane1", partMaterial = "lambert8.mat",
+            scale = 0.04669f, partPosition = new Vector3(0f, -0.10462539f, -0.14771807f) },
+        // The hut, and its shadow plane.
+        new LocalHouse { world = 3, name = "nut huts", prefab = "Assets/Remastered/Prefabs/Menus/World3_menu_house.prefab",
+            model = ModelDir + "world3_house_fbx.fbx", materials = ModelDir + "Materials/world3_house-nuthut_baked_",
+            main = "world3_house", mainMaterial = "lambert6.mat", part = "nutHut_baked:pPlane1", partMaterial = "lambert8.mat",
+            scale = 0.049499948f, partPosition = Vector3.zero, sink = -0.02f },
+    };
+
+    // Makes the world's house prefab (WorldN_menu_house, a variant of World1_menu_house whose model
+    // wrapper, Selector/world1_house, which the select animation scales and turns by that name,
+    // holds the world's model at the original button's size in place of the cottage), makes each of
+    // the world's map houses one, keeping its place along the path, and rests them on the floor.
+    //   -executeMethod MapHouseTool.MakeLocalHousesFromCommandLine -world 3
     [MenuItem("Koboto/Map/Make World 2 houses igloos")]
-    public static void MakeWorld2HousesIgloos() {
-        GameObject igloo = IglooHouse();
-        var scene = EditorSceneManager.OpenScene(MapScene(2));
-        var sb = new StringBuilder("[MapHouseTool] World 2 houses made igloos\n");
+    public static void MakeWorld2HousesIgloos() { MakeLocalHouses(2); }
+
+    [MenuItem("Koboto/Map/Make World 3 houses nut huts")]
+    public static void MakeWorld3HousesNutHuts() { MakeLocalHouses(3); }
+
+    public static void MakeLocalHousesFromCommandLine() {
+        var args = System.Environment.GetCommandLineArgs();
+        int i = System.Array.IndexOf(args, "-world");
+        MakeLocalHouses(i >= 0 ? int.Parse(args[i + 1]) : 2);
+    }
+
+    public static void MakeLocalHouses(int world) {
+        LocalHouse local = LocalHouses.First(h => h.world == world);
+        GameObject prefab = LocalHousePrefab(local);
+        var scene = EditorSceneManager.OpenScene(MapScene(world));
+        var sb = new StringBuilder("[MapHouseTool] World " + world + " houses made " + local.name + "\n");
         int made = 0;
         foreach (LevelSelector house in Houses(scene)) {
             GameObject root = PrefabUtility.GetOutermostPrefabInstanceRoot(house.gameObject);
-            if (root != house.gameObject || PrefabUtility.GetCorrespondingObjectFromSource(root) == igloo) continue;
+            if (root != house.gameObject || PrefabUtility.GetCorrespondingObjectFromSource(root) == prefab) continue;
             Bounds before, after;
             ShownBounds(house.transform, out before);
-            PrefabUtility.ReplacePrefabAssetOfPrefabInstance(root, igloo,
+            PrefabUtility.ReplacePrefabAssetOfPrefabInstance(root, prefab,
                 new PrefabReplacingSettings { changeRootNameToAssetName = false }, InteractionMode.AutomatedAction);
             ShownBounds(house.transform, out after);
             house.transform.position += new Vector3(0f, 0f, before.center.z - after.center.z);
@@ -345,14 +397,11 @@ public static class MapHouseTool {
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
         }
-        RestHouses(2, false);
+        RestHouses(world, false);
     }
 
-    const string IglooModel = "Assets/Original/Local Assets/Models/World/world2_house_fbx.fbx";
-    const string IglooMaterials = "Assets/Original/Local Assets/Models/World/Materials/world2_house-ig_";
-
-    static GameObject IglooHouse() {
-        var existing = AssetDatabase.LoadAssetAtPath<GameObject>(IglooHousePrefab);
+    static GameObject LocalHousePrefab(LocalHouse local) {
+        var existing = AssetDatabase.LoadAssetAtPath<GameObject>(local.prefab);
         if (existing != null) return existing;
         var instance = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(HousePrefab));
         try {
@@ -360,37 +409,35 @@ public static class MapHouseTool {
             Transform cottage = wrapper.Find("world1_house");
             cottage.gameObject.SetActive(false);
             var cottageRenderer = cottage.GetComponent<MeshRenderer>();
-            // As houseW2 and the original button: the dome, and its snow skirt a little below it.
-            var dome = Part("world2_house", wrapper, IglooMesh(4300000), "lambert4.mat", cottageRenderer);
-            // The original button scaled the igloo 0.04669 where the cottage was 0.05.
-            dome.localScale = Vector3.one * (0.04669f / 0.05f);
-            var skirt = Part("ig:pPlane1", dome, IglooMesh(4300002), "lambert8.mat", cottageRenderer);
-            skirt.localPosition = new Vector3(0f, -0.10462539f, -0.14771807f);
-            return PrefabUtility.SaveAsPrefabAsset(instance, IglooHousePrefab);
+            var main = Part(local, local.main, wrapper, ModelMesh(local, 4300000), local.mainMaterial, cottageRenderer);
+            main.localScale = Vector3.one * (local.scale / 0.05f);
+            var part = Part(local, local.part, main, ModelMesh(local, 4300002), local.partMaterial, cottageRenderer);
+            part.localPosition = local.partPosition;
+            return PrefabUtility.SaveAsPrefabAsset(instance, local.prefab);
         } finally {
             Object.DestroyImmediate(instance);
         }
     }
 
-    static Transform Part(string name, Transform parent, Mesh mesh, string material, MeshRenderer like) {
+    static Transform Part(LocalHouse local, string name, Transform parent, Mesh mesh, string material, MeshRenderer like) {
         var go = new GameObject(name);
         go.layer = like.gameObject.layer;
         go.transform.SetParent(parent, false);
         go.AddComponent<MeshFilter>().sharedMesh = mesh;
         var r = go.AddComponent<MeshRenderer>();
-        r.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(IglooMaterials + material);
+        r.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(local.materials + material);
         r.shadowCastingMode = like.shadowCastingMode;
         r.receiveShadows = like.receiveShadows;
-        if (r.sharedMaterial == null) throw new System.Exception("[MapHouseTool] Missing " + IglooMaterials + material);
+        if (r.sharedMaterial == null) throw new System.Exception("[MapHouseTool] Missing " + local.materials + material);
         return go.transform;
     }
 
-    static Mesh IglooMesh(long fileId) {
-        foreach (var m in AssetDatabase.LoadAllAssetsAtPath(IglooModel).OfType<Mesh>()) {
+    static Mesh ModelMesh(LocalHouse local, long fileId) {
+        foreach (var m in AssetDatabase.LoadAllAssetsAtPath(local.model).OfType<Mesh>()) {
             string guid; long id;
             if (AssetDatabase.TryGetGUIDAndLocalFileIdentifier(m, out guid, out id) && id == fileId) return m;
         }
-        throw new System.Exception("[MapHouseTool] No mesh " + fileId + " in " + IglooModel);
+        throw new System.Exception("[MapHouseTool] No mesh " + fileId + " in " + local.model);
     }
 
     static string V(Vector3 v) {

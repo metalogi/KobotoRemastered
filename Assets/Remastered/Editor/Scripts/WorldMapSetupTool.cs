@@ -11,8 +11,8 @@ using UnityEngine.SceneManagement;
 // The original scene is never modified. Rebuilding overwrites the map scene in place, so it keeps
 // its GUID and its place in the build list.
 //
-// Koboto > Map > Build World 2 map
-// Batch: -executeMethod WorldMapSetupTool.BuildWorld2Map
+// Koboto > Map > Build World 2 map, Build World 3 map
+// Batch: -executeMethod WorldMapSetupTool.BuildWorld2Map (or BuildWorld3Map)
 public static class WorldMapSetupTool {
 
     const string World1Map = "Assets/Remastered/Scenes/World1_Map.unity";
@@ -22,14 +22,23 @@ public static class WorldMapSetupTool {
         Build(2, "Assets/Original/Scenes/menuSnow.unity");
     }
 
-    static void Build(int world, string originalScene) {
+    // World 3's map, from the original menuMachine, then finished as World 2's was by hand: its
+    // slopes built, its houses made nut huts and rested on the path.
+    [MenuItem("Koboto/Map/Build World 3 map")]
+    public static void BuildWorld3Map() {
+        if (!Build(3, "Assets/Original/Scenes/menuMachine.unity")) return;
+        MapHouseTool.BuildConnectors(3);
+        MapHouseTool.MakeLocalHouses(3);
+    }
+
+    static bool Build(int world, string originalScene) {
         string mapPath = MapHouseTool.MapScene(world);
         if (System.IO.File.Exists(mapPath)) {
             System.IO.File.Copy(originalScene, mapPath, true);
             AssetDatabase.ImportAsset(mapPath, ImportAssetOptions.ForceUpdate);
         } else if (!AssetDatabase.CopyAsset(originalScene, mapPath)) {
             Debug.LogError("[WorldMapSetupTool] Could not copy " + originalScene + " to " + mapPath);
-            return;
+            return false;
         }
 
         Scene map = EditorSceneManager.OpenScene(mapPath, OpenSceneMode.Single);
@@ -54,7 +63,7 @@ public static class WorldMapSetupTool {
         Object.DestroyImmediate(template.gameObject);
         if (!ok) {
             EditorSceneManager.CloseScene(w1, true);
-            return;
+            return false;
         }
 
         // Start the map camera where World 1's starts relative to its first house (WorldMap then
@@ -70,9 +79,10 @@ public static class WorldMapSetupTool {
         EditorSceneManager.CloseScene(w1, true);
         EditorSceneManager.MarkSceneDirty(map);
         EditorSceneManager.SaveScene(map);
-        AddToBuildSettings(mapPath, World1Map);
+        AddToBuildSettings(mapPath, MapHouseTool.MapScene(world - 1));
         Debug.Log("[WorldMapSetupTool] Built " + mapPath + ": houses " + string.Join(", ", MapHouseTool.Houses(map).Select(h => h.name))
                   + "; cameras moved by " + shift);
+        return true;
     }
 
     static GameObject CopyRoot(Scene from, string name, Scene to) {

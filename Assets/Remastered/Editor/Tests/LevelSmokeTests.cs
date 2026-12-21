@@ -30,7 +30,7 @@ public class LevelSmokeTests
     // scene. No leftover original LevelSelectButton objects should still be showing.
     // Koboto > Map > Add World N houses for live levels (MapHouseTool) fixes a failure here.
     [Test]
-    public void MapHasAHouseForEveryLiveLevel([Values(1, 2)] int world)
+    public void MapHasAHouseForEveryLiveLevel([Values(1, 2, 3)] int world)
     {
         EditorSceneManager.OpenScene(MapHouseTool.MapScene(world));
         string[] expected = MapHouseTool.LiveHouseNames(world);
@@ -46,10 +46,10 @@ public class LevelSmokeTests
         Assert.IsEmpty(visibleOriginalButtons, "Original level buttons still active");
     }
 
-    // World 2's map (built from the original menuSnow by WorldMapSetupTool) loads through AppController
+    // Worlds 2 and 3's maps (built from the original menuSnow and menuMachine by WorldMapSetupTool) load through AppController
     // as choosing the world would, with a house per live level, and runs without errors.
     [UnityTest]
-    public IEnumerator World2MapLoads()
+    public IEnumerator WorldMapLoads([Values(2, 3)] int world)
     {
         EditorSceneManager.OpenScene(MainScene);
         yield return new EnterPlayMode();
@@ -62,22 +62,22 @@ public class LevelSmokeTests
         }
         yield return WaitSeconds(2f);
 
-        AppController.Instance.LoadWorldMap(2);
+        AppController.Instance.LoadWorldMap(world);
         start = EditorApplication.timeSinceStartup;
         WorldMap map = null;
-        while ((map = Object.FindAnyObjectByType<WorldMap>()) == null || map.gameObject.scene.name != "World2_Map")
+        while ((map = Object.FindAnyObjectByType<WorldMap>()) == null || map.gameObject.scene.name != "World" + world + "_Map")
         {
-            Assert.Less(EditorApplication.timeSinceStartup - start, LoadTimeout, "World 2 map did not load");
+            Assert.Less(EditorApplication.timeSinceStartup - start, LoadTimeout, "World " + world + " map did not load");
             yield return null;
         }
         yield return WaitSeconds(RunSeconds);
 
-        Capture("World2_Map.png");
-        Assert.AreEqual(2, ProgressManager.CurrentWorldNumber, "current world");
+        Capture("World" + world + "_Map.png");
+        Assert.AreEqual(world, ProgressManager.CurrentWorldNumber, "current world");
         // Houses of locked levels hide themselves, so count them all.
-        Assert.AreEqual(MapHouseTool.LiveHouseNames(2).Length, map.GetComponentsInChildren<LevelSelector>(true).Length, "houses");
-        Assert.IsTrue(map.GetComponentsInChildren<LevelSelector>(true)[0].gameObject.activeSelf == ProgressManager.instance.IsLevelUnlocked(2, 1),
-            "first house shows exactly when level 1 of World 2 is unlocked");
+        Assert.AreEqual(MapHouseTool.LiveHouseNames(world).Length, map.GetComponentsInChildren<LevelSelector>(true).Length, "houses");
+        Assert.IsTrue(map.GetComponentsInChildren<LevelSelector>(true)[0].gameObject.activeSelf == ProgressManager.instance.IsLevelUnlocked(world, 1),
+            "first house shows exactly when level 1 of World " + world + " is unlocked");
         yield return new ExitPlayMode();
     }
 

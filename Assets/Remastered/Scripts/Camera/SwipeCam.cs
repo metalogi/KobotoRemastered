@@ -6,12 +6,10 @@ public class SwipeCam : KCam {
 
     public Vector3 targetOffset;
 
-    List<Vector3> targetPoints;
+    // Made with the camera, not in Start: WorldMap.Start adds the houses, and the order the two
+    // Starts run in differs between maps (World 3's ran WorldMap's first and hit a null list).
+    readonly List<Vector3> targetPoints = new List<Vector3>();
     int currentTargetIndex;
-
-    public void Start() {
-        targetPoints = new List<Vector3>();
-    }
 
     public void AddTarget(Vector3 targetPos) {
         targetPoints.Add(targetPos);
