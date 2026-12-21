@@ -45,6 +45,19 @@ public class GameManager : MonoBehaviour {
         get { return instance; }
     }
 
+    // Set by the restart button until the level is back in Play. Restarting from the pause
+    // menu goes Paused -> Play, the same as resuming, so the from-state alone can't tell them apart.
+    bool restartRequested;
+
+    // True when entering Play from fromState carries on the level (back from pause or the map
+    // view) rather than starting it again.
+    public static bool IsResumeFrom(EGameState fromState) {
+        if (instance != null && instance.restartRequested) {
+            return false;
+        }
+        return fromState == EGameState.Paused || fromState == EGameState.Map;
+    }
+
     public static void SetAudioListener(AudioListener a) {
         if (currentAudioListener != null) {
             currentAudioListener.enabled = false;
@@ -181,6 +194,9 @@ public class GameManager : MonoBehaviour {
         }
         currentStateTransition = null;
         GameEvents.OnGameStateEntered(currentState, fromState);
+        if (currentState == EGameState.Play) {
+            restartRequested = false;
+        }
         //GameEvents.OnGameStateChange(fromState, currentState);
     }
 
@@ -194,6 +210,7 @@ public class GameManager : MonoBehaviour {
 
     #region UI callbacks
     public void RestartCurrentLevel() {
+        restartRequested = true;
         currentLevel.ResetKobotos();
         currentLevel.ResetCamera();
         RequestState(EGameState.Play);

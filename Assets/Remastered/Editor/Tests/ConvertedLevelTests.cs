@@ -94,16 +94,26 @@ public class ConvertedLevelTests
         var headStart = new Vector3[stompers.Length];
         var travel = new float[stompers.Length];
         for (int i = 0; i < stompers.Length; i++) headStart[i] = stompers[i].head.position;
+        // Butterflies must flap: each wing turns while the level runs (each starts within
+        // maxStartDelay of the level loading, before the intro ends or early in the run).
+        var wings = Object.FindObjectsByType<Butterfly>(FindObjectsSortMode.None)
+            .SelectMany(b => b.GetComponentsInChildren<Transform>().Where(t => t.name.EndsWith("Wing"))).ToArray();
+        var wingStart = wings.Select(w => w.localRotation).ToArray();
+        var wingTurn = new float[wings.Length];
         double runEnd = EditorApplication.timeSinceStartup + RunSeconds;
         while (EditorApplication.timeSinceStartup < runEnd)
         {
             for (int i = 0; i < stompers.Length; i++)
                 travel[i] = Mathf.Max(travel[i], Vector3.Distance(headStart[i], stompers[i].head.position));
+            for (int i = 0; i < wings.Length; i++)
+                wingTurn[i] = Mathf.Max(wingTurn[i], Quaternion.Angle(wingStart[i], wings[i].localRotation));
             yield return null;
         }
         for (int i = 0; i < stompers.Length; i++)
             if (stompers[i].on && stompers[i].startDelay + stompers[i].idleTime < RunSeconds - 1f)
                 Assert.Greater(travel[i], 0.5f, "stomper " + stompers[i].name + " did not stomp");
+        for (int i = 0; i < wings.Length; i++)
+            Assert.Greater(wingTurn[i], 10f, "butterfly wing " + wings[i].parent.name + "/" + wings[i].name + " did not flap");
 
 
         var level = Object.FindFirstObjectByType<Level>();

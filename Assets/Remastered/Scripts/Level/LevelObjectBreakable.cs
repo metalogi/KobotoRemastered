@@ -48,7 +48,7 @@ public class LevelObjectBreakable : LevelObjectBase {
     protected override void DidEnterGameState(EGameState gameState, EGameState fromState)
     {
         base.DidEnterGameState(gameState, fromState);
-        if (gameState == EGameState.Intro || (gameState == EGameState.Play && (fromState != EGameState.Paused && fromState != EGameState.Map)))
+        if (gameState == EGameState.Intro || (gameState == EGameState.Play && !GameManager.IsResumeFrom(fromState)))
         {
             Reset();
         }

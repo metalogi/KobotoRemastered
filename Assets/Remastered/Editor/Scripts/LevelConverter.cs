@@ -277,6 +277,7 @@ public static class LevelConverter
         ConvertJetstreams(root, report);
         ConvertBobbers(root, report);
         ConvertLookAts(root, report);
+        ConvertButterflies(root, report);
         SmoothConnectors(root, report); // last of the changes to the level's ground: built from where it is
         ConvertReflections(root, report);
 
@@ -287,6 +288,7 @@ public static class LevelConverter
         level.cameraController = levelCam.GetComponentInChildren<CameraController>(true);
         AddWorldBounds(root, level, house, report);
         AddIntroCam(root, level, house, report);
+        SetBackground(spec, scene);
         int hidden = HideMaterialless(scene.GetRootGameObjects().Select(g => g.transform));
         if (hidden > 0) report.notes.Add(hidden + " renderers without a material switched off");
 
@@ -534,6 +536,49 @@ public static class LevelConverter
     // Brings levels converted (or hand-ported) before these were added up to date, in place:
     // fireworks at the house where a level has none, and a shadow-casting light (the World 1 rig
     // in World 1, else the level's brightest light). Saves the levels it changes.
+    // World 3's sky colour behind the level (Ed, 2026-12-20). The levels have no skybox, so the
+    // rig's cameras clear to their background colour; other worlds keep the rig's.
+    public static readonly Color World3Background = new Color32(194, 201, 132, 255);
+
+    static bool SetBackground(LevelSpec spec, UnityEngine.SceneManagement.Scene scene)
+    {
+        if (spec.world != 3) return false;
+        bool changed = false;
+        foreach (var cam in scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Camera>(true)))
+        {
+            if (cam.backgroundColor == World3Background) continue;
+            cam.backgroundColor = World3Background;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(cam);
+            changed = true;
+        }
+        return changed;
+    }
+
+    // Brings the saved World 3 levels up to date: background colour, and butterflies (see
+    // ConvertButterflies). Keeps hand edits.
+    //   -executeMethod LevelConverter.World3PresentationFromCommandLine
+    public static void World3PresentationFromCommandLine()
+    {
+        var log = new StringBuilder("World 3 presentation:\n");
+        foreach (var spec in Levels.Where(s => s.world == 3))
+        {
+            if (!File.Exists(spec.ScenePath)) continue;
+            var scene = EditorSceneManager.OpenScene(spec.ScenePath);
+            var level = Object.FindFirstObjectByType<Level>(FindObjectsInactive.Include);
+            if (level == null) { log.AppendLine("  " + spec.ScenePath + ": no Level"); continue; }
+            var changes = new List<string>();
+            if (SetBackground(spec, scene)) changes.Add("background");
+            var report = new Report();
+            int butterflies = ConvertButterflies(level.transform, report);
+            if (butterflies > 0) changes.Add(butterflies + " butterflies");
+            if (changes.Count == 0) continue;
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            log.AppendLine("  " + spec.ScenePath + ": " + string.Join(", ", changes));
+        }
+        Debug.Log(log.ToString());
+    }
+
     //   -executeMethod LevelConverter.AddShadowsAndFireworksFromCommandLine
     public static void AddShadowsAndFireworksFromCommandLine()
     {
@@ -702,6 +747,71 @@ public static class LevelConverter
             look.towardsCamera = 60f * Scale; // the original aims 60 units towards the camera
             Object.DestroyImmediate(s);
         }
+    }
+
+    // Butterflies (World 3). The original butterfly.js started a butterfly's animation after a random
+    // wait; Butterfly does that, looping. Each part (body, each wing) has its own Animation, which in
+    // the original played that part's own clip: the Maya file was imported with a clip per node
+    // ("Take 001 //// leftWing"), and those were lost with it. The FBX made from it has one take
+    // with every node's curves (the body's at its root, named after the file); ButterflyClip splits
+    // it back into the per-node clips.
+    static int ConvertButterflies(Transform root, Report report)
+    {
+        int n = 0;
+        foreach (var s in root.GetComponentsInChildren<L.butterfly>(true))
+        {
+            UnpackPrefabInstance(s.gameObject);
+            var go = s.gameObject;
+            Object.DestroyImmediate(s);
+            if (go.GetComponent<Butterfly>() == null) go.AddComponent<Butterfly>();
+            foreach (var anim in go.GetComponentsInChildren<Animation>(true))
+            {
+                AnimationClip clip = ButterflyClip(anim.gameObject.name);
+                if (clip == null) { report.problems.Add("butterfly " + go.name + ": no curves for " + anim.gameObject.name); continue; }
+                anim.clip = clip;
+                var list = new List<AnimationClip> { clip };
+                AnimationUtility.SetAnimationClips(anim, list.ToArray());
+                anim.playAutomatically = false; // Butterfly starts it
+            }
+            n++;
+        }
+        if (n > 0) report.notes.Add(n + " butterflies animated");
+        return n;
+    }
+
+    const string ButterflyModel = "Assets/Original/Local Assets/Models/World/GayWorld/butterfly_fbx.fbx";
+    const string ButterflyClips = "Assets/Remastered/Animation/Butterfly";
+
+    // The clip of one node of the butterfly model: its curves from the model's take, at the node
+    // itself. Made once, as an asset.
+    static AnimationClip ButterflyClip(string node)
+    {
+        string path = ButterflyClips + "/butterfly_" + node + ".anim";
+        var existing = AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
+        if (existing != null) return existing;
+        AnimationClip take = AssetDatabase.LoadAllAssetsAtPath(ButterflyModel).OfType<AnimationClip>()
+            .FirstOrDefault(c => !c.name.StartsWith("__preview__"));
+        if (take == null) return null;
+        var clip = new AnimationClip { name = "butterfly_" + node, legacy = true, wrapMode = WrapMode.Loop, frameRate = take.frameRate };
+        int curves = 0;
+        foreach (var b in AnimationUtility.GetCurveBindings(take))
+        {
+            string last = b.path.Contains("/") ? b.path.Substring(b.path.LastIndexOf('/') + 1) : b.path;
+            if (last == "") last = "butterfly"; // the take's root is the body
+            if (last != node) continue;
+            // The take's root carries the FBX's unit scale (0.01) as a scale curve; the parts keep
+            // their own sizes.
+            if (b.propertyName.StartsWith("m_LocalScale")) continue;
+            var binding = b;
+            binding.path = "";
+            AnimationUtility.SetEditorCurve(clip, binding, AnimationUtility.GetEditorCurve(take, b));
+            curves++;
+        }
+        if (curves == 0) return null;
+        if (!AssetDatabase.IsValidFolder(ButterflyClips))
+            AssetDatabase.CreateFolder(Path.GetDirectoryName(ButterflyClips).Replace('\\', '/'), Path.GetFileName(ButterflyClips));
+        AssetDatabase.CreateAsset(clip, path);
+        return clip;
     }
 
     // Connectors (the curved ground between two platforms) keep the original's data and mesh. The

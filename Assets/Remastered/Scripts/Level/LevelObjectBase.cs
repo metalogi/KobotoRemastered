@@ -47,7 +47,7 @@ public class LevelObjectBase : KobotoMono {
 
     protected override void DidEnterGameState(EGameState gameState, EGameState fromState) {
 
-        if (gameState == EGameState.Play && !IsPauseState(fromState))
+        if (gameState == EGameState.Play && !GameManager.IsResumeFrom(fromState))
         {
             StopAllCoroutines();
             DidRestartLevel();
