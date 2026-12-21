@@ -120,41 +120,6 @@ LightmapSettings:
   m_LightingDataAsset: {fileID: 0}
   m_LightingSettings: {fileID: 4890085278179872738, guid: d11b3612471527447bbc8d1262b77c3f,
     type: 2}
---- !u!1001 &22
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 2097184246}
-    m_Modifications:
-    - target: {fileID: 400000, guid: 1ae6d63d5254549e1a7885bb488b344a, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 400000, guid: 1ae6d63d5254549e1a7885bb488b344a, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 400000, guid: 1ae6d63d5254549e1a7885bb488b344a, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 400000, guid: 1ae6d63d5254549e1a7885bb488b344a, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 1ae6d63d5254549e1a7885bb488b344a, type: 3}
---- !u!4 &23 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 400000, guid: 1ae6d63d5254549e1a7885bb488b344a,
-    type: 3}
-  m_PrefabInstance: {fileID: 22}
-  m_PrefabAsset: {fileID: 0}
 --- !u!4 &28
 Transform:
   m_ObjectHideFlags: 0
@@ -1731,7 +1696,8 @@ AudioSource:
   m_GameObject: {fileID: 222}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 243668625420419278, guid: 178fda472a3583140a851da975645753,
+    type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 2d393193152174a6e87918c91a384d8d, type: 3}
   m_PlayOnAwake: 1
@@ -4151,7 +4117,8 @@ AudioSource:
   m_GameObject: {fileID: 440}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 243668625420419278, guid: 178fda472a3583140a851da975645753,
+    type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 2d393193152174a6e87918c91a384d8d, type: 3}
   m_PlayOnAwake: 1
@@ -7728,7 +7695,8 @@ AudioSource:
   m_GameObject: {fileID: 1474}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 243668625420419278, guid: 178fda472a3583140a851da975645753,
+    type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 839dfde524b4149e1999b9cc4c18bb27, type: 3}
   m_PlayOnAwake: 0
@@ -24017,7 +23985,7 @@ MonoBehaviour:
   mapCam: {fileID: 0}
   introCam: {fileID: 0}
   winCam: {fileID: 0}
-  musicTrack: 5
+  musicTrack: 8
   kobotos: []
   levelObjects: []
   levelZones: []
@@ -24054,7 +24022,6 @@ Transform:
   - {fileID: 1640}
   - {fileID: 1648}
   - {fileID: 1663}
-  - {fileID: 23}
   - {fileID: 29}
   - {fileID: 77}
   - {fileID: 310}

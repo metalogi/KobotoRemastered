@@ -13136,41 +13136,6 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 1605}
   m_PrefabAsset: {fileID: 0}
---- !u!1001 &1618
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 576991417}
-    m_Modifications:
-    - target: {fileID: 400000, guid: c5dbf3bf0cfe04a3cb4ae066d98f97ce, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 400000, guid: c5dbf3bf0cfe04a3cb4ae066d98f97ce, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 400000, guid: c5dbf3bf0cfe04a3cb4ae066d98f97ce, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 400000, guid: c5dbf3bf0cfe04a3cb4ae066d98f97ce, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: c5dbf3bf0cfe04a3cb4ae066d98f97ce, type: 3}
---- !u!4 &1619 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 400000, guid: c5dbf3bf0cfe04a3cb4ae066d98f97ce,
-    type: 3}
-  m_PrefabInstance: {fileID: 1618}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1625
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -17024,7 +16989,6 @@ Transform:
   - {fileID: 1508}
   - {fileID: 1589}
   - {fileID: 1612}
-  - {fileID: 1619}
   - {fileID: 1628}
   - {fileID: 1637}
   - {fileID: 500717635}

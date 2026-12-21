@@ -2061,12 +2061,6 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 383}
   m_PrefabAsset: {fileID: 0}
---- !u!4 &115 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 400000, guid: f2358fff5804e47e3a2d5a35a62703ce,
-    type: 3}
-  m_PrefabInstance: {fileID: 384}
-  m_PrefabAsset: {fileID: 0}
 --- !u!4 &116
 Transform:
   m_ObjectHideFlags: 0
@@ -3032,7 +3026,8 @@ AudioSource:
   m_GameObject: {fileID: 29}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 243668625420419278, guid: 178fda472a3583140a851da975645753,
+    type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: a200ac61f7db348ed9da586a0bbcb6e8, type: 3}
   m_PlayOnAwake: 1
@@ -5357,51 +5352,6 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 591370210}
   m_SourcePrefab: {fileID: 100100000, guid: 7e2ad2d82bc2e45cb883d196d8907540, type: 3}
---- !u!1001 &384
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 1382534303}
-    m_Modifications:
-    - target: {fileID: 400000, guid: f2358fff5804e47e3a2d5a35a62703ce, type: 3}
-      propertyPath: m_RootOrder
-      value: 3
-      objectReference: {fileID: 0}
-    - target: {fileID: 400000, guid: f2358fff5804e47e3a2d5a35a62703ce, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 400000, guid: f2358fff5804e47e3a2d5a35a62703ce, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 400000, guid: f2358fff5804e47e3a2d5a35a62703ce, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 400000, guid: f2358fff5804e47e3a2d5a35a62703ce, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8200000, guid: f2358fff5804e47e3a2d5a35a62703ce, type: 3}
-      propertyPath: spreadCustomCurve.m_RotationOrder
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8200000, guid: f2358fff5804e47e3a2d5a35a62703ce, type: 3}
-      propertyPath: panLevelCustomCurve.m_RotationOrder
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8200000, guid: f2358fff5804e47e3a2d5a35a62703ce, type: 3}
-      propertyPath: reverbZoneMixCustomCurve.m_RotationOrder
-      value: 0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: f2358fff5804e47e3a2d5a35a62703ce, type: 3}
 --- !u!1001 &385
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -7922,7 +7872,6 @@ Transform:
   - {fileID: 116}
   - {fileID: 117}
   - {fileID: 1984106133}
-  - {fileID: 115}
   - {fileID: 283875673}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}

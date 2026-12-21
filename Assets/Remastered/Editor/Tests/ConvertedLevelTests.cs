@@ -123,6 +123,13 @@ public class ConvertedLevelTests
         for (int i = 0; i < level.kobotos.Count; i++)
             StringAssert.StartsWith(level.kobotoSpawnInfo[i].kobotoType.ToString(), level.kobotos[i].name, "creature type");
 
+        // One music track at a time: the level's, through MusicPlayer.
+        var music = Object.FindObjectsByType<AudioSource>(FindObjectsSortMode.None)
+            .Where(s => s.isPlaying && s.volume > 0f && s.outputAudioMixerGroup != null && s.outputAudioMixerGroup.name == "Music")
+            .Select(s => s.clip != null ? s.clip.name : s.name).ToArray();
+        Assert.AreEqual(1, music.Length, "music playing: " + string.Join(", ", music));
+        Assert.IsNotNull(Object.FindFirstObjectByType<MusicPlayer>(), "MusicPlayer plays the level's music");
+
         LevelSmokeTests.Capture(string.Format("Converted_Level{0:00}.png", number));
         yield return new ExitPlayMode();
     }

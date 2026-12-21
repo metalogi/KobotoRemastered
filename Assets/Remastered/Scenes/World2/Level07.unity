@@ -3793,7 +3793,8 @@ AudioSource:
   m_GameObject: {fileID: 279}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 243668625420419278, guid: 178fda472a3583140a851da975645753,
+    type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 839dfde524b4149e1999b9cc4c18bb27, type: 3}
   m_PlayOnAwake: 1
@@ -4403,41 +4404,6 @@ MonoBehaviour:
   deathType: 0
   killer: {fileID: 0}
   parentToKiller: 0
---- !u!1001 &387
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 337062864}
-    m_Modifications:
-    - target: {fileID: 400000, guid: 1ae6d63d5254549e1a7885bb488b344a, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 400000, guid: 1ae6d63d5254549e1a7885bb488b344a, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 400000, guid: 1ae6d63d5254549e1a7885bb488b344a, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 400000, guid: 1ae6d63d5254549e1a7885bb488b344a, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 1ae6d63d5254549e1a7885bb488b344a, type: 3}
---- !u!4 &388 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 400000, guid: 1ae6d63d5254549e1a7885bb488b344a,
-    type: 3}
-  m_PrefabInstance: {fileID: 387}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &391
 GameObject:
   m_ObjectHideFlags: 0
@@ -15189,7 +15155,7 @@ MonoBehaviour:
   mapCam: {fileID: 0}
   introCam: {fileID: 0}
   winCam: {fileID: 0}
-  musicTrack: 4
+  musicTrack: 8
   kobotos: []
   levelObjects: []
   levelZones: []
@@ -15231,7 +15197,6 @@ Transform:
   - {fileID: 239}
   - {fileID: 334}
   - {fileID: 2136218331}
-  - {fileID: 388}
   - {fileID: 402}
   - {fileID: 447}
   - {fileID: 226382307}

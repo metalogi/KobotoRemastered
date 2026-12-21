@@ -21002,12 +21002,6 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 1748}
   m_PrefabAsset: {fileID: 0}
---- !u!4 &560 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 400000, guid: f2358fff5804e47e3a2d5a35a62703ce,
-    type: 3}
-  m_PrefabInstance: {fileID: 1749}
-  m_PrefabAsset: {fileID: 0}
 --- !u!4 &561 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 400000, guid: 7e2ad2d82bc2e45cb883d196d8907540,
@@ -34035,19 +34029,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: c19f2649d39e445b2bf68a832089045a, type: 3}
---- !u!1001 &1749
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 1089310303}
-    m_Modifications: []
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: f2358fff5804e47e3a2d5a35a62703ce, type: 3}
 --- !u!1001 &1750
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -41041,7 +41022,7 @@ MonoBehaviour:
   mapCam: {fileID: 0}
   introCam: {fileID: 0}
   winCam: {fileID: 0}
-  musicTrack: 4
+  musicTrack: 3
   kobotos: []
   levelObjects: []
   levelZones: []
@@ -41125,7 +41106,6 @@ Transform:
   - {fileID: 554}
   - {fileID: 468555306}
   - {fileID: 559}
-  - {fileID: 560}
   - {fileID: 561}
   - {fileID: 562}
   - {fileID: 1602990843}

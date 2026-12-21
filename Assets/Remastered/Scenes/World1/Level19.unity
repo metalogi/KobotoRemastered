@@ -1145,12 +1145,6 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 531}
   m_PrefabAsset: {fileID: 0}
---- !u!4 &151 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 400000, guid: c5dbf3bf0cfe04a3cb4ae066d98f97ce,
-    type: 3}
-  m_PrefabInstance: {fileID: 532}
-  m_PrefabAsset: {fileID: 0}
 --- !u!4 &164 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 400010, guid: ded221d0f771c4ec4848738f52bb73ee,
@@ -5342,35 +5336,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 724987f1cfe394c2ea7c763f66987c28, type: 3}
---- !u!1001 &532
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 884775264}
-    m_Modifications:
-    - target: {fileID: 400000, guid: c5dbf3bf0cfe04a3cb4ae066d98f97ce, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 400000, guid: c5dbf3bf0cfe04a3cb4ae066d98f97ce, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 400000, guid: c5dbf3bf0cfe04a3cb4ae066d98f97ce, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 400000, guid: c5dbf3bf0cfe04a3cb4ae066d98f97ce, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: c5dbf3bf0cfe04a3cb4ae066d98f97ce, type: 3}
 --- !u!1001 &534
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -7242,7 +7207,7 @@ MonoBehaviour:
   mapCam: {fileID: 0}
   introCam: {fileID: 0}
   winCam: {fileID: 0}
-  musicTrack: 3
+  musicTrack: 5
   kobotos: []
   levelObjects: []
   levelZones: []
@@ -7280,7 +7245,6 @@ Transform:
   - {fileID: 146}
   - {fileID: 149}
   - {fileID: 150}
-  - {fileID: 151}
   - {fileID: 1735613713}
   - {fileID: 164}
   - {fileID: 170}

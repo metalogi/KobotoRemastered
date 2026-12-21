@@ -3249,41 +3249,6 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 1220}
   m_PrefabAsset: {fileID: 0}
---- !u!1001 &1253
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 114356470}
-    m_Modifications:
-    - target: {fileID: 400000, guid: c5dbf3bf0cfe04a3cb4ae066d98f97ce, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 400000, guid: c5dbf3bf0cfe04a3cb4ae066d98f97ce, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 400000, guid: c5dbf3bf0cfe04a3cb4ae066d98f97ce, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 400000, guid: c5dbf3bf0cfe04a3cb4ae066d98f97ce, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: c5dbf3bf0cfe04a3cb4ae066d98f97ce, type: 3}
---- !u!4 &1254 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 400000, guid: c5dbf3bf0cfe04a3cb4ae066d98f97ce,
-    type: 3}
-  m_PrefabInstance: {fileID: 1253}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1260
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -26250,7 +26215,8 @@ AudioSource:
   m_GameObject: {fileID: 2561}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 243668625420419278, guid: 178fda472a3583140a851da975645753,
+    type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 2d393193152174a6e87918c91a384d8d, type: 3}
   m_PlayOnAwake: 1
@@ -26843,7 +26809,8 @@ AudioSource:
   m_GameObject: {fileID: 2597}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 243668625420419278, guid: 178fda472a3583140a851da975645753,
+    type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 2d393193152174a6e87918c91a384d8d, type: 3}
   m_PlayOnAwake: 1
@@ -32177,7 +32144,6 @@ Transform:
   - {fileID: 1191}
   - {fileID: 1214}
   - {fileID: 1233}
-  - {fileID: 1254}
   - {fileID: 1273}
   - {fileID: 1306}
   - {fileID: 1333}

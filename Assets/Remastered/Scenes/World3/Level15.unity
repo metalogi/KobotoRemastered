@@ -878,25 +878,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 286640425}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1001 &452
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 286640425}
-    m_Modifications: []
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: f2358fff5804e47e3a2d5a35a62703ce, type: 3}
---- !u!4 &453 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 400000, guid: f2358fff5804e47e3a2d5a35a62703ce,
-    type: 3}
-  m_PrefabInstance: {fileID: 452}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &459
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2079,7 +2060,8 @@ AudioSource:
   m_GameObject: {fileID: 1142}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 243668625420419278, guid: 178fda472a3583140a851da975645753,
+    type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: a200ac61f7db348ed9da586a0bbcb6e8, type: 3}
   m_PlayOnAwake: 0
@@ -9985,7 +9967,7 @@ MonoBehaviour:
   mapCam: {fileID: 0}
   introCam: {fileID: 0}
   winCam: {fileID: 0}
-  musicTrack: 5
+  musicTrack: 3
   kobotos: []
   levelObjects: []
   levelZones: []
@@ -10026,7 +10008,6 @@ Transform:
   - {fileID: 350}
   - {fileID: 369}
   - {fileID: 408}
-  - {fileID: 453}
   - {fileID: 466}
   - {fileID: 479}
   - {fileID: 488}

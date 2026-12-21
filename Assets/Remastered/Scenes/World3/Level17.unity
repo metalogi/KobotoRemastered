@@ -2236,7 +2236,8 @@ AudioSource:
   m_GameObject: {fileID: 263}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 243668625420419278, guid: 178fda472a3583140a851da975645753,
+    type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 2d393193152174a6e87918c91a384d8d, type: 3}
   m_PlayOnAwake: 1
@@ -2714,7 +2715,8 @@ AudioSource:
   m_GameObject: {fileID: 289}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 243668625420419278, guid: 178fda472a3583140a851da975645753,
+    type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 2d393193152174a6e87918c91a384d8d, type: 3}
   m_PlayOnAwake: 1
@@ -3192,7 +3194,8 @@ AudioSource:
   m_GameObject: {fileID: 315}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 243668625420419278, guid: 178fda472a3583140a851da975645753,
+    type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 2d393193152174a6e87918c91a384d8d, type: 3}
   m_PlayOnAwake: 1
@@ -4536,7 +4539,8 @@ AudioSource:
   m_GameObject: {fileID: 460}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 243668625420419278, guid: 178fda472a3583140a851da975645753,
+    type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 2d393193152174a6e87918c91a384d8d, type: 3}
   m_PlayOnAwake: 1
@@ -5244,7 +5248,8 @@ AudioSource:
   m_GameObject: {fileID: 506}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 243668625420419278, guid: 178fda472a3583140a851da975645753,
+    type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 2d393193152174a6e87918c91a384d8d, type: 3}
   m_PlayOnAwake: 1
@@ -6587,7 +6592,8 @@ AudioSource:
   m_GameObject: {fileID: 632}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 243668625420419278, guid: 178fda472a3583140a851da975645753,
+    type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 2d393193152174a6e87918c91a384d8d, type: 3}
   m_PlayOnAwake: 1
@@ -7295,7 +7301,8 @@ AudioSource:
   m_GameObject: {fileID: 678}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 243668625420419278, guid: 178fda472a3583140a851da975645753,
+    type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 2d393193152174a6e87918c91a384d8d, type: 3}
   m_PlayOnAwake: 1
@@ -8661,7 +8668,8 @@ AudioSource:
   m_GameObject: {fileID: 790}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 243668625420419278, guid: 178fda472a3583140a851da975645753,
+    type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 2d393193152174a6e87918c91a384d8d, type: 3}
   m_PlayOnAwake: 1
@@ -9714,7 +9722,8 @@ AudioSource:
   m_GameObject: {fileID: 866}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 243668625420419278, guid: 178fda472a3583140a851da975645753,
+    type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 2d393193152174a6e87918c91a384d8d, type: 3}
   m_PlayOnAwake: 1
@@ -10669,41 +10678,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 928}
   m_Mesh: {fileID: 4300000, guid: ac3391e5f9d43564ba00fa038c49b144, type: 3}
---- !u!1001 &945
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 236548340}
-    m_Modifications:
-    - target: {fileID: 400000, guid: c5dbf3bf0cfe04a3cb4ae066d98f97ce, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 400000, guid: c5dbf3bf0cfe04a3cb4ae066d98f97ce, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 400000, guid: c5dbf3bf0cfe04a3cb4ae066d98f97ce, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 400000, guid: c5dbf3bf0cfe04a3cb4ae066d98f97ce, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: c5dbf3bf0cfe04a3cb4ae066d98f97ce, type: 3}
---- !u!4 &946 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 400000, guid: c5dbf3bf0cfe04a3cb4ae066d98f97ce,
-    type: 3}
-  m_PrefabInstance: {fileID: 945}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &952
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -25592,7 +25566,6 @@ Transform:
   - {fileID: 406}
   - {fileID: 425}
   - {fileID: 593}
-  - {fileID: 946}
   - {fileID: 959}
   - {fileID: 972}
   - {fileID: 1392}

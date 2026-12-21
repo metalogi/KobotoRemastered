@@ -201,6 +201,8 @@ MonoBehaviour:
     m_RotationOrder: 4
   bounceSound: {fileID: 8300000, guid: 0964e596e40ea47af82800e75325daae, type: 3}
   bounceVolume: 1
+  bounceOutput: {fileID: 243668625420419278, guid: 178fda472a3583140a851da975645753,
+    type: 2}
   preferredBounceSpeed: 18
   firstBounceFactor: 0.8
   settle: 0.8

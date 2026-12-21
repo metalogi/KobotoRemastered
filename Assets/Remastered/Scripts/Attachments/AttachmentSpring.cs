@@ -18,6 +18,8 @@ public class AttachmentSpring : AttachmentBase {
     public AudioClip bounceSound;
     [Range(0f, 1f)]
     public float bounceVolume = 1f;
+    // Mixer group for the bounce sound's source, which is made at runtime (the SFX group).
+    public UnityEngine.Audio.AudioMixerGroup bounceOutput;
 
     [Header("Bounce")]
 
@@ -85,6 +87,7 @@ public class AttachmentSpring : AttachmentBase {
             sound.playOnAwake = false;
             sound.spatialBlend = 0f;
             sound.volume = bounceVolume;
+            sound.outputAudioMixerGroup = bounceOutput;
         }
     }
 

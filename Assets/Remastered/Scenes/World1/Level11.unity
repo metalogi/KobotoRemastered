@@ -225,12 +225,6 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 487}
   m_PrefabAsset: {fileID: 0}
---- !u!4 &103 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 400000, guid: 23d42a0c032cf4c2c8c1b443a3a537e9,
-    type: 3}
-  m_PrefabInstance: {fileID: 488}
-  m_PrefabAsset: {fileID: 0}
 --- !u!4 &106 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 400008, guid: 2f2b90944a3154406a21b89c43115156,
@@ -2603,35 +2597,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 55ef2214a8f83446f9d14d4af019962f, type: 3}
---- !u!1001 &488
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 1765716766}
-    m_Modifications:
-    - target: {fileID: 400000, guid: 23d42a0c032cf4c2c8c1b443a3a537e9, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 400000, guid: 23d42a0c032cf4c2c8c1b443a3a537e9, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 400000, guid: 23d42a0c032cf4c2c8c1b443a3a537e9, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 400000, guid: 23d42a0c032cf4c2c8c1b443a3a537e9, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 23d42a0c032cf4c2c8c1b443a3a537e9, type: 3}
 --- !u!1001 &489
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -6666,7 +6631,7 @@ MonoBehaviour:
   mapCam: {fileID: 0}
   introCam: {fileID: 0}
   winCam: {fileID: 0}
-  musicTrack: 3
+  musicTrack: 4
   kobotos: []
   levelObjects: []
   levelZones: []
@@ -6685,7 +6650,6 @@ Transform:
   m_Children:
   - {fileID: 102}
   - {fileID: 154}
-  - {fileID: 103}
   - {fileID: 106}
   - {fileID: 413968447}
   - {fileID: 112}

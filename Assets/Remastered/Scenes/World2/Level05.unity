@@ -9303,41 +9303,6 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 2075}
   m_PrefabAsset: {fileID: 0}
---- !u!1001 &2088
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 964463500}
-    m_Modifications:
-    - target: {fileID: 400000, guid: 708adcfab343646ea8bf1c2fc0bf9b2a, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 400000, guid: 708adcfab343646ea8bf1c2fc0bf9b2a, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 400000, guid: 708adcfab343646ea8bf1c2fc0bf9b2a, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 400000, guid: 708adcfab343646ea8bf1c2fc0bf9b2a, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 708adcfab343646ea8bf1c2fc0bf9b2a, type: 3}
---- !u!4 &2089 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 400000, guid: 708adcfab343646ea8bf1c2fc0bf9b2a,
-    type: 3}
-  m_PrefabInstance: {fileID: 2088}
-  m_PrefabAsset: {fileID: 0}
 --- !u!43 &136814704
 Mesh:
   m_ObjectHideFlags: 0
@@ -11784,7 +11749,7 @@ MonoBehaviour:
   mapCam: {fileID: 0}
   introCam: {fileID: 0}
   winCam: {fileID: 0}
-  musicTrack: 4
+  musicTrack: 7
   kobotos: []
   levelObjects: []
   levelZones: []
@@ -11867,7 +11832,6 @@ Transform:
   - {fileID: 1913}
   - {fileID: 2040}
   - {fileID: 2082}
-  - {fileID: 2089}
   - {fileID: 1892279656}
   - {fileID: 1161141823}
   m_Father: {fileID: 0}

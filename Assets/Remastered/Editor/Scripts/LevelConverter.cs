@@ -253,6 +253,9 @@ public static class LevelConverter
 
         Level level = rootGo.AddComponent<Level>();
         level.musicTrack = spec.world == 1 ? MusicTrack.World1 : spec.world == 2 ? MusicTrack.World2 : MusicTrack.World3;
+        // The original's music prefab names the level's track; MusicPlayer plays it instead.
+        string music = AudioSetupTool.ApplyOriginalMusic(root, level);
+        if (music != null) report.notes.Add(music);
 
         // The original cameras are replaced by the rig below.
         foreach (var cam in root.GetComponentsInChildren<Camera>(true))
@@ -302,6 +305,7 @@ public static class LevelConverter
         }
         if (madeConvex > 0) report.notes.Add(madeConvex + " mesh colliders on moving bodies made convex");
 
+        AudioSetupTool.Route(scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<AudioSource>(true)));
         Survey(root, report);
 
 

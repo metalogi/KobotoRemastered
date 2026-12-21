@@ -2494,12 +2494,6 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 408}
   m_PrefabAsset: {fileID: 0}
---- !u!4 &124 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 400000, guid: c5dbf3bf0cfe04a3cb4ae066d98f97ce,
-    type: 3}
-  m_PrefabInstance: {fileID: 410}
-  m_PrefabAsset: {fileID: 0}
 --- !u!4 &125 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 400000, guid: c47084c4503134bb48b945277a55e4a3,
@@ -6633,35 +6627,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: e44df42ee368248b7a79c7ba181ca102, type: 3}
---- !u!1001 &410
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 2094578877}
-    m_Modifications:
-    - target: {fileID: 400000, guid: c5dbf3bf0cfe04a3cb4ae066d98f97ce, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 400000, guid: c5dbf3bf0cfe04a3cb4ae066d98f97ce, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 400000, guid: c5dbf3bf0cfe04a3cb4ae066d98f97ce, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 400000, guid: c5dbf3bf0cfe04a3cb4ae066d98f97ce, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: c5dbf3bf0cfe04a3cb4ae066d98f97ce, type: 3}
 --- !u!1001 &411
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -8729,7 +8694,7 @@ MonoBehaviour:
   mapCam: {fileID: 0}
   introCam: {fileID: 0}
   winCam: {fileID: 0}
-  musicTrack: 4
+  musicTrack: 5
   kobotos: []
   levelObjects: []
   levelZones: []
@@ -8756,7 +8721,6 @@ Transform:
   - {fileID: 119}
   - {fileID: 789939641}
   - {fileID: 137}
-  - {fileID: 124}
   - {fileID: 125}
   - {fileID: 133}
   - {fileID: 145}

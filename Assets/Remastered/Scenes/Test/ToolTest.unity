@@ -9209,9 +9209,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 37b4e583320454c0593d25012f5abeac, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  coreType: {fileID: 100004, guid: efeb660f4f69d48b981b7ae4ba59256a, type: 2}
+  coreType: {fileID: 100004, guid: efeb660f4f69d48b981b7ae4ba59256a, type: 3}
   coreHeight: 4
-  stopLightType: {fileID: 100000, guid: 1ab585f435612473590128bcd832f4c6, type: 2}
+  stopLightType: {fileID: 100000, guid: 1ab585f435612473590128bcd832f4c6, type: 3}
   stopLightHeight: 55
   startOffWith: {fileID: 0}
   startMount: 0
@@ -9897,342 +9897,22 @@ MonoBehaviour:
   tintOpacityTarget: 0
   highlightPlay: 0
   numberOfGuys: 0
-  PauseButton:
-    baseRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-    touchRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-    tex: {fileID: 0}
-    altTex: {fileID: 0}
-    tempRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-  FullRect:
-    baseRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-    touchRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-    tex: {fileID: 0}
-    altTex: {fileID: 0}
-    tempRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-  EditRect:
-    baseRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-    touchRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-    tex: {fileID: 0}
-    altTex: {fileID: 0}
-    tempRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-  menuRect:
-    baseRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-    touchRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-    tex: {fileID: 0}
-    altTex: {fileID: 0}
-    tempRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-  nextRect:
-    baseRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-    touchRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-    tex: {fileID: 0}
-    altTex: {fileID: 0}
-    tempRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-  centerRect:
-    baseRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-    touchRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-    tex: {fileID: 0}
-    altTex: {fileID: 0}
-    tempRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-  tiltToggleRect:
-    baseRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-    touchRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-    tex: {fileID: 0}
-    altTex: {fileID: 0}
-    tempRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-  debugToggleRect:
-    baseRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-    touchRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-    tex: {fileID: 0}
-    altTex: {fileID: 0}
-    tempRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-  winRect:
-    baseRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-    touchRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-    tex: {fileID: 0}
-    altTex: {fileID: 0}
-    tempRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-  volumeSliderRect:
-    baseRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-    touchRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-    tex: {fileID: 0}
-    altTex: {fileID: 0}
-    tempRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-  tiltSensRect:
-    baseRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-    touchRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-    tex: {fileID: 0}
-    altTex: {fileID: 0}
-    tempRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-  toolDescriptionRect:
-    baseRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-    touchRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-    tex: {fileID: 0}
-    altTex: {fileID: 0}
-    tempRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-  leftMenuRect:
-    baseRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-    touchRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-    tex: {fileID: 0}
-    altTex: {fileID: 0}
-    tempRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-  middleMenuRect:
-    baseRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-    touchRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-    tex: {fileID: 0}
-    altTex: {fileID: 0}
-    tempRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-  rightMenuRect:
-    baseRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-    touchRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-    tex: {fileID: 0}
-    altTex: {fileID: 0}
-    tempRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-  cameraButton:
-    baseRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-    touchRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-    tex: {fileID: 0}
-    altTex: {fileID: 0}
-    tempRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
+  PauseButton: {fileID: 0}
+  FullRect: {fileID: 0}
+  EditRect: {fileID: 0}
+  menuRect: {fileID: 0}
+  nextRect: {fileID: 0}
+  centerRect: {fileID: 0}
+  tiltToggleRect: {fileID: 0}
+  debugToggleRect: {fileID: 0}
+  winRect: {fileID: 0}
+  volumeSliderRect: {fileID: 0}
+  tiltSensRect: {fileID: 0}
+  toolDescriptionRect: {fileID: 0}
+  leftMenuRect: {fileID: 0}
+  middleMenuRect: {fileID: 0}
+  rightMenuRect: {fileID: 0}
+  cameraButton: {fileID: 0}
   lookButtonFlash: 0
   playButtonEnabled: 1
   editEnabled: 1
@@ -10247,27 +9927,7 @@ MonoBehaviour:
   retryTex: {fileID: 0}
   goalTex: {fileID: 0}
   failTex: {fileID: 0}
-  buttonTest:
-    baseRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-    touchRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-    tex: {fileID: 0}
-    altTex: {fileID: 0}
-    tempRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
+  buttonTest: {fileID: 0}
   sound: {fileID: 0}
   soundOff: {fileID: 0}
   soundToggleRect:
@@ -10750,27 +10410,7 @@ MonoBehaviour:
   readTiltBar: 0
   selectionGlow: {fileID: 0}
   selectionHighlight: {fileID: 0}
-  offScreenButton:
-    baseRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-    touchRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
-    tex: {fileID: 0}
-    altTex: {fileID: 0}
-    tempRect:
-      serializedVersion: 2
-      x: 0
-      y: 0
-      width: 0
-      height: 0
+  offScreenButton: {fileID: 0}
   bonusTokens: []
   oneTex: {fileID: 0}
   showOneIcon: 0
@@ -11029,32 +10669,12 @@ MonoBehaviour:
       y: 0
       width: 0
       height: 0
-    childPrefab: {fileID: 100008, guid: 2f2b90944a3154406a21b89c43115156, type: 2}
+    childPrefab: {fileID: 100008, guid: 2f2b90944a3154406a21b89c43115156, type: 3}
     showDescription: 0
     ScreenPosX: 0
     ScreenPosY: 0
     initialCount: 0
-    butt:
-      baseRect:
-        serializedVersion: 2
-        x: 0
-        y: 0
-        width: 0
-        height: 0
-      touchRect:
-        serializedVersion: 2
-        x: 0
-        y: 0
-        width: 0
-        height: 0
-      tex: {fileID: 0}
-      altTex: {fileID: 0}
-      tempRect:
-        serializedVersion: 2
-        x: 0
-        y: 0
-        width: 0
-        height: 0
+    butt: {fileID: 0}
     highlighted: 0
     scale: 1
   - count: 1
@@ -11065,32 +10685,12 @@ MonoBehaviour:
       y: 0
       width: 0
       height: 0
-    childPrefab: {fileID: 100002, guid: 7b7256afc71364688b47983ece118e36, type: 2}
+    childPrefab: {fileID: 100002, guid: 7b7256afc71364688b47983ece118e36, type: 3}
     showDescription: 1
     ScreenPosX: 0
     ScreenPosY: 0
     initialCount: 0
-    butt:
-      baseRect:
-        serializedVersion: 2
-        x: 0
-        y: 0
-        width: 0
-        height: 0
-      touchRect:
-        serializedVersion: 2
-        x: 0
-        y: 0
-        width: 0
-        height: 0
-      tex: {fileID: 0}
-      altTex: {fileID: 0}
-      tempRect:
-        serializedVersion: 2
-        x: 0
-        y: 0
-        width: 0
-        height: 0
+    butt: {fileID: 0}
     highlighted: 0
     scale: 1
   bracketIcon: {fileID: 2800000, guid: cc4b92e3b6ef746c8b8a8d2859c114d9, type: 3}
@@ -16954,7 +16554,8 @@ AudioSource:
   m_GameObject: {fileID: 1085363283}
   m_Enabled: 1
   serializedVersion: 4
-  OutputAudioMixerGroup: {fileID: 0}
+  OutputAudioMixerGroup: {fileID: 243668625420419278, guid: 178fda472a3583140a851da975645753,
+    type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 40948f846168d4982bdd3264d35d044c, type: 3}
   m_PlayOnAwake: 0
