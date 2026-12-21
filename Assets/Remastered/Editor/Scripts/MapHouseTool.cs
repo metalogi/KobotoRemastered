@@ -22,6 +22,12 @@ using L = Kubrik.Legacy;
 public static class MapHouseTool {
 
     const string HousePrefab = "Assets/Remastered/Prefabs/Menus/World1_menu_house.prefab";
+    const string IglooHousePrefab = "Assets/Remastered/Prefabs/Menus/World2_menu_house.prefab";
+
+    // World 2's houses are igloos (see MakeWorld2HousesIgloos); the others, cottages.
+    static string HousePrefabFor(int world) {
+        return world == 2 && AssetDatabase.LoadAssetAtPath<GameObject>(IglooHousePrefab) != null ? IglooHousePrefab : HousePrefab;
+    }
 
     public static string MapScene(int world) {
         return "Assets/Remastered/Scenes/World" + world + "_Map.unity";
@@ -74,7 +80,7 @@ public static class MapHouseTool {
             }
             template = all.Last().transform;
         }
-        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(HousePrefab);
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(HousePrefabFor(world));
         var buttons = OriginalButtons(scene);
 
         Transform previous = null;
@@ -224,10 +230,8 @@ public static class MapHouseTool {
         var sb = new StringBuilder("[MapHouseTool] Rest World " + world + " houses on platforms" + (dryRun ? " (dry run)" : "") + "\n");
         int moved = 0;
         foreach (LevelSelector house in Houses(scene)) {
-            var renderers = house.GetComponentsInChildren<Renderer>(true).Where(r => !(r is ParticleSystemRenderer)).ToArray();
-            if (renderers.Length == 0) continue;
-            Bounds b = renderers[0].bounds;
-            foreach (var r in renderers) b.Encapsulate(r.bounds);
+            Bounds b;
+            if (!ShownBounds(house.transform, out b)) continue;
             float step = b.size.z * 0.05f, reach = b.size.z * 2f;
             float best = float.NaN, bestTop = 0f;
             for (float d = 0f; d <= reach && float.IsNaN(best); d += step) {
@@ -288,13 +292,105 @@ public static class MapHouseTool {
         return highest - lowest < b.size.y * 0.5f;
     }
 
-    // Lowest point of the object's renderers, or its position if it has none.
+    // Lowest point of the object's shown renderers, or its position if it has none.
     public static Vector3 Bottom(Transform t) {
-        var renderers = t.GetComponentsInChildren<Renderer>(true);
-        if (renderers.Length == 0) return t.position;
-        Bounds b = renderers[0].bounds;
-        foreach (var r in renderers) b.Encapsulate(r.bounds);
+        Bounds b;
+        if (!ShownBounds(t, out b)) return t.position;
         return new Vector3(b.center.x, b.min.y, b.center.z);
+    }
+
+    // The bounds of what the object shows: its enabled renderers (not particles) that are active up
+    // to it, whether or not the object itself is active.
+    static bool ShownBounds(Transform root, out Bounds b) {
+        b = default(Bounds);
+        bool any = false;
+        foreach (var r in root.GetComponentsInChildren<Renderer>(true)) {
+            if (!r.enabled || r is ParticleSystemRenderer) continue;
+            bool shown = true;
+            for (Transform t = r.transform; t != null && t != root; t = t.parent)
+                if (!t.gameObject.activeSelf) { shown = false; break; }
+            if (!shown) continue;
+            if (any) b.Encapsulate(r.bounds); else { b = r.bounds; any = true; }
+        }
+        return any;
+    }
+
+    // World 2's houses are igloos, as the original level buttons showed in World 2 (its
+    // LevelSelectButton holds the three worlds' house models). Makes World2_menu_house, a variant of
+    // World1_menu_house whose model wrapper (Selector/world1_house, which the select animation
+    // scales and turns by that name) holds the igloo, at the size the original button gave it, in
+    // place of the cottage. Then makes each World 2 map house one, keeping its place along the path,
+    // and rests it on the floor.
+    //   -executeMethod MapHouseTool.MakeWorld2HousesIgloos
+    [MenuItem("Koboto/Map/Make World 2 houses igloos")]
+    public static void MakeWorld2HousesIgloos() {
+        GameObject igloo = IglooHouse();
+        var scene = EditorSceneManager.OpenScene(MapScene(2));
+        var sb = new StringBuilder("[MapHouseTool] World 2 houses made igloos\n");
+        int made = 0;
+        foreach (LevelSelector house in Houses(scene)) {
+            GameObject root = PrefabUtility.GetOutermostPrefabInstanceRoot(house.gameObject);
+            if (root != house.gameObject || PrefabUtility.GetCorrespondingObjectFromSource(root) == igloo) continue;
+            Bounds before, after;
+            ShownBounds(house.transform, out before);
+            PrefabUtility.ReplacePrefabAssetOfPrefabInstance(root, igloo,
+                new PrefabReplacingSettings { changeRootNameToAssetName = false }, InteractionMode.AutomatedAction);
+            ShownBounds(house.transform, out after);
+            house.transform.position += new Vector3(0f, 0f, before.center.z - after.center.z);
+            sb.AppendFormat("  {0}\n", house.name);
+            made++;
+        }
+        Debug.Log(sb.ToString());
+        if (made > 0) {
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+        }
+        RestHouses(2, false);
+    }
+
+    const string IglooModel = "Assets/Original/Local Assets/Models/World/world2_house_fbx.fbx";
+    const string IglooMaterials = "Assets/Original/Local Assets/Models/World/Materials/world2_house-ig_";
+
+    static GameObject IglooHouse() {
+        var existing = AssetDatabase.LoadAssetAtPath<GameObject>(IglooHousePrefab);
+        if (existing != null) return existing;
+        var instance = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(HousePrefab));
+        try {
+            Transform wrapper = instance.transform.Find("Selector/world1_house");
+            Transform cottage = wrapper.Find("world1_house");
+            cottage.gameObject.SetActive(false);
+            var cottageRenderer = cottage.GetComponent<MeshRenderer>();
+            // As houseW2 and the original button: the dome, and its snow skirt a little below it.
+            var dome = Part("world2_house", wrapper, IglooMesh(4300000), "lambert4.mat", cottageRenderer);
+            // The original button scaled the igloo 0.04669 where the cottage was 0.05.
+            dome.localScale = Vector3.one * (0.04669f / 0.05f);
+            var skirt = Part("ig:pPlane1", dome, IglooMesh(4300002), "lambert8.mat", cottageRenderer);
+            skirt.localPosition = new Vector3(0f, -0.10462539f, -0.14771807f);
+            return PrefabUtility.SaveAsPrefabAsset(instance, IglooHousePrefab);
+        } finally {
+            Object.DestroyImmediate(instance);
+        }
+    }
+
+    static Transform Part(string name, Transform parent, Mesh mesh, string material, MeshRenderer like) {
+        var go = new GameObject(name);
+        go.layer = like.gameObject.layer;
+        go.transform.SetParent(parent, false);
+        go.AddComponent<MeshFilter>().sharedMesh = mesh;
+        var r = go.AddComponent<MeshRenderer>();
+        r.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>(IglooMaterials + material);
+        r.shadowCastingMode = like.shadowCastingMode;
+        r.receiveShadows = like.receiveShadows;
+        if (r.sharedMaterial == null) throw new System.Exception("[MapHouseTool] Missing " + IglooMaterials + material);
+        return go.transform;
+    }
+
+    static Mesh IglooMesh(long fileId) {
+        foreach (var m in AssetDatabase.LoadAllAssetsAtPath(IglooModel).OfType<Mesh>()) {
+            string guid; long id;
+            if (AssetDatabase.TryGetGUIDAndLocalFileIdentifier(m, out guid, out id) && id == fileId) return m;
+        }
+        throw new System.Exception("[MapHouseTool] No mesh " + fileId + " in " + IglooModel);
     }
 
     static string V(Vector3 v) {
