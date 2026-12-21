@@ -155,6 +155,139 @@ public static class MapHouseTool {
             .ToArray();
     }
 
+    // The original maps joined their floor pieces with RuntimeConnector slopes built when the map
+    // loaded; the remaster keeps only their data (a Legacy stand-in), so the slopes were missing.
+    // Builds each one as a Connector in place (its two floor pieces, its bottom material, twice
+    // its points like the levels' connectors) and removes the stand-in. Saves the map.
+    //   -executeMethod MapHouseTool.BuildConnectorsFromCommandLine -world 2
+    public static void BuildConnectorsFromCommandLine() {
+        var args = System.Environment.GetCommandLineArgs();
+        int i = System.Array.IndexOf(args, "-world");
+        BuildConnectors(i >= 0 ? int.Parse(args[i + 1]) : 2);
+    }
+
+    [MenuItem("Koboto/Map/Build World 2 map connectors")]
+    public static void BuildWorld2Connectors() { BuildConnectors(2); }
+
+    static void BuildConnectors(int world) {
+        var scene = EditorSceneManager.OpenScene(MapScene(world));
+        var sb = new StringBuilder("[MapHouseTool] Build World " + world + " map connectors\n");
+        int built = 0;
+        foreach (var rtc in scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<L.RuntimeConnector>(true)).ToList()) {
+            var go = rtc.gameObject;
+            if (rtc.parentLeft == null || rtc.parentRight == null
+                || rtc.parentLeft.GetComponent<MeshFilter>() == null || rtc.parentRight.GetComponent<MeshFilter>() == null) {
+                sb.AppendFormat("  {0}: its floor pieces are missing; left as it is\n", go.name);
+                continue;
+            }
+            var c = go.AddComponent<Connector>();
+            c.SetParentObjs(rtc.parentLeft, rtc.parentRight);
+            c.Init(rtc.worldMaterial);
+            c.UpdateMesh(Mathf.Max(rtc.nPoints, 2) * UpdateConnectors.PointsMultiplier);
+            sb.AppendFormat("  {0}: {1} to {2}, {3} points\n", go.name, rtc.parentLeft.name, rtc.parentRight.name, c.numPoints);
+            Object.DestroyImmediate(rtc);
+            built++;
+        }
+        Debug.Log(sb.ToString());
+        if (built > 0) {
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+        }
+    }
+
+    [MenuItem("Koboto/Map/Rest World 1 houses on platforms")]
+    public static void RestWorld1Houses() { RestHouses(1, false); }
+
+    [MenuItem("Koboto/Map/Rest World 2 houses on platforms")]
+    public static void RestWorld2Houses() { RestHouses(2, false); }
+
+    // -executeMethod MapHouseTool.RestHousesFromCommandLine -world 2 [-dryRun]
+    public static void RestHousesFromCommandLine() {
+        var args = System.Environment.GetCommandLineArgs();
+        int i = System.Array.IndexOf(args, "-world");
+        RestHouses(i >= 0 ? int.Parse(args[i + 1]) : 2, args.Contains("-dryRun"));
+    }
+
+    // Stands each house on the floor under it (the "-floor" pieces and built connectors; not trees
+    // or clouds): its base HouseSink into the floor's top, the whole house on floor. A house that
+    // hangs off its floor moves along the path (z) by the least that puts it all on floor, keeping
+    // close to its height. Logs each move; with dryRun, changes nothing.
+    static void RestHouses(int world, bool dryRun) {
+        var scene = EditorSceneManager.OpenScene(MapScene(world));
+        var floors = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<MeshFilter>(true))
+            .Where(f => f.sharedMesh != null && f.GetComponent<Renderer>() != null && f.GetComponent<Renderer>().enabled
+                        && f.gameObject.activeInHierarchy && IsFloor(f.transform))
+            .ToList();
+        var added = floors.Select(f => f.gameObject.AddComponent<MeshCollider>()).ToList();
+        foreach (var c in added) c.sharedMesh = c.GetComponent<MeshFilter>().sharedMesh;
+        Physics.SyncTransforms();
+        var sb = new StringBuilder("[MapHouseTool] Rest World " + world + " houses on platforms" + (dryRun ? " (dry run)" : "") + "\n");
+        int moved = 0;
+        foreach (LevelSelector house in Houses(scene)) {
+            var renderers = house.GetComponentsInChildren<Renderer>(true).Where(r => !(r is ParticleSystemRenderer)).ToArray();
+            if (renderers.Length == 0) continue;
+            Bounds b = renderers[0].bounds;
+            foreach (var r in renderers) b.Encapsulate(r.bounds);
+            float step = b.size.z * 0.05f, reach = b.size.z * 2f;
+            float best = float.NaN, bestTop = 0f;
+            for (float d = 0f; d <= reach && float.IsNaN(best); d += step) {
+                foreach (float shift in d == 0f ? new[] { 0f } : new[] { -d, d }) {
+                    if (Supported(b, shift, added, out float top)) { best = shift; bestTop = top; break; }
+                }
+            }
+            if (float.IsNaN(best)) {
+                sb.AppendFormat("  {0}: no floor under it within {1:0.0}; left at {2}\n", house.name, reach, V(house.transform.position));
+                continue;
+            }
+            float dy = bestTop - HouseSink - b.min.y;
+            bool moves = Mathf.Abs(dy) > 0.01f || Mathf.Abs(best) > 0.01f;
+            sb.AppendFormat("  {0}: base {1:0.00} on floor {2:0.00}, move y {3:+0.00;-0.00;0}, z {4:+0.00;-0.00;0}{5}\n",
+                house.name, b.min.y, bestTop, dy, best, moves ? "" : " (already there)");
+            if (moves && !dryRun) {
+                Undo.RecordObject(house.transform, "Rest house on platform");
+                house.transform.position += new Vector3(0f, dy, best);
+                moved++;
+            }
+        }
+        foreach (var c in added) Object.DestroyImmediate(c);
+        Debug.Log(sb.ToString());
+        if (moved > 0) {
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            Debug.Log("[MapHouseTool] Moved " + moved + " houses; saved " + MapScene(world));
+        }
+    }
+
+    // How far a house's base sits into its floor: the median of the World 1 houses as placed by hand.
+    const float HouseSink = 0.15f;
+
+    static bool IsFloor(Transform t) {
+        for (; t != null; t = t.parent)
+            if (t.name.Contains("-floor") || t.GetComponent<Connector>() != null || t.GetComponent<L.Connector>() != null) return true;
+        return false;
+    }
+
+    // Whether the house's footprint, moved by shift along z, is all on floor: rays down at its
+    // back, middle and front each find a floor top within a house height of its base, not too
+    // steep between them. Top is the lowest of them: on a slope the house's downhill side rests on
+    // the floor and its uphill side sits into it, as on World 1's S-slope.
+    static bool Supported(Bounds b, float shift, System.Collections.Generic.List<MeshCollider> floors, out float top) {
+        top = float.NegativeInfinity;
+        float margin = b.size.z * 0.15f;
+        float lowest = float.PositiveInfinity, highest = float.NegativeInfinity;
+        foreach (float z in new[] { b.min.z + margin, b.center.z, b.max.z - margin }) {
+            var origin = new Vector3(b.center.x, b.max.y + b.size.y, z + shift);
+            var hits = Physics.RaycastAll(origin, Vector3.down, b.size.y * 4f)
+                .Where(h => floors.Contains(h.collider as MeshCollider) && Mathf.Abs(h.point.y - b.min.y) < b.size.y)
+                .OrderBy(h => Mathf.Abs(h.point.y - b.min.y)).ToList();
+            if (hits.Count == 0) return false;
+            highest = Mathf.Max(highest, hits[0].point.y);
+            lowest = Mathf.Min(lowest, hits[0].point.y);
+        }
+        top = lowest;
+        return highest - lowest < b.size.y * 0.5f;
+    }
+
     // Lowest point of the object's renderers, or its position if it has none.
     public static Vector3 Bottom(Transform t) {
         var renderers = t.GetComponentsInChildren<Renderer>(true);
