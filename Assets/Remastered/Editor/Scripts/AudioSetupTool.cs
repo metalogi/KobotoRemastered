@@ -92,36 +92,37 @@ public static class AudioSetupTool
         }
     }
 
-    static void Positional(AudioSource s, float volume)
+    static void Positional(AudioSource s, float volume, float silentDistance = SilentDistance)
     {
         s.volume = volume;
         s.spatialBlend = 1f;
         s.rolloffMode = AudioRolloffMode.Linear;
         // Max first: Unity keeps min within the current max.
-        s.maxDistance = SilentDistance;
+        s.maxDistance = silentDistance;
         s.minDistance = CameraDistance;
         s.dopplerLevel = 0f;   // the camera moves; no pitch wobble
         s.spread = 0f;
     }
 
-    // Volumes are for the source at the camera's distance, where the creatures' own sounds come
-    // through at about 0.07-0.1 (their logarithmic rolloff from 1 unit). The stomper keeps the
-    // original's balance of its three sounds (1 : 1 : 0.45).
+    // Volumes are for the source at the camera's distance. The stomper's are Ed's, by ear
+    // (2026-12-20): the original's volumes and balance of its three sounds (1 : 1 : 0.45), heard
+    // further off than the spike block.
+    public const float StomperSilentDistance = 65f;
     public static void TuneLevelObjectSounds(List<string> log)
     {
         EditPrefab("Assets/Original/Prefabs/LevelObject/Stomper.prefab", root =>
         {
             // The original's names; the converter's stomper takes these as stomp, down and up.
             var sounds = root.GetComponentsInChildren<AudioSource>(true).ToDictionary(s => s.name);
-            Positional(sounds["hStomp"], 0.1f);   // hydraulics down, as the head drops
-            Positional(sounds["hDown"], 0.1f);    // the thud when it lands
-            Positional(sounds["hUp"], 0.045f);    // hydraulics up
+            Positional(sounds["hStomp"], 1f, StomperSilentDistance);    // hydraulics down, as the head drops
+            Positional(sounds["hDown"], 1f, StomperSilentDistance);     // the thud when it lands
+            Positional(sounds["hUp"], 0.45f, StomperSilentDistance);    // hydraulics up
         });
         EditPrefab("Assets/Original/Prefabs/LevelObject/SpikeBlock.prefab", root =>
         {
             Positional(root.GetComponent<AudioSource>(), 0.1f);   // moving platform loop
         });
-        log.Add("Stomper and SpikeBlock sounds positional: full within " + CameraDistance + ", silent from " + SilentDistance);
+        log.Add("Stomper and SpikeBlock sounds positional: full within " + CameraDistance + ", silent from " + StomperSilentDistance + " and " + SilentDistance);
     }
 
     public static void MakeNewTracks(List<string> log)
