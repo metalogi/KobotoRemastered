@@ -25,6 +25,14 @@ public class GameCam : KCam {
     public float rejoinDistance = 30f;
     public float rejoinHeight = 16f;
     bool framingAll = true;
+
+    [Tooltip("Interest zones (LevelObjectInterest) move the camera's aim towards a point and pull back to keep it in frame. Off: the camera frames only the creatures.")]
+    public bool useInterestZones = true;
+    [Tooltip("Farthest the camera pulls back to bring a pull-back-only interest zone's point into frame.")]
+    public float maxInterestOutDist = 60f;
+    [Range(0.1f, 1f)]
+    [Tooltip("How far from the middle of the view towards its edge a pull-back-only interest point is brought (1: right at the edge).")]
+    public float interestFrameMargin = 0.8f;
     bool framingSeveral;   // framingAll with two or more live creatures
     float fastestSpeed;
 
@@ -87,6 +95,8 @@ public class GameCam : KCam {
             targetK.GetCameraInfo(out targetPos, out pushOut, out targetTilt);
             if (!tiltUnderCeilings) targetTilt = 0;
             FrameLiveCreatures(ref targetPos, ref pushOut, out spread);
+            float interestOutDist = 0f;
+            if (useInterestZones) FrameInterest(ref targetPos, ref spread, out interestOutDist);
 
             if (triggerReset)
             {
@@ -105,6 +115,7 @@ public class GameCam : KCam {
                 posStack.Record(targetPos + aimYOffset * Vector3.up);
                 Vector3 aimAt = posStack.Read();
                 targetOutDist = Mathf.Min(maxOutDist, baseOutDist + spreadOutDistMultiplier * spread + targetSpeed * speedOutDistMultilpier) + pushOut;
+                targetOutDist = Mathf.Max(targetOutDist, interestOutDist);
 
                 if (targetOutDist > outDist)
                 {
@@ -142,6 +153,48 @@ public class GameCam : KCam {
     {
         triggerReset = true;
         framingAll = true;
+    }
+
+    // An interest zone the creatures are in (LevelObjectInterest.Current).
+    // Pull back only (the default): the aim stays on the creatures, and outDist is how far back the
+    // point comes into frame, interestFrameMargin of the way from the middle of the view to its edge
+    // (the camera looks straight across the level, so the point's offset along the level and up or
+    // down from the aim is what must fit), up to maxInterestOutDist.
+    // Otherwise as the original (CameraManager.GetFocusInfo): the aim moves from the creatures towards
+    // the point by its weight, and the spread used for pulling back is at least each framed
+    // creature's distance from it.
+    void FrameInterest(ref Vector3 focus, ref float spread, out float outDist)
+    {
+        outDist = 0f;
+        LevelObjectInterest interest = LevelObjectInterest.Current;
+        if (interest == null) return;
+        Vector3 point = interest.transform.position;
+        if (interest.pullBackOnly)
+        {
+            Vector3 aim = focus + aimYOffset * Vector3.up;
+            Camera cam = camera;
+            float halfHeight = Mathf.Tan(0.5f * Mathf.Deg2Rad * (cam != null ? cam.fieldOfView : 60f));
+            float halfWidth = halfHeight * (cam != null ? cam.aspect : 16f / 9f);
+            float along = Mathf.Abs(point.z - aim.z) / (interestFrameMargin * halfWidth);
+            float upDown = Mathf.Abs(point.y - aim.y) / (interestFrameMargin * halfHeight);
+            outDist = Mathf.Min(maxInterestOutDist, Mathf.Max(along, upDown));
+            return;
+        }
+        if (framingSeveral)
+        {
+            foreach (Koboto k in GameManager.Instance.currentLevel.kobotos)
+            {
+                if (k == null || k.currentState != KobotoState.Alive) continue;
+                Vector3 p; float push, kTilt;
+                k.GetCameraInfo(out p, out push, out kTilt);
+                spread = Mathf.Max(spread, Vector3.Distance(p, point));
+            }
+        }
+        else
+        {
+            spread = Vector3.Distance(focus, point);
+        }
+        focus = Vector3.Lerp(focus, point, interest.weight);
     }
 
     // As in the original (CameraManager.GetFocusInfo and GameCam): with more than one live creature

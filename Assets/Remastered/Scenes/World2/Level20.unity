@@ -307,7 +307,7 @@ GameObject:
   m_Component:
   - component: {fileID: 70}
   - component: {fileID: 68}
-  - component: {fileID: 66}
+  - component: {fileID: 73}
   m_Layer: 0
   m_Name: InterestZone
   m_TagString: Untagged
@@ -315,21 +315,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &66
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 65}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 03e17d98d0f80478589301b9541ee014, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  cam: {fileID: 0}
-  enter: 0
-  exit: 1
 --- !u!135 &68
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -398,6 +383,25 @@ Transform:
   m_Children: []
   m_Father: {fileID: 71}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &73
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 65}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d15c76661be754d418fb8f3d98b3315f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LevelObjectInterest
+  trigger: {fileID: 0}
+  mainCollider: {fileID: 0}
+  stateMask: 16
+  activeInEndgame: 0
+  enter: 0
+  exit: 1
+  weight: 0.5
 --- !u!1 &77
 GameObject:
   m_ObjectHideFlags: 0
@@ -612,7 +616,7 @@ GameObject:
   m_Component:
   - component: {fileID: 72}
   - component: {fileID: 99}
-  - component: {fileID: 97}
+  - component: {fileID: 100}
   m_Layer: 0
   m_Name: InterestZone
   m_TagString: Untagged
@@ -620,21 +624,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &97
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 96}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 03e17d98d0f80478589301b9541ee014, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  cam: {fileID: 0}
-  enter: 1
-  exit: 0
 --- !u!135 &99
 SphereCollider:
   m_ObjectHideFlags: 0
@@ -656,6 +645,25 @@ SphereCollider:
   serializedVersion: 3
   m_Radius: 0.5
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &100
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 96}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d15c76661be754d418fb8f3d98b3315f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LevelObjectInterest
+  trigger: {fileID: 0}
+  mainCollider: {fileID: 0}
+  stateMask: 16
+  activeInEndgame: 0
+  enter: 1
+  exit: 0
+  weight: 0.5
 --- !u!1001 &105
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -5517,69 +5525,6 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 400002, guid: d4b1ef041d3344e2aa591413b09e2ea7,
     type: 3}
   m_PrefabInstance: {fileID: 643}
-  m_PrefabAsset: {fileID: 0}
---- !u!1001 &664
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 947700168}
-    m_Modifications:
-    - target: {fileID: 100000, guid: 66c83dadde0b94d1f83a1f2e77f79bd1, type: 3}
-      propertyPath: m_Name
-      value: InterestZone
-      objectReference: {fileID: 0}
-    - target: {fileID: 400000, guid: 66c83dadde0b94d1f83a1f2e77f79bd1, type: 3}
-      propertyPath: m_LocalScale.x
-      value: 528.8948
-      objectReference: {fileID: 0}
-    - target: {fileID: 400000, guid: 66c83dadde0b94d1f83a1f2e77f79bd1, type: 3}
-      propertyPath: m_LocalScale.y
-      value: 528.8948
-      objectReference: {fileID: 0}
-    - target: {fileID: 400000, guid: 66c83dadde0b94d1f83a1f2e77f79bd1, type: 3}
-      propertyPath: m_LocalScale.z
-      value: 528.8948
-      objectReference: {fileID: 0}
-    - target: {fileID: 400000, guid: 66c83dadde0b94d1f83a1f2e77f79bd1, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 400000, guid: 66c83dadde0b94d1f83a1f2e77f79bd1, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: 88.501465
-      objectReference: {fileID: 0}
-    - target: {fileID: 400000, guid: 66c83dadde0b94d1f83a1f2e77f79bd1, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 1639.2244
-      objectReference: {fileID: 0}
-    - target: {fileID: 400000, guid: 66c83dadde0b94d1f83a1f2e77f79bd1, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 400000, guid: 66c83dadde0b94d1f83a1f2e77f79bd1, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 400000, guid: 66c83dadde0b94d1f83a1f2e77f79bd1, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 400000, guid: 66c83dadde0b94d1f83a1f2e77f79bd1, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 66c83dadde0b94d1f83a1f2e77f79bd1, type: 3}
---- !u!4 &667 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 400000, guid: 66c83dadde0b94d1f83a1f2e77f79bd1,
-    type: 3}
-  m_PrefabInstance: {fileID: 664}
   m_PrefabAsset: {fileID: 0}
 --- !u!1 &670
 GameObject:
@@ -13351,6 +13296,79 @@ Transform:
     type: 3}
   m_PrefabInstance: {fileID: 1844}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &99384
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 399384}
+  - component: {fileID: 13499640}
+  - component: {fileID: 13499641}
+  m_Layer: 0
+  m_Name: InterestZone
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &399384
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 99384}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 88.501465, z: 1639.2244}
+  m_LocalScale: {x: 528.8948, y: 528.8948, z: 528.8948}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 947700168}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!135 &13499640
+SphereCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 99384}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Radius: 0.5
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &13499641
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 99384}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d15c76661be754d418fb8f3d98b3315f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LevelObjectInterest
+  trigger: {fileID: 0}
+  mainCollider: {fileID: 0}
+  stateMask: 16
+  activeInEndgame: 0
+  enter: 1
+  exit: 1
+  weight: 0.5
 --- !u!1 &25288819
 GameObject:
   m_ObjectHideFlags: 0
@@ -14632,7 +14650,7 @@ Transform:
   - {fileID: 601}
   - {fileID: 614}
   - {fileID: 644}
-  - {fileID: 667}
+  - {fileID: 399384}
   - {fileID: 1415}
   - {fileID: 2133783805}
   - {fileID: 1449}

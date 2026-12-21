@@ -66,6 +66,9 @@ public static class LevelConverter
     const string HousePrefab = "Assets/Remastered/Resources/Prefabs/LevelObjects/house.prefab";
     const string W1LightsPrefab = "Assets/Remastered/Prefabs/W1Lights.prefab";
     const string FireworksPrefab = "Assets/Remastered/Prefabs/Fireworks.prefab";
+    const string WindmillPrefab = "Assets/Original/Prefabs/LevelObject/Windmill.prefab";
+    // Wind zone and its particles, copied from the hand-built windmills of World 1 level 10.
+    const string WindmillWindPrefab = "Assets/Remastered/Prefabs/WindmillWind.prefab";
     // Where level 1 (hand-ported) has its fireworks: the prefab's root, from the house, in world units.
     static readonly Vector3 FireworksFromHouse = new Vector3(0f, 13.66f, -279.05f);
     const string TokenPrefab = "Assets/Original/Prefabs/LevelObject/BonusToken.prefab";
@@ -78,7 +81,7 @@ public static class LevelConverter
     static readonly HashSet<string> Converted = new HashSet<string> {
         "SpawnPoint", "UIEditor", "EndGate", "BonusToken", "PickUpComponent", "DeathZone", "CameraOffsetZone",
         "ForbiddenZone", "BlockCamera", "rotateZ", "Spline", "SplineFollow", "platform", "TriggerSpline", "Jetstream",
-        "SinY", "Stomper", "LookAtPlayer",
+        "SinY", "Stomper", "LookAtPlayer", "Interest",
     };
     // Scripts whose job the remastered systems already do, or leftovers with no effect in a level.
     static readonly HashSet<string> Covered = new HashSet<string> {
@@ -89,7 +92,7 @@ public static class LevelConverter
     };
     // Presentation only (doc 07: they do not block a level; added later).
     static readonly HashSet<string> Presentation = new HashSet<string> {
-        "Tutorial2", "TutTrigger", "Interest", "InterestingObject", "Anger", "ReflectionManager",
+        "Tutorial2", "TutTrigger", "InterestingObject", "Anger", "ReflectionManager",
         "RollSound", "AnimatedObject", "Cloud", "butterfly", "cable", "OceanFloat",
     };
 
@@ -278,6 +281,8 @@ public static class LevelConverter
         ConvertRotators(root, report);
         ConvertSplines(root, report);
         ConvertJetstreams(root, report);
+        AddWindmillWind(root, report);
+        ConvertInterest(root, report);
         ConvertBobbers(root, report);
         ConvertLookAts(root, report);
         ConvertButterflies(root, report);
@@ -1096,6 +1101,136 @@ public static class LevelConverter
             if (j.buttons != null && j.buttons.Any(b => b != null)) report.needs["Button (switches wind)"] = Get(report.needs, "Button (switches wind)") + 1;
             Object.DestroyImmediate(j);
         }
+    }
+
+    // Windmills. The original's Windmill script (taken off the prefab in 2018, when the blades got a
+    // plain spinner) pushed a koboto flying a propeller along the blades' axis: from the hub out to
+    // lngth 200, up to wdth 70 off the axis (original units), on from the start. Only the push along
+    // the level counted, so a windmill turned to face the camera pushed nothing. The original prefab
+    // stood turned +90 degrees about Y, the 2018 one -90: a windmill that kept the prefab's turn gets
+    // the original's back.
+    static int AddWindmillWind(Transform root, Report report)
+    {
+        int added = 0;
+        foreach (var t in root.GetComponentsInChildren<Transform>(true).ToList())
+        {
+            if (!PrefabUtility.IsAnyPrefabInstanceRoot(t.gameObject)) continue;
+            if (PrefabUtility.GetPrefabAssetPathOfNearestInstanceRoot(t.gameObject) != WindmillPrefab) continue;
+            if (t.GetComponentInChildren<LevelZoneWind>(true) != null) continue;
+            Transform blades = t.Find("windmill_propeller");
+            if (blades == null) { report.problems.Add("windmill " + t.name + " has no blades"); continue; }
+            var mods = PrefabUtility.GetPropertyModifications(t.gameObject) ?? new PropertyModification[0];
+            var sourceTransform = PrefabUtility.GetCorrespondingObjectFromSource(t);
+            bool ownTurn = mods.Any(m => m.target == sourceTransform && (m.propertyPath == "m_LocalRotation.y" || m.propertyPath == "m_LocalRotation.w"));
+            if (!ownTurn) t.localRotation = Quaternion.Euler(0f, 90f, 0f);
+            Vector3 dir = Vector3.ProjectOnPlane(blades.right, Vector3.right); // Windmill.js pushed along the blades' right
+            if (dir.magnitude < 0.5f) { report.notes.Add("windmill " + t.name + " faces the camera: no wind, as in the original"); continue; }
+            dir.Normalize();
+
+            var wind = Instantiate(WindmillWindPrefab, t);
+            wind.transform.position = blades.position;
+            wind.transform.rotation = Quaternion.LookRotation(dir, Mathf.Abs(dir.y) > 0.9f ? Vector3.forward : Vector3.up);
+            var zone = wind.GetComponent<LevelZoneWind>();
+            zone.extentHPos = 200f * Scale;
+            zone.extentHNeg = 0f;
+            zone.extentVPos = zone.extentVNeg = 70f * Scale;
+            // The particles scale with their own transform only: make them travel the zone's length.
+            var main = wind.GetComponent<ParticleSystem>().main;
+            main.startLifetime = zone.extentHPos / (main.startSpeed.constant * wind.transform.localScale.z);
+            added++;
+        }
+        if (added > 0) report.notes.Add(added + " windmill wind zones (propeller and parachute)");
+        return added;
+    }
+
+    // Camera interest zones: the original's Interest (on the InterestZone prefab and on its own) becomes
+    // LevelObjectInterest on the same object, keeping its trigger and its enter and exit switches.
+    // (ZoneOfInterest, which steered the camera's InterestingObjects, did nothing in the original.)
+    static int ConvertInterest(Transform root, Report report)
+    {
+        int n = 0;
+        foreach (var old in root.GetComponentsInChildren<L.Interest>(true))
+        {
+            UnpackPrefabInstance(old.gameObject);
+            var go = old.gameObject;
+            var zone = go.GetComponent<LevelObjectInterest>();
+            if (zone == null) zone = go.AddComponent<LevelObjectInterest>();
+            zone.enter = old.enter;
+            zone.exit = old.exit;
+            zone.stateMask = EGameState.Play;
+            Object.DestroyImmediate(old);
+            if (go.GetComponent<Collider>() == null || !go.GetComponent<Collider>().isTrigger)
+                report.notes.Add("interest on " + go.name + " has no trigger, so a creature never sets it off (nor in the original)");
+            n++;
+        }
+        if (n > 0) report.notes.Add(n + " camera interest zones");
+        return n;
+    }
+
+    // Turns the saved levels' Interest into LevelObjectInterest (see ConvertInterest). Keeps hand edits.
+    //   -executeMethod LevelConverter.InterestZonesFromCommandLine
+    public static void InterestZonesFromCommandLine()
+    {
+        var log = new StringBuilder("Interest zones:\n");
+        int total = 0;
+        foreach (var spec in Levels)
+        {
+            if (!File.Exists(spec.ScenePath)) continue;
+            var scene = EditorSceneManager.OpenScene(spec.ScenePath);
+            var report = new Report();
+            int n = 0;
+            foreach (var go in scene.GetRootGameObjects()) n += ConvertInterest(go.transform, report);
+            if (n == 0) continue;
+            total += n;
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            log.AppendLine("  " + spec.ScenePath + ": " + n);
+        }
+        log.AppendLine("  total " + total);
+        Debug.Log(log);
+    }
+
+    // Copies World 1 level 10's windmill wind (zone and particles) to WindmillWindPrefab.
+    //   -executeMethod LevelConverter.MakeWindmillWindPrefabFromCommandLine
+    public static void MakeWindmillWindPrefabFromCommandLine()
+    {
+        EditorSceneManager.OpenScene("Assets/Remastered/Scenes/World1/Level10.unity");
+        var source = Object.FindObjectsByType<LevelZoneWind>(FindObjectsInactive.Include, FindObjectsSortMode.None)
+            .Where(w => w.GetComponent<ParticleSystem>() != null)
+            .OrderBy(w => Quaternion.Angle(w.transform.localRotation, Quaternion.identity)).First();
+        var copy = Object.Instantiate(source.gameObject);
+        copy.name = "WindmillWind";
+        copy.transform.localPosition = Vector3.zero;
+        copy.transform.localRotation = Quaternion.identity;
+        copy.transform.localScale = source.transform.localScale;
+        PrefabUtility.SaveAsPrefabAsset(copy, WindmillWindPrefab);
+        Object.DestroyImmediate(copy);
+        Debug.Log("WindmillWind prefab from " + source.name + " under " + source.transform.parent.name);
+    }
+
+    // Adds windmill wind (see AddWindmillWind) to the saved levels.
+    //   -executeMethod LevelConverter.WindmillWindFromCommandLine
+    public static void WindmillWindFromCommandLine()
+    {
+        var log = new StringBuilder("Windmill wind:\n");
+        foreach (var spec in Levels)
+        {
+            if (!File.Exists(spec.ScenePath)) continue;
+            if (!File.ReadAllText(spec.ScenePath).Contains(AssetDatabase.AssetPathToGUID(WindmillPrefab))) continue;
+            var scene = EditorSceneManager.OpenScene(spec.ScenePath);
+            var level = Object.FindFirstObjectByType<Level>(FindObjectsInactive.Include);
+            if (level == null) { log.AppendLine("  " + spec.ScenePath + ": no Level"); continue; }
+            if (Object.FindObjectsByType<LevelZoneWind>(FindObjectsInactive.Include, FindObjectsSortMode.None).Any(w => w.GetComponent<ParticleSystem>() != null))
+            { log.AppendLine("  " + spec.ScenePath + ": has windmill wind already"); continue; }
+            var report = new Report();
+            int n = 0;
+            foreach (var go in scene.GetRootGameObjects()) n += AddWindmillWind(go.transform, report);
+            log.AppendLine("  " + spec.ScenePath + ": " + n + " added; " + string.Join("; ", report.notes.Concat(report.problems)));
+            if (n == 0) continue;
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+        }
+        Debug.Log(log);
     }
 
     // World bounds from the level's solid colliders, the spawn points and the house, with room above.

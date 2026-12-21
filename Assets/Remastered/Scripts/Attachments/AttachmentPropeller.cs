@@ -35,7 +35,9 @@ public class AttachmentPropeller : AttachmentBase {
     {
         base.OnAttachToKoboto (koboto);
         motorControl = new PDController(motorP, motorD);
-        bladeTransform.rotation = Quaternion.identity;
+        // Upright on the creature's Top mount (a world-space reset left it tilted when the
+        // creature was tilted as the propeller went on).
+        bladeTransform.localRotation = Quaternion.identity;
         resetMotor = true; 
         dustVFX.SetActive(false);
     }

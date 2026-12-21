@@ -137,6 +137,64 @@ public class ConvertedLevelTests
         Assert.AreEqual(1, music.Length, "music playing: " + string.Join(", ", music));
         Assert.IsNotNull(Object.FindFirstObjectByType<MusicPlayer>(), "MusicPlayer plays the level's music");
 
+        // Interest zones, with the creatures held inside one, along the level from its point. Pull back
+        // only (the default): the aim stays on the creatures and the point is in view. Not: the aim goes
+        // part of the way (the zone's weight) towards the point. With the camera's useInterestZones off:
+        // the aim is on the creatures. The game camera looks straight across the level, so its z is its
+        // aim's. (A zone on a moving platform is taken off it and left where it is, so the camera isn't
+        // trailing it. One on a hazard, such as a spiky roller, would kill the creatures, so a zone
+        // standing on its own is taken first.)
+        var zone = Object.FindObjectsByType<LevelObjectInterest>(FindObjectsSortMode.InstanceID)
+            .Where(z => z.enter && z.trigger != null && z.trigger.isTrigger)
+            .OrderBy(z => z.transform.parent != null && (z.transform.parent.GetComponentInParent<Rigidbody>() != null
+                || z.transform.parent.GetComponentInParent<LevelObjectBase>() != null) ? 1 : 0)
+            .FirstOrDefault();
+        if (zone != null)
+        {
+            zone.transform.SetParent(null, true);
+            Bounds zoneBounds = zone.trigger.bounds;
+            float along = -0.6f * Mathf.Min(zoneBounds.extents.y, zoneBounds.extents.z);
+            var gameCam = level.gameCam;
+            string[] modes = { "pull back", "aim", "off" };
+            var aimed = new Dictionary<string, float>();
+            Vector3 pointInView = Vector3.zero;
+            float pulledBack = 0f;
+            foreach (string mode in modes)
+            {
+                gameCam.useInterestZones = mode != "off";
+                zone.pullBackOnly = mode == "pull back";
+                double holdEnd = EditorApplication.timeSinceStartup + 1.5;
+                while (EditorApplication.timeSinceStartup < holdEnd)
+                {
+                    Vector3 hold = zone.trigger.bounds.center + new Vector3(0f, 0f, along);
+                    for (int i = 0; i < level.kobotos.Count; i++)
+                    {
+                        var rb = level.kobotos[i].GetComponent<Rigidbody>();
+                        rb.position = hold + Vector3.up * (1.5f * i);
+                        rb.linearVelocity = Vector3.zero;
+                    }
+                    yield return null;
+                }
+                // How far the aim has gone from the creatures towards the zone's point (0 to 1).
+                float creaturesZ = zone.trigger.bounds.center.z + along;
+                aimed[mode] = (gameCam.transform.position.z - creaturesZ) / (zone.transform.position.z - creaturesZ);
+                if (mode == "pull back")
+                {
+                    Assert.AreEqual(zone, LevelObjectInterest.Current, "creatures inside interest zone " + zone.name);
+                    pointInView = gameCam.camera.WorldToViewportPoint(zone.transform.position);
+                    pulledBack = Vector3.Distance(gameCam.transform.position, zone.trigger.bounds.center + new Vector3(0f, 0f, along));
+                }
+            }
+            gameCam.useInterestZones = true;
+            zone.pullBackOnly = true;
+            string what = "camera and interest zone " + zone.name + ": aim " + string.Join(", ", modes.Select(m => m + " " + aimed[m]))
+                + "; point at " + pointInView + " in view, pulled back to " + pulledBack;
+            Assert.Less(Mathf.Abs(aimed["pull back"] - aimed["off"]), 0.15f, what);
+            Assert.Greater(aimed["aim"] - aimed["off"], 0.6f * zone.weight, what);
+            if (pulledBack < 0.95f * gameCam.maxInterestOutDist)
+                Assert.IsTrue(pointInView.z > 0f && pointInView.x >= 0f && pointInView.x <= 1f && pointInView.y >= 0f && pointInView.y <= 1f, what);
+        }
+
         LevelSmokeTests.Capture(string.Format("Converted_Level{0:00}.png", number));
         yield return new ExitPlayMode();
     }
