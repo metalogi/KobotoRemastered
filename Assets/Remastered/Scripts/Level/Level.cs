@@ -169,6 +169,7 @@ public class Level : KobotoMono {
 
     protected override void Init(EGameState gameState) 
     {
+        ApplyWorldBackground();
 
         levelObjects = new List<LevelObjectBase>(GetComponentsInChildren<LevelObjectBase>());
 
@@ -235,6 +236,27 @@ public class Level : KobotoMono {
             break;
         }
 
+    }
+
+    // The level's cameras clear to its world's background colour (GameData), where the world has
+    // one. The world comes from the scene's folder (Scenes/World3/...), so a level played on its
+    // own or as a test gets it too.
+    void ApplyWorldBackground() {
+        var match = System.Text.RegularExpressions.Regex.Match(gameObject.scene.path, @"/World(\d+)/");
+        if (!match.Success) {
+            return;
+        }
+        WorldData world = ProgressManager.GetWorldData(int.Parse(match.Groups[1].Value));
+        if (world == null || world.levelBackground.a <= 0f) {
+            return;
+        }
+        Color background = world.levelBackground;
+        background.a = 1f;
+        foreach (GameObject root in gameObject.scene.GetRootGameObjects()) {
+            foreach (Camera cam in root.GetComponentsInChildren<Camera>(true)) {
+                cam.backgroundColor = background;
+            }
+        }
     }
 
     public void SpawnKobotos() {

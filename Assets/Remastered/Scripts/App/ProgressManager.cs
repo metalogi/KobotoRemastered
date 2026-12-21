@@ -247,6 +247,18 @@ public class ProgressManager : MonoBehaviour {
         return world;
     }
 
+    // Any world's GameData entry by number, live or not; null if there is none. Loads GameData if
+    // nothing has yet (a level opened on its own in the editor).
+    public static WorldData GetWorldData(int worldNumber) {
+        if (gameData == null) {
+            gameData = Resources.Load<GameData>("GameData/GameData");
+        }
+        if (gameData == null || worldNumber < 1 || worldNumber > gameData.worldData.Count) {
+            return null;
+        }
+        return gameData.worldData[worldNumber - 1];
+    }
+
     // Display name of any world in GameData by position, live or not (the world select screen
     // shows worlds whose levels are not converted yet).
     public static string GetAnyWorldName(int worldNumber) {

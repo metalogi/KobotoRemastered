@@ -291,7 +291,6 @@ public static class LevelConverter
         level.cameraController = levelCam.GetComponentInChildren<CameraController>(true);
         AddWorldBounds(root, level, house, report);
         AddIntroCam(root, level, house, report);
-        SetBackground(spec, scene);
         int hidden = HideMaterialless(scene.GetRootGameObjects().Select(g => g.transform));
         if (hidden > 0) report.notes.Add(hidden + " renderers without a material switched off");
 
@@ -540,26 +539,25 @@ public static class LevelConverter
     // Brings levels converted (or hand-ported) before these were added up to date, in place:
     // fireworks at the house where a level has none, and a shadow-casting light (the World 1 rig
     // in World 1, else the level's brightest light). Saves the levels it changes.
-    // World 3's sky colour behind the level (Ed, 2026-12-20). The levels have no skybox, so the
-    // rig's cameras clear to their background colour; other worlds keep the rig's.
-    public static readonly Color World3Background = new Color32(194, 201, 132, 255);
-
-    static bool SetBackground(LevelSpec spec, UnityEngine.SceneManagement.Scene scene)
+    // A world's sky colour behind its levels is GameData's WorldData.levelBackground, applied by
+    // Level when it loads. The World 3 levels first had it saved on each camera; this takes those
+    // copies off the rig's cameras (an override of the LevelCam prefab) so GameData is the one place.
+    static bool RemoveSavedBackground(UnityEngine.SceneManagement.Scene scene)
     {
-        if (spec.world != 3) return false;
         bool changed = false;
         foreach (var cam in scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Camera>(true)))
         {
-            if (cam.backgroundColor == World3Background) continue;
-            cam.backgroundColor = World3Background;
-            PrefabUtility.RecordPrefabInstancePropertyModifications(cam);
+            if (!PrefabUtility.IsPartOfPrefabInstance(cam)) continue;
+            var colour = new SerializedObject(cam).FindProperty("m_BackGroundColor");
+            if (colour == null || !colour.prefabOverride) continue;
+            PrefabUtility.RevertPropertyOverride(colour, InteractionMode.AutomatedAction);
             changed = true;
         }
         return changed;
     }
 
-    // Brings the saved World 3 levels up to date: background colour, and butterflies (see
-    // ConvertButterflies). Keeps hand edits.
+    // Brings the saved World 3 levels up to date: background colour (see RemoveSavedBackground),
+    // and butterflies (see ConvertButterflies). Keeps hand edits.
     //   -executeMethod LevelConverter.World3PresentationFromCommandLine
     public static void World3PresentationFromCommandLine()
     {
@@ -571,7 +569,7 @@ public static class LevelConverter
             var level = Object.FindFirstObjectByType<Level>(FindObjectsInactive.Include);
             if (level == null) { log.AppendLine("  " + spec.ScenePath + ": no Level"); continue; }
             var changes = new List<string>();
-            if (SetBackground(spec, scene)) changes.Add("background");
+            if (RemoveSavedBackground(scene)) changes.Add("saved background removed");
             var report = new Report();
             int butterflies = ConvertButterflies(level.transform, report);
             if (butterflies > 0) changes.Add(butterflies + " butterflies");

@@ -4,7 +4,8 @@
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInternal: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
@@ -15,6 +16,7 @@ MonoBehaviour:
   - worldUID: Grass
     displayName: 
     live: 1
+    levelBackground: {r: 0, g: 0, b: 0, a: 0}
     levelData:
     - levelUID: w1l1
       displayName: 
@@ -99,6 +101,7 @@ MonoBehaviour:
   - worldUID: Snow
     displayName: 
     live: 1
+    levelBackground: {r: 0, g: 0, b: 0, a: 0}
     levelData:
     - levelUID: w2l1
       displayName: 
@@ -183,6 +186,7 @@ MonoBehaviour:
   - worldUID: Jungle
     displayName: 
     live: 1
+    levelBackground: {r: 0.8065172, g: 0.835, b: 0.578655, a: 1}
     levelData:
     - levelUID: w3l1
       displayName: 

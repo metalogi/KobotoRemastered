@@ -53,7 +53,7 @@ MonoBehaviour:
   alwaysAttached: 0
   maxHeight: 20
   targetHeight: 18
-  strength: 8
+  strength: 10
   motorP: 1
   motorD: 0.4
   lift: 3
@@ -5334,7 +5334,6 @@ ParticleSystemRenderer:
   m_RendererPriority: 0
   m_Materials:
   - {fileID: 2100000, guid: 8ccd3e86298594336a0216f94c588cc6, type: 2}
-  - {fileID: 0}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
