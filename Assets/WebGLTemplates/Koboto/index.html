@@ -3,11 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-  <title>{{{ PRODUCT_NAME }}}</title>
+  <title>Kubrik</title>
+  <!-- Opens without the browser's bars from a phone's Home Screen. -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Kubrik">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#000000">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="icon" type="image/png" href="icon-192.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="game"><canvas id="unity-canvas" tabindex="-1"></canvas></div>
+  <button class="fullscreen" id="fullscreen" type="button" tabindex="-1" aria-label="Fullscreen" title="Fullscreen" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path class="enter" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>
+      <path class="exit" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>
+    </svg>
+  </button>
+  <div class="tip" id="tip" hidden>
+    <span>For fullscreen, tap Share, then <b>Add to Home Screen</b></span>
+    <button id="tip-close" type="button" aria-label="Close">&times;</button>
+  </div>
   <div class="loading" id="loading"><div class="bar"><div class="fill" id="fill"></div></div></div>
   <div class="message" id="message" hidden></div>
   <div class="rotate">Turn your phone sideways to play</div>
@@ -49,6 +68,55 @@
       }
     };
 
+    // True when opened from the Home Screen icon, which is already fullscreen.
+    var fromHomeScreen = navigator.standalone === true
+      || window.matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches;
+    var isIPhone = /iPhone|iPod/.test(navigator.userAgent);
+
+    // A fullscreen button where the browser allows it. iPhones only do so for videos.
+    function setUpFullscreen() {
+      var button = document.getElementById("fullscreen");
+      var root = document.documentElement;
+      var enter = root.requestFullscreen || root.webkitRequestFullscreen;
+      var exit = document.exitFullscreen || document.webkitExitFullscreen;
+      if (fromHomeScreen || isIPhone || !enter || !(document.fullscreenEnabled || document.webkitFullscreenEnabled)) return;
+
+      function active() {
+        return !!(document.fullscreenElement || document.webkitFullscreenElement);
+      }
+      function changed() {
+        root.classList.toggle("is-fullscreen", active());
+        button.title = active() ? "Leave fullscreen" : "Fullscreen";
+        button.setAttribute("aria-label", button.title);
+      }
+      button.addEventListener("click", function () {
+        var wasActive = active();
+        Promise.resolve((wasActive ? exit.call(document) : enter.call(root))).then(function () {
+          // Android can also turn sideways; other browsers refuse, which is fine.
+          if (!wasActive && screen.orientation && screen.orientation.lock) return screen.orientation.lock("landscape");
+        }).catch(function () {});
+        canvas.focus(); // so keys go to the game, not the button
+      });
+      document.addEventListener("fullscreenchange", changed);
+      document.addEventListener("webkitfullscreenchange", changed);
+      button.hidden = false;
+    }
+
+    // Tells iPhone players how to get the whole screen, until they close it once.
+    function setUpTip() {
+      var key = "kubrik-home-screen-tip-closed";
+      var closed = false;
+      try { closed = localStorage.getItem(key) === "1"; } catch (e) {}
+      if (!isIPhone || fromHomeScreen || closed) return;
+      var tip = document.getElementById("tip");
+      document.getElementById("tip-close").addEventListener("click", function () {
+        tip.hidden = true;
+        try { localStorage.setItem(key, "1"); } catch (e) {}
+        canvas.focus();
+      });
+      tip.hidden = false;
+    }
+
     canvas.addEventListener("contextmenu", function (e) { e.preventDefault(); });
 
     createUnityInstance(canvas, config, function (progress) {
@@ -59,6 +127,8 @@
       Object.defineProperty(unity.Module, "devicePixelRatio", { get: pixelRatio, configurable: true });
       window.dispatchEvent(new Event("resize"));
       document.getElementById("loading").hidden = true;
+      setUpFullscreen();
+      setUpTip();
       canvas.focus();
     }).catch(function (error) {
       document.getElementById("loading").hidden = true;
