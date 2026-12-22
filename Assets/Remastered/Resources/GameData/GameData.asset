@@ -16,7 +16,7 @@ MonoBehaviour:
   - worldUID: Grass
     displayName: 
     live: 1
-    levelBackground: {r: 0, g: 0, b: 0, a: 0}
+    levelBackground: {r: 0.231, g: 0.8984339, b: 1, a: 1}
     levelData:
     - levelUID: w1l1
       displayName: 
@@ -186,7 +186,7 @@ MonoBehaviour:
   - worldUID: Jungle
     displayName: 
     live: 1
-    levelBackground: {r: 0.8065172, g: 0.835, b: 0.578655, a: 1}
+    levelBackground: {r: 0.80003184, g: 0.8352941, b: 0.5078588, a: 1}
     levelData:
     - levelUID: w3l1
       displayName: 
