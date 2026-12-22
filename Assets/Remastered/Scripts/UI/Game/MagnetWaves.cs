@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // Draws the wavy lines between the creatures and a magnet (MagnetControls). The waves run towards the
-// magnet, and are taller for a stronger pull.
+// magnet, fading in from nothing at the creature, and are taller for a stronger pull.
 [RequireComponent(typeof(CanvasRenderer))]
 public class MagnetWaves : MaskableGraphic {
 
@@ -59,7 +59,6 @@ public class MagnetWaves : MaskableGraphic {
         float phase = Mathf.Repeat(Time.time * wavesPerSecond, 1f);
 
         int count = Mathf.CeilToInt(distance / step);
-        Color32 solid = color;
         Color32 clear = new Color(color.r, color.g, color.b, 0f);
         int first = mesh.currentVertCount;
         for (int i = 0; i <= count; i++) {
@@ -68,6 +67,7 @@ public class MagnetWaves : MaskableGraphic {
             float flat = Mathf.Clamp01(Mathf.Min(s, distance - s) / length); // straight at both ends
             Vector2 p = line.from + along * s + across * (tall * flat * Mathf.Sin(a));
             float slope = tall * flat * Mathf.Cos(a) * 2f * Mathf.PI / length;
+            Color32 solid = new Color(color.r, color.g, color.b, color.a * s / distance);
             Vector2 normal = (across - along * slope).normalized;
             mesh.AddVert(p + normal * (width * 0.5f + softEdge), clear, Vector2.zero);
             mesh.AddVert(p + normal * (width * 0.5f), solid, Vector2.zero);

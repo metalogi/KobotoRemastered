@@ -64,11 +64,19 @@ public abstract class TouchControl : KobotoMono {
         Refresh();
     }
 
-    // Hiding keeps hold of the thumb, so one held down while the level restarts carries on steering
-    // when play starts again.
+    // At once, so nothing steers in the frame that play stops.
+    protected override void DidEnterGameState(EGameState gameState, EGameState fromState) {
+        base.DidEnterGameState(gameState, fromState);
+        Refresh();
+    }
+
+    // Hiding (dying, winning, restarting, pausing, the map, the debug screen) lets go of any finger,
+    // so one still down afterwards does not steer until it is pressed again.
     protected virtual void Refresh() {
+        bool wasVisible = Visible;
         Visible = UsingTouch && currentGameState == EGameState.Play && !DebugScreen.IsOpen
             && TouchSettings.Style == Style;
+        if (wasVisible && !Visible) Release();
         canvasGroup.alpha = Visible ? 1f : 0f;
         canvasGroup.interactable = Visible;
         canvasGroup.blocksRaycasts = Visible;

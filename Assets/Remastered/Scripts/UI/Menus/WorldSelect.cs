@@ -44,6 +44,7 @@ public class WorldSelect : MonoBehaviour {
 
     int index;
     bool choosing;
+    bool pressed; // the mouse or finger went down on this screen
     float cameraX, cameraY;
     Camera cam;
 
@@ -121,9 +122,14 @@ public class WorldSelect : MonoBehaviour {
             if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Space)) {
                 Choose(index);
             }
-            if (Input.GetMouseButtonUp(0) && !OverArrow(Input.mousePosition)) {
-                ClickWorld(Input.mousePosition);
+            if (Input.GetMouseButtonDown(0)) pressed = true;
+            if (Input.GetMouseButtonUp(0)) {
+                // Not one held since the level or map before, which would open a world by itself.
+                if (pressed && !OverArrow(Input.mousePosition)) ClickWorld(Input.mousePosition);
+                pressed = false;
             }
+        } else {
+            pressed = false;
         }
 
         transform.position = Vector3.Lerp(transform.position, Target(index), snapSpeed * Time.deltaTime);

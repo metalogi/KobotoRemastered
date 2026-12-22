@@ -60,6 +60,14 @@ public class MagnetControls : SideControls {
         Show(right);
     }
 
+    // The next press starts from the magnets' corners.
+    protected override void Release() {
+        base.Release();
+        if (left == null || right == null) return;
+        left.height = right.height = float.NaN;
+        left.speed = right.speed = 0f;
+    }
+
     void Show(Magnet magnet) {
         bool held = HeldSide == magnet.side;
         magnet.image.sprite = held ? HudShapes.MagnetOn : HudShapes.MagnetOff;

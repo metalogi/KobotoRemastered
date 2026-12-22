@@ -17,8 +17,7 @@ public class DragCam : KCam {
     Vector2 dragPos;
 
     bool dragging;
-
-    bool cancelled;
+    int dragPointer; // the finger that is dragging; others are ignored
 
 
 	public void Start() {
@@ -30,9 +29,13 @@ public class DragCam : KCam {
     public override void SetActive (bool active)
     {
         base.SetActive (active);
-//        if (active) {
-//            cancelled = false;
-//        }
+    }
+
+    // Switched off, it does not hear the finger lift, so the drag ends here.
+    public override void OnDisable()
+    {
+        base.OnDisable();
+        dragging = false;
     }
 
     public void SetFocus(Vector3 focus, float depth) {
@@ -42,15 +45,15 @@ public class DragCam : KCam {
 
 
     protected override void OnDragStart(PointerEventData eventData) {
-        if (!isActive) {
+        if (!isActive || dragging) {
             return;
         }
 
         dragging = true;
+        dragPointer = eventData.pointerId;
 
         Debug.Log("Drag cam start");
 
-        cancelled = false;
         dragStartPos =  eventData.position;
         camDragStartPos = transform.position;
 
@@ -64,7 +67,8 @@ public class DragCam : KCam {
 
     protected override void OnDrag(PointerEventData eventData) {
      
-        if (!isActive || cancelled) {
+        // A drag that began before this camera was showing has no start to measure from.
+        if (!isActive || !dragging || eventData.pointerId != dragPointer) {
             return;
         }
         Vector3 topLeftW = GetWorldSpaceDragPos (Vector2.zero);
@@ -93,7 +97,7 @@ public class DragCam : KCam {
 
     protected override void OnDragStop(PointerEventData eventData)
     {
-        dragging = false;
+        if (eventData.pointerId == dragPointer) dragging = false;
     }
 
     public void LateUpdate()

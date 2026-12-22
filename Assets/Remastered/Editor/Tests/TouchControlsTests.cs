@@ -251,7 +251,7 @@ public class TouchControlsTests
         Assert.Greater(Mathf.Abs(movedRight), 0.5f, "The creature moved");
         Assert.Less(movedRight * movedLeft, 0f, "The creature moved the other way");
 
-        // Hidden and silent while paused; a finger still down carries on afterwards.
+        // Hidden and silent while paused, and a finger still down has to press again afterwards.
         GameManager.Instance.Pause();
         yield return WaitUntil(() => GameManager.Instance.currentState == EGameState.Paused, "Did not pause");
         yield return null;
@@ -260,11 +260,129 @@ public class TouchControlsTests
         GameManager.Instance.ResumeCurrentLevel();
         yield return WaitUntil(() => GameManager.Instance.currentState == EGameState.Play, "Did not resume");
         yield return null;
-        Assert.AreEqual(-1f, TouchSlider.Value, 0.001f, "Still held after the pause");
+        Assert.AreEqual(0f, TouchSlider.Value, "Let go by the pause");
 
         ExecuteEvents.ExecuteHierarchy(target, finger, ExecuteEvents.pointerUpHandler);
         Assert.AreEqual(0f, TouchSlider.Value, "Released");
         yield return new ExitPlayMode();
+    }
+
+    // Not kept in a local that the waits use: entering play mode would lose it.
+    static GameManager Game
+    {
+        get { return GameManager.Instance; }
+    }
+
+    // A finger held down while the level restarts must not go on steering, in any touch style.
+    [UnityTest]
+    public IEnumerator RestartingLetsGo()
+    {
+        EditorSceneManager.OpenScene(MainScene);
+        yield return new EnterPlayMode();
+        TouchSettings.Set(ETouchStyle.Hold, TouchSettings.DefaultStrength, false);
+        yield return StartLevel();
+
+        foreach (ETouchStyle style in new[] { ETouchStyle.Hold, ETouchStyle.Magnets, ETouchStyle.Slider })
+        {
+            TouchSettings.Set(style, TouchSettings.DefaultStrength, false);
+            TouchControl control = style == ETouchStyle.Hold ? Object.FindAnyObjectByType<HoldControls>()
+                : style == ETouchStyle.Magnets ? (TouchControl)Object.FindAnyObjectByType<MagnetControls>()
+                : Object.FindAnyObjectByType<TouchSlider>();
+            control.ShowForTouch();
+            yield return null;
+            Vector2 at = PressPoint(control);
+
+            // Dying.
+            PointerEventData finger = Press(0, at, control.gameObject);
+            yield return Wait(0.2f);
+            Assert.AreNotEqual(0f, InputManager.Instance.Read().move, style + ": steers while held");
+            Game.currentLevel.kobotos[0].SetState(KobotoState.Dead);
+            yield return WaitUntil(() => Game.currentState == EGameState.Lost, style + ": did not lose");
+            yield return WaitUntil(() => Game.currentState == EGameState.Play, style + ": did not restart");
+            yield return CheckLetGo(control, finger, style + " after dying");
+
+            // It works again when pressed again, and the old finger lifting does no harm.
+            ExecuteEvents.Execute(control.gameObject, finger, ExecuteEvents.pointerUpHandler);
+            finger = Press(1, at, control.gameObject);
+            yield return Wait(0.2f);
+            Assert.AreNotEqual(0f, InputManager.Instance.Read().move, style + ": steers when pressed again");
+
+            // The restart button in the pause menu.
+            Game.Pause();
+            yield return WaitUntil(() => Game.currentState == EGameState.Paused, style + ": did not pause");
+            Game.RestartCurrentLevel();
+            yield return WaitUntil(() => Game.currentState == EGameState.Play, style + ": did not restart from pause");
+            yield return CheckLetGo(control, finger, style + " after restarting");
+            ExecuteEvents.Execute(control.gameObject, finger, ExecuteEvents.pointerUpHandler);
+        }
+        yield return new ExitPlayMode();
+    }
+
+    // With the finger still down, and moving a little as real ones do.
+    static IEnumerator CheckLetGo(TouchControl control, PointerEventData finger, string when)
+    {
+        yield return Wait(0.2f);
+        Drag(control.gameObject, finger, finger.position + Vector2.right);
+        yield return Wait(0.2f);
+        Assert.IsTrue(control.Visible, when + ": showing");
+        Assert.AreEqual(0f, InputManager.Instance.Read().move, when + ": no input");
+    }
+
+    // Somewhere on the control that steers, as a fraction of the screen.
+    static Vector2 PressPoint(TouchControl control)
+    {
+        if (!(control is TouchSlider)) return new Vector2(0.75f, 0.3f);
+        var corners = new Vector3[4];
+        ((RectTransform)control.transform).GetWorldCorners(corners);
+        return new Vector2(Mathf.Lerp(corners[0].x, corners[2].x, 0.75f) / Screen.width,
+            Mathf.Lerp(corners[0].y, corners[2].y, 0.5f) / Screen.height);
+    }
+
+    // Leaving the map with a finger still dragging it ends the drag, so coming back does not make the
+    // map jump.
+    [UnityTest]
+    public IEnumerator LeavingTheMapEndsItsDrag()
+    {
+        EditorSceneManager.OpenScene(MainScene);
+        yield return new EnterPlayMode();
+        yield return StartLevel();
+        yield return Wait(2f); // the camera is still gliding into place, and takes no other change until then
+        DragCam map = Game.currentLevel.mapCam;
+        yield return ShowMap();
+
+        var finger = new PointerEventData(EventSystem.current) { pointerId = 0, position = new Vector2(Screen.width, Screen.height) * 0.5f };
+        UIEvents.Trigger(EPointerEvent.DragStart, finger);
+        Vector3 before = map.transform.position;
+        DragMap(finger);
+        Assert.Greater(Vector3.Distance(before, map.transform.position), 0.1f, "The map follows the finger");
+
+        Game.HideMap();
+        yield return WaitUntil(() => Game.currentState == EGameState.Play, "Did not leave the map");
+        yield return Wait(1f);
+        yield return ShowMap();
+        before = map.transform.position;
+        DragMap(finger);
+        Assert.AreEqual(0f, Vector3.Distance(before, map.transform.position), 0.001f, "The old drag has ended");
+
+        UIEvents.Trigger(EPointerEvent.DragEnd, finger);
+        UIEvents.Trigger(EPointerEvent.DragStart, finger);
+        DragMap(finger);
+        Assert.Greater(Vector3.Distance(before, map.transform.position), 0.1f, "A new drag works");
+        yield return new ExitPlayMode();
+    }
+
+    static IEnumerator ShowMap()
+    {
+        Game.ShowMap();
+        yield return WaitUntil(() => Game.currentState == EGameState.Map, "Did not show the map");
+        yield return Wait(1f);
+    }
+
+    static void DragMap(PointerEventData finger)
+    {
+        finger.delta = new Vector2(Screen.width * 0.05f, 0f);
+        finger.position += finger.delta;
+        UIEvents.Trigger(EPointerEvent.Drag, finger);
     }
 
     static void Drag(GameObject target, PointerEventData finger, Vector2 to)
