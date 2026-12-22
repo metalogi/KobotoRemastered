@@ -9,7 +9,15 @@ public class CameraController : MonoBehaviour {
     List<KCam> camList = new List<KCam>();
     KCam activeCam;
     AudioListener audioListener;
-    bool inTransition;
+
+    // The glide to another camera, while there is one. A new change takes over from it.
+    Coroutine transition;
+    KCam transitionTarget;
+    // Where the glide has got to. Kept because the main camera is attached to the camera it is
+    // leaving, which may be moved in the meantime.
+    Vector3 viewPosition;
+    Quaternion viewRotation;
+    float viewFieldOfView;
 
     LevelZoneWorld worldZone;
     List<LevelZoneCameraForbidden> cameraForbiddenZones;
@@ -34,9 +42,6 @@ public class CameraController : MonoBehaviour {
     }
 
     public void SwitchToCamera(string tag) {
-        if (inTransition) {
-            return;
-        }
         KCam toCam;
         if (!cameras.TryGetValue(tag, out toCam)) {
             return;
@@ -47,9 +52,6 @@ public class CameraController : MonoBehaviour {
     }
 
     public void LerpToCamera(string tag, float time) {
-        if (inTransition) {
-            return;
-        }
         if (activeCam == null) {
             SwitchToCamera (tag);
             return;
@@ -64,12 +66,12 @@ public class CameraController : MonoBehaviour {
         GameManager.SetAudioListener (audioListener);
 
 
-        StartCoroutine(CameraLerp(activeCam, toCam, time));
+        StartLerp(toCam, time);
     }
 
     public void SwitchToKCam(KCam toCam) {
 
-
+        StopLerp();
 
         activeCam = toCam;
         mainCamera.enabled = true;
@@ -89,9 +91,6 @@ public class CameraController : MonoBehaviour {
     }
 
     public void LerpToKCam(KCam toCam, float time) {
-        if (inTransition) {
-            return;
-        }
         if (activeCam == null) {
             SwitchToKCam(toCam);
             return;
@@ -100,7 +99,7 @@ public class CameraController : MonoBehaviour {
             camList.Add(toCam);
         }
         mainCamera.enabled = true;
-        StartCoroutine(CameraLerp(activeCam, toCam, time));
+        StartLerp(toCam, time);
     }
 
     public void CopyPositionFromActive(KCam cam)
@@ -112,29 +111,62 @@ public class CameraController : MonoBehaviour {
         cam.transform.rotation = activeCam.transform.rotation;
     }
 
-    IEnumerator CameraLerp(KCam fromCam, KCam toCam, float time) {
+    void StartLerp(KCam toCam, float time) {
+        if (transitionTarget == toCam) {
+            return; // already on the way
+        }
+        bool midway = transitionTarget != null;
+        StopLerp();
+        transitionTarget = toCam;
+        transition = StartCoroutine(CameraLerp(activeCam, toCam, time, midway));
+    }
 
-        inTransition = true;
+    void StopLerp() {
+        if (transitionTarget == null) {
+            return;
+        }
+        StopCoroutine(transition);
+        if (transitionTarget != activeCam) {
+            transitionTarget.SetActive(false);
+        }
+        transitionTarget = null;
+    }
+
+    // Glides from fromCam, or if midway, from where the glide before had got to.
+    IEnumerator CameraLerp(KCam fromCam, KCam toCam, float time, bool midway) {
+
         toCam.SetActive(true);
+
+        Vector3 startPosition = viewPosition;
+        Quaternion startRotation = viewRotation;
+        float startFieldOfView = viewFieldOfView;
 
         float lerpTime = 0;
         while (lerpTime < time) {
             float t = lerpTime / time;
-            mainCamera.transform.position = Vector3.Lerp(fromCam.transform.position, toCam.transform.position, t);
-            mainCamera.transform.rotation = Quaternion.Lerp(fromCam.transform.rotation, toCam.transform.rotation, t);
-            mainCamera.fieldOfView = Mathf.Lerp(fromCam.camera.fieldOfView, toCam.camera.fieldOfView, t);
+            if (!midway) {
+                startPosition = fromCam.transform.position;
+                startRotation = fromCam.transform.rotation;
+                startFieldOfView = fromCam.camera.fieldOfView;
+            }
+            viewPosition = Vector3.Lerp(startPosition, toCam.transform.position, t);
+            viewRotation = Quaternion.Lerp(startRotation, toCam.transform.rotation, t);
+            viewFieldOfView = Mathf.Lerp(startFieldOfView, toCam.camera.fieldOfView, t);
+            mainCamera.transform.position = viewPosition;
+            mainCamera.transform.rotation = viewRotation;
+            mainCamera.fieldOfView = viewFieldOfView;
             lerpTime += Time.deltaTime;
             yield return null;
         }
 
         mainCamera.transform.SetParent(toCam.transform, false);
         mainCamera.CopyFrom(toCam.camera);
-       
+
         activeCam = toCam;
         if (fromCam != toCam) {
             fromCam.SetActive(false);
         }
-        inTransition = false;
+        transitionTarget = null;
     }
 
     public void SetCameraForbiddenZones(LevelZoneWorld worldZone, List<LevelZoneCameraForbidden> zones)
