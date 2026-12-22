@@ -30,6 +30,20 @@
   <div class="loading" id="loading"><div class="bar"><div class="fill" id="fill"></div></div></div>
   <div class="message" id="message" hidden></div>
   <div class="rotate">Turn your phone sideways to play</div>
+  <script>
+    // Lit surfaces are drawn once for the sun and again for each further light, and the later passes
+    // only land where their depth matches the first exactly. Phone graphics chips may work a position
+    // out slightly differently in each pass, which left flickering dark patches on the ground where the
+    // second light was lost. "invariant" makes them agree; Unity does not write it into its web shaders.
+    if (window.WebGL2RenderingContext) (function (proto) {
+      var shaderSource = proto.shaderSource;
+      proto.shaderSource = function (shader, source) {
+        if (/\bgl_Position\b/.test(source) && !/\binvariant\s+gl_Position\b/.test(source))
+          source = source.replace(/\bvoid\s+main\s*\(/, "invariant gl_Position;\n$&");
+        return shaderSource.call(this, shader, source);
+      };
+    })(WebGL2RenderingContext.prototype);
+  </script>
   <script src="Build/{{{ LOADER_FILENAME }}}"></script>
   <script>
     var canvas = document.getElementById("unity-canvas");
