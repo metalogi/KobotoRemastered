@@ -11,6 +11,13 @@ public class UIGame : KobotoMono {
     public RectTransform buttonGroupPauseMenu;
 
 
+    // The tool buttons, in HUD units (the canvas is 2208 wide): a column in the top right corner that
+    // ends above the right magnet. They shrink only when a level's tools would not fit there (four
+    // tools on a phone with the browser's bars showing).
+    const float toolSize = 150f;
+    const float toolGap = 16f; // above the magnet
+    static readonly Vector2 toolInset = new Vector2(64f, 40f); // from the right and the top
+
     GameManager game;
     Dictionary<EAttachmentType, UIAttachmentButton> attachmentButtons;
     CanvasGroup attachmentButtonGroup;
@@ -78,6 +85,32 @@ public class UIGame : KobotoMono {
         navButtonAnimator.SetTrigger("Hide");
     }
 
+    // Turning the phone, or the browser's bars coming and going.
+    void OnRectTransformDimensionsChange() {
+        FitAttachmentButtons();
+    }
+
+    // The bottom of the lowest tool button, from the bottom of the screen.
+    public float ToolsBottom { get; private set; }
+
+    void FitAttachmentButtons() {
+        if (attachmentButtons == null) return;
+        int shown = 0;
+        foreach (var button in attachmentButtons.Values) {
+            if (button.gameObject.activeSelf) shown++;
+        }
+        float below = MagnetControls.RestingTop + toolGap;
+        float room = root.rect.height - toolInset.y - below;
+        float size = Mathf.Max(0f, Mathf.Min(toolSize, room / Mathf.Max(1, shown)));
+        ToolsBottom = root.rect.height - toolInset.y - size * shown;
+        attachmentButtonParent.anchoredPosition = -toolInset;
+        attachmentButtonParent.sizeDelta = new Vector2(size, -toolInset.y - below);
+        foreach (var button in attachmentButtons.Values) {
+            var layout = button.GetComponent<LayoutElement>();
+            layout.preferredWidth = layout.preferredHeight = size;
+        }
+    }
+
     public override void OnEnable() {
         base.OnEnable();
         Level.ToolCountsChanged += UpdateToolCounts;
@@ -100,6 +133,7 @@ public class UIGame : KobotoMono {
         foreach (var kvp in attachmentButtons) {
             kvp.Value.Show (availableAttachments.Contains (kvp.Key));
         }
+        FitAttachmentButtons();
         UpdateToolCounts();
         attachmentButtonGroup.alpha = 1f;
         attachmentButtonGroup.interactable = true;

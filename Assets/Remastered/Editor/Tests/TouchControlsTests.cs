@@ -156,6 +156,7 @@ public class TouchControlsTests
         kobotos[0].AddAttachment(EAttachmentType.Wheels);
         yield return Wait(0.5f);
         Assert.AreEqual(0, magnets.CreaturesPulled, "No lines until a side is held");
+        ToolsAreAboveTheMagnet("at rest");
 
         foreach (float side in new[] { 1f, -1f })
         {
@@ -165,7 +166,9 @@ public class TouchControlsTests
             yield return Wait(2f);
             Assert.AreEqual(0.5f * side, InputManager.Instance.Read().move, 0.001f, "The same as an arrow key");
             Assert.AreEqual(kobotos.Count(x => x.currentState == KobotoState.Alive), magnets.CreaturesPulled, "Lines from every creature");
-            Assert.AreEqual(0f, magnets.HeightError, 60f, "The magnet lines up with the creature");
+            if (side < 0f) Assert.AreEqual(0f, magnets.HeightError, 60f, "The magnet lines up with the creature");
+            else Assert.Less(magnets.HeightError, 60f, "The magnet is not above the creature");
+            ToolsAreAboveTheMagnet("held on side " + side);
             float moved = (kobotos[0].transform.position.z - startZ) * side;
             Debug.Log("[MagnetControls] moved " + moved + " towards the magnet on side " + side);
             Assert.Greater(moved, 0f, "The creature moved towards the magnet");
@@ -187,6 +190,25 @@ public class TouchControlsTests
         Assert.AreEqual(expected, finger.pointerPressRaycast.gameObject, "What the touch reaches");
         ExecuteEvents.Execute(expected, finger, ExecuteEvents.pointerDownHandler);
         return finger;
+    }
+
+    // The tool buttons end above the right magnet, whichever tools the level has.
+    static void ToolsAreAboveTheMagnet(string when)
+    {
+        var corners = new Vector3[4];
+        var magnet = Object.FindAnyObjectByType<MagnetControls>().GetComponentsInChildren<RectTransform>()
+            .Where(x => x.name == "Magnet").OrderBy(x => x.position.x).Last();
+        magnet.GetWorldCorners(corners);
+        float top = corners.Max(x => x.y);
+        var buttons = Object.FindObjectsByType<UIAttachmentButton>(FindObjectsSortMode.None);
+        Assert.Greater(buttons.Length, 0, "Tools shown");
+        foreach (var button in buttons)
+        {
+            ((RectTransform)button.transform).GetWorldCorners(corners);
+            Assert.GreaterOrEqual(corners.Min(x => x.y), top - 1f, button.name + " is above the magnet, " + when);
+            Assert.Less(corners.Max(x => x.x), Screen.width, button.name + " is on the screen");
+            Assert.Less(corners.Max(x => x.y), Screen.height, button.name + " is on the screen");
+        }
     }
 
     [UnityTest]

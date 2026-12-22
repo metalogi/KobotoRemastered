@@ -3,8 +3,8 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // Holding a side pulls the creatures towards a magnet there. Both magnets are faint and grey, prongs
-// facing inwards; the held one turns solid and slides to the height of the selected creature, and wavy
-// lines run to it from every creature.
+// facing inwards; the held one turns solid and slides to the height of the selected creature (the right
+// one no higher than just below the tool buttons), and wavy lines run to it from every creature.
 public class MagnetControls : SideControls {
 
     // HUD units (the canvas is 2208 wide).
@@ -18,6 +18,11 @@ public class MagnetControls : SideControls {
     const float prongX = 80f; // from the magnet's middle to the ends of its prongs
     const float prongY = 49f;
 
+    // The top of a magnet that is not held, from the bottom of the screen.
+    public static float RestingTop {
+        get { return home.y + magnetSize.y * 0.5f; }
+    }
+
     class Magnet {
         public Image image;
         public float side;
@@ -27,6 +32,7 @@ public class MagnetControls : SideControls {
 
     Magnet left, right;
     MagnetWaves waves;
+    UIGame hud;
 
     protected override ETouchStyle Style {
         get { return ETouchStyle.Magnets; }
@@ -40,6 +46,7 @@ public class MagnetControls : SideControls {
 
     public override void Awake() {
         base.Awake();
+        hud = GetComponentInParent<UIGame>();
         waves = MagnetWaves.Create(transform);
         left = AddMagnet(-1f);
         right = AddMagnet(1f);
@@ -121,7 +128,11 @@ public class MagnetControls : SideControls {
         float target = home.y - half;
         if (HeldSide == magnet.side && aimed) {
             float limit = half - magnetSize.y * 0.5f * heldScale; // stays on the screen
-            target = Mathf.Clamp(creatureHeight, -limit, limit);
+            float highest = limit;
+            if (magnet.side > 0f && hud != null) {
+                highest = Mathf.Clamp(hud.ToolsBottom - magnetSize.y * 0.5f * heldScale - half, target, limit);
+            }
+            target = Mathf.Clamp(creatureHeight, -limit, highest);
         }
         if (float.IsNaN(magnet.height)) magnet.height = target;
         if (Time.deltaTime > 0f) magnet.height = Mathf.SmoothDamp(magnet.height, target, ref magnet.speed, slideTime);
