@@ -136,6 +136,8 @@ public class Level : KobotoMono {
     // finger: the mouse only follows the first one, which may be holding the movement slider.
     static bool TryGetPress(out Vector2 position)
     {
+        position = Vector2.zero;
+        if (DebugScreen.IsOpen) return false;
         for (int i = 0; i < Input.touchCount; i++)
         {
             Touch touch = Input.GetTouch(i);

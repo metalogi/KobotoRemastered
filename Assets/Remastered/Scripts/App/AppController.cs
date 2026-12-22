@@ -40,6 +40,7 @@ public class AppController : MonoBehaviour {
     void Start(){
         if (GetComponent<LevelListMenu>() == null) gameObject.AddComponent<LevelListMenu>();
         if (GetComponent<PhysicsDebugPanel>() == null) gameObject.AddComponent<PhysicsDebugPanel>();
+        if (GetComponent<DebugScreen>() == null) gameObject.AddComponent<DebugScreen>();
 
         GameEvents.AddGameStateEnteredListener(GameStateEnteredListener);
 

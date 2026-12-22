@@ -115,7 +115,7 @@ public class WorldSelect : MonoBehaviour {
     void Update() {
         if (worlds == null || worlds.Length == 0) return;
 
-        if (!choosing) {
+        if (!choosing && !DebugScreen.IsOpen) {
             if (Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A)) Move(-1);
             if (Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D)) Move(1);
             if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Space)) {
@@ -187,7 +187,7 @@ public class WorldSelect : MonoBehaviour {
     }
 
     void OnGUI() {
-        if (worlds == null || worlds.Length == 0 || choosing) return;
+        if (worlds == null || worlds.Length == 0 || choosing || DebugScreen.IsOpen) return;
         GUIScale.Apply();
 
         if (index > 0 && GUI.Button(LeftArrow, "<")) Move(-1);

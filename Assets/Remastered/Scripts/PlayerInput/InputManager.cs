@@ -5,7 +5,8 @@ using UnityEngine;
 public enum EInputType {
     Keys,
     Swipe,
-    Tilt
+    Tilt,
+    Hold
 }
 
 public class InputData {
@@ -43,23 +44,27 @@ public class InputManager : MonoBehaviour {
         inputModules.Add(EInputType.Swipe, GetComponent<InputModuleSwipe>());
         inputModules.Add(EInputType.Keys, GetComponent<InputModuleKeys>());
         inputModules.Add(EInputType.Tilt, GetComponent<InputModuleTilt>());
+        inputModules.Add(EInputType.Hold, gameObject.AddComponent<InputModuleHold>());
 
         foreach (var module in inputModules.Values) {
             module.Enable(false);
         }
 
-        // Tilt in phone apps (and in the editor, where Unity Remote can supply it); keyboard/gamepad
-        // and the on-screen slider everywhere else. That includes web pages opened on a phone
-        // (isMobilePlatform is true there too), where tilt is unreliable and iOS asks permission.
-        bool phoneApp = Application.isMobilePlatform && Application.platform != RuntimePlatform.WebGLPlayer;
-        if (Application.isEditor || !phoneApp) {
-            EnableInputType(EInputType.Keys, true);
-            EnableInputType(EInputType.Swipe, true);
-        }
-        if (Application.isEditor || phoneApp) {
-            EnableInputType(EInputType.Tilt, true);
-        }
+        // Keyboard/gamepad everywhere, plus the chosen way of steering by touch.
+        EnableInputType(EInputType.Keys, true);
+        ApplyTouchStyle();
+        TouchSettings.Changed += ApplyTouchStyle;
 	}
+
+    void OnDestroy() {
+        TouchSettings.Changed -= ApplyTouchStyle;
+    }
+
+    void ApplyTouchStyle() {
+        EnableInputType(EInputType.Hold, TouchSettings.Style == ETouchStyle.Hold || TouchSettings.Style == ETouchStyle.Magnets);
+        EnableInputType(EInputType.Swipe, TouchSettings.Style == ETouchStyle.Slider);
+        EnableInputType(EInputType.Tilt, TouchSettings.Style == ETouchStyle.Tilt);
+    }
 	
     public void EnableInputType(EInputType type, bool e) {
         InputModule module = inputModules[type];
@@ -70,10 +75,6 @@ public class InputManager : MonoBehaviour {
         } else {
             activeModules.Remove(module);
         }
-    }
-
-    public bool IsInputTypeEnabled(EInputType type) {
-        return activeModules.Contains(inputModules[type]);
     }
 
     public InputData Read() {

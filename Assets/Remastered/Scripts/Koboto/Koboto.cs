@@ -99,6 +99,11 @@ public class Koboto : KobotoMonoRigidbody {
     KobotoParameters parameters;
 
     Collider activeCollider;
+
+    // The middle of the body (the transform is at the feet).
+    public Vector3 Center {
+        get { return activeCollider != null ? activeCollider.bounds.center : transform.position; }
+    }
     PhysicsMaterial physMat;
     Vector3 colliderBaseCenter;
     Vector3 colliderBaseSize;

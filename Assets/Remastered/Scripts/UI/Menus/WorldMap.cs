@@ -51,14 +51,14 @@ public class WorldMap : KobotoMono {
     }
 
     public void Update() {
-        if (Input.GetKeyDown(KeyCode.Escape) && !LevelListMenu.IsOpenOrJustClosed) {
+        if (Input.GetKeyDown(KeyCode.Escape) && !LevelListMenu.IsOpenOrJustClosed && !DebugScreen.IsOpen) {
             BackToWorldSelect();
         }
     }
 
     // Back to the world select screen (the original map's back button), top left.
     void OnGUI() {
-        if (LevelListMenu.IsOpenOrJustClosed) {
+        if (LevelListMenu.IsOpenOrJustClosed || DebugScreen.IsOpen) {
             return;
         }
         GUIScale.Apply();

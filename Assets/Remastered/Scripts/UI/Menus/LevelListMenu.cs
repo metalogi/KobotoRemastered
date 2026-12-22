@@ -70,7 +70,7 @@ public class LevelListMenu : MonoBehaviour {
     }
 
     void OnGUI() {
-        if (!OnMap) {
+        if (!OnMap || DebugScreen.IsOpen) {
             return;
         }
         GUIScale.Apply();

@@ -21,6 +21,11 @@
       message.hidden = false;
     }
 
+    // Phone screens go up to 3x, which costs a lot of speed for little visible gain.
+    function pixelRatio() {
+      return Math.min(window.devicePixelRatio || 1, 2);
+    }
+
     var config = {
       arguments: [],
       dataUrl: "Build/{{{ DATA_FILENAME }}}",
@@ -37,8 +42,7 @@
       productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
       // Keep saved progress in the browser as soon as the game writes it.
       autoSyncPersistentDataPath: true,
-      // Phone screens go up to 3x, which costs a lot of speed for little visible gain.
-      devicePixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+      devicePixelRatio: pixelRatio(),
       showBanner: function (text, type) {
         if (type === "error") showMessage(text);
         else console.warn(text);
@@ -49,7 +53,11 @@
 
     createUnityInstance(canvas, config, function (progress) {
       document.getElementById("fill").style.width = 100 * progress + "%";
-    }).then(function () {
+    }).then(function (unity) {
+      // Always the current value: it changes with browser zoom, or when the window moves to another
+      // screen. The resize event makes the game catch up with a change while it was loading.
+      Object.defineProperty(unity.Module, "devicePixelRatio", { get: pixelRatio, configurable: true });
+      window.dispatchEvent(new Event("resize"));
       document.getElementById("loading").hidden = true;
       canvas.focus();
     }).catch(function (error) {
