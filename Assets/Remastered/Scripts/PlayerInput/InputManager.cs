@@ -48,12 +48,15 @@ public class InputManager : MonoBehaviour {
             module.Enable(false);
         }
 
-        // Keyboard/gamepad everywhere except phones; tilt on phones (and in the editor,
-        // where Unity Remote can supply it).
-        if (Application.isEditor || !Application.isMobilePlatform) {
+        // Tilt in phone apps (and in the editor, where Unity Remote can supply it); keyboard/gamepad
+        // and the on-screen slider everywhere else. That includes web pages opened on a phone
+        // (isMobilePlatform is true there too), where tilt is unreliable and iOS asks permission.
+        bool phoneApp = Application.isMobilePlatform && Application.platform != RuntimePlatform.WebGLPlayer;
+        if (Application.isEditor || !phoneApp) {
             EnableInputType(EInputType.Keys, true);
+            EnableInputType(EInputType.Swipe, true);
         }
-        if (Application.isEditor || Application.isMobilePlatform) {
+        if (Application.isEditor || phoneApp) {
             EnableInputType(EInputType.Tilt, true);
         }
 	}
@@ -67,6 +70,10 @@ public class InputManager : MonoBehaviour {
         } else {
             activeModules.Remove(module);
         }
+    }
+
+    public bool IsInputTypeEnabled(EInputType type) {
+        return activeModules.Contains(inputModules[type]);
     }
 
     public InputData Read() {

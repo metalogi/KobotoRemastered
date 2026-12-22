@@ -23,7 +23,7 @@ Severity: **A** blocks a playable device build or loses progress; **B** wrong be
 |---|---|---|
 | I1 | A | **Fixed 2026-12-16:** keyboard (A/D or arrows, Shift for full tilt) and a gamepad left stick now work on every non-mobile platform; tilt stays on for phones and the editor. Was: `PlayerInput/InputManager.cs:51–54` enables the keyboard and tilt modules only inside `#if UNITY_EDITOR`. In a player build every module stays disabled, so the creature cannot be controlled. |
 | I2 | B | `InputModuleTilt` returns raw `Input.gyro.gravity.x`: no sensitivity, dead zone, clamp, smoothing or calibration, and no handling of which landscape orientation the device is in. The original exposed `TiltSensitivityMultiplier`, `TiltClampValue` and a user sensitivity slider. (The `master` commit is titled "tilt changes" but refers to the creature's visual tilt; the input module is unchanged.) |
-| I3 | C | `InputModuleSwipe` is an empty class. There is no touch fallback for players who cannot or do not want to tilt, and none for simulator testing. |
+| I3 | C | **Fixed for desktop and web 2026-12-21:** `InputModuleSwipe` reads the on-screen thumb slider (`TouchSlider`). Phone apps still use tilt only. Was: `InputModuleSwipe` is an empty class. There is no touch fallback for players who cannot or do not want to tilt, and none for simulator testing. |
 | I4 | C | Input uses the legacy `UnityEngine.Input` API throughout (`gyro`, `GetKey`, `GetMouseButtonUp`). |
 
 ## Progression and scene flow

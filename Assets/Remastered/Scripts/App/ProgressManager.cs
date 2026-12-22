@@ -57,7 +57,14 @@ public class ProgressManager : MonoBehaviour {
         instance = host.AddComponent<ProgressManager>();
 
        
+#if UNITY_WEBGL && !UNITY_EDITOR
+        // persistentDataPath depends on the page's address, which can change with each upload on
+        // hosts like itch.io and would lose the save. /idbfs is the browser storage it lives in;
+        // the page template (WebGLTemplates/Koboto) has every write there kept.
+        saveDirectory = "/idbfs/KobotoSave";
+#else
         saveDirectory = Path.Combine(Application.persistentDataPath, "Koboto");
+#endif
         savePath = Path.Combine(saveDirectory, "kSave_v1_0.json");
 
         if (!instance.ProcessGameData())

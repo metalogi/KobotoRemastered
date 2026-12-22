@@ -1,6 +1,8 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
 using System.Linq;
 
 [System.Serializable]
@@ -110,13 +112,14 @@ public class Level : KobotoMono {
                 }
             }
         }
-        if (Input.GetMouseButtonDown(0) && gameCam != null)
+        Vector2 press;
+        if (gameCam != null && TryGetPress(out press))
         {
             Camera cam = gameCam.GetComponent<Camera>();
             if (cam == null) cam = Camera.main;
             if (cam != null)
             {
-                foreach (RaycastHit hit in Physics.RaycastAll(cam.ScreenPointToRay(Input.mousePosition), 1000f))
+                foreach (RaycastHit hit in Physics.RaycastAll(cam.ScreenPointToRay(press), 1000f))
                 {
                     Koboto clicked = hit.collider.GetComponentInParent<Koboto>();
                     if (clicked != null && kobotos.Contains(clicked) && clicked != selectedKoboto)
@@ -127,6 +130,41 @@ public class Level : KobotoMono {
                 }
             }
         }
+    }
+
+    // Where the player has just clicked or touched, away from the HUD's controls. Looks at every
+    // finger: the mouse only follows the first one, which may be holding the movement slider.
+    static bool TryGetPress(out Vector2 position)
+    {
+        for (int i = 0; i < Input.touchCount; i++)
+        {
+            Touch touch = Input.GetTouch(i);
+            if (touch.phase == TouchPhase.Began && !IsOverControl(touch.position))
+            {
+                position = touch.position;
+                return true;
+            }
+        }
+        position = Input.mousePosition;
+        return Input.touchCount == 0 && Input.GetMouseButtonDown(0) && !IsOverControl(position);
+    }
+
+    static readonly List<RaycastResult> controlHits = new List<RaycastResult>();
+
+    // True over a HUD button or the movement slider, so pressing one does not also pick the
+    // creature behind it.
+    public static bool IsOverControl(Vector2 screenPosition)
+    {
+        if (EventSystem.current == null) return false;
+        EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current) { position = screenPosition }, controlHits);
+        foreach (RaycastResult hit in controlHits)
+        {
+            if (hit.gameObject.GetComponentInParent<Selectable>() != null || hit.gameObject.GetComponentInParent<TouchSlider>() != null)
+            {
+                return true;
+            }
+        }
+        return false;
     }
 
     void OnGUI()

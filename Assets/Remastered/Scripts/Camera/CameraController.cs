@@ -123,7 +123,6 @@ public class CameraController : MonoBehaviour {
             mainCamera.transform.position = Vector3.Lerp(fromCam.transform.position, toCam.transform.position, t);
             mainCamera.transform.rotation = Quaternion.Lerp(fromCam.transform.rotation, toCam.transform.rotation, t);
             mainCamera.fieldOfView = Mathf.Lerp(fromCam.camera.fieldOfView, toCam.camera.fieldOfView, t);
-            mainCamera.aspect = Mathf.Lerp(fromCam.camera.aspect, toCam.camera.aspect, t);
             lerpTime += Time.deltaTime;
             yield return null;
         }

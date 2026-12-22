@@ -29,6 +29,7 @@ public class UIGame : KobotoMono {
             attachmentButtons.Add(attachmentButton.attachmentType, attachmentButton);
         }
         navButtonAnimator = navButtonParent.GetComponent<Animator>();
+        TouchSlider.Create(root);
     }
 
     protected override void DidEnterGameState(EGameState gameState, EGameState fromState) {
