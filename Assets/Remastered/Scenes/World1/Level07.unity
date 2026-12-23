@@ -2985,7 +2985,7 @@ Rigidbody:
   m_ImplicitTensor: 1
   m_UseGravity: 0
   m_IsKinematic: 1
-  m_Interpolate: 0
+  m_Interpolate: 1
   m_Constraints: 0
   m_CollisionDetection: 0
 --- !u!65 &283
@@ -3557,18 +3557,12 @@ MonoBehaviour:
   m_GameObject: {fileID: 28}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 938ad56817e774a2aaf269a7e53fbf83, type: 3}
+  m_Script: {fileID: 11500000, guid: a932bfc42c2fe4b4b99020b276788c85, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  splinePoints: []
-  pointsPerSection: 0
-  npoints: 0
-  splineLUT: []
-  tangentScale: 0
-  autoUpdate: 0
-  rebuildCurve: 0
-  rebuildPoints: 0
-  simple: 0
+  start: {fileID: 106}
+  end: {fileID: 105}
+  hidePoints: 1
 --- !u!114 &349
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3606,38 +3600,22 @@ MonoBehaviour:
   m_GameObject: {fileID: 29}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 18065b7c7b2624974adfb9a6fc6a30da, type: 3}
+  m_Script: {fileID: 11500000, guid: 4b8ea44b8c19a48d6922010b90961c61, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  forceStrength: 0
-  physical: 0
-  cutAway: 0
-  cutAwayTime: 0
-  dontPause: 0
-  cam: {fileID: 0}
-  pathSpeed: 0
-  endHoldTime: 0
-  spline: {fileID: 0}
-  cycle: 0
-  cycleTime: 0
-  pingPong: 0
-  onAtStart: 0
-  pauseDuringIntro: 0
-  startT: 0
-  animateRotation: 0
-  roll: 0
-  rollSpeed: 0
-  followStrength: 0
-  followInvert: 0
-  on: 0
-  EndPointSmooth: 0
-  startSmooth: 0
-  endSmooth: 0
-  moveTime: 0
+  trigger: {fileID: 0}
+  mainCollider: {fileID: 283}
+  stateMask: 16
+  activeInEndgame: 0
   t: 0
-  speedModifier: 0
-  sound: {fileID: 0}
-  buttons: []
+  moveTime: 3.1430
+  pauseTime: 0.8570
+  pingPong: 1
+  cycle: 0
+  smooth: 0
+  line: {fileID: 348}
+  startState: 0
+  startFrozen: 0
 --- !u!114 &352
 MonoBehaviour:
   m_ObjectHideFlags: 0

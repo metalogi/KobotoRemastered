@@ -101,6 +101,60 @@ public class PlatformTriggerTests
         yield return new ExitPlayMode();
     }
 
+    // World 1 level 7's house rides a platform. The hand port left the platform without its line
+    // follower, so it stood still. The original runs 15.7 m out, waits, and comes back.
+    [UnityTest]
+    public IEnumerator Level7HousePlatformGoesThereAndBack()
+    {
+        EditorSceneManager.OpenScene(MainScene);
+        yield return new EnterPlayMode();
+
+        double start = EditorApplication.timeSinceStartup;
+        while (AppController.Instance == null || ProgressManager.instance == null)
+        {
+            Assert.Less(EditorApplication.timeSinceStartup - start, LoadTimeout, "AppController did not start");
+            yield return null;
+        }
+        yield return WaitSeconds(1f);
+        AppController.Instance.PlayTestScene("World1/Level07");
+        start = EditorApplication.timeSinceStartup;
+        while (GameManager.Instance == null || GameManager.Instance.currentState != EGameState.Play
+               || !SceneManager.GetActiveScene().path.EndsWith("World1/Level07.unity", System.StringComparison.OrdinalIgnoreCase))
+        {
+            Assert.Less(EditorApplication.timeSinceStartup - start, LoadTimeout, "Level 7 did not reach Play");
+            yield return null;
+        }
+
+        var home = Object.FindFirstObjectByType<LevelObjectHome>();
+        Assert.IsNotNull(home, "the house");
+        var platform = home.GetComponentInParent<LevelObjectLineAttach>();
+        Assert.IsNotNull(platform, "the house should be on a platform that follows a line");
+        Vector3 from = platform.line.ReadPoint(0f), to = platform.line.ReadPoint(1f);
+        Assert.AreEqual(15.7f, Vector3.Distance(from, to), 0.1f, "length of the line");
+        Vector3 houseOffset = home.transform.position - platform.transform.position;
+
+        bool reachedEnd = false, returned = false;
+        float offLine = 0f, houseSlip = 0f;
+        double end = EditorApplication.timeSinceStartup + 2f * (platform.moveTime + platform.pauseTime) + 2f;
+        while (EditorApplication.timeSinceStartup < end)
+        {
+            Vector3 p = platform.transform.position;
+            offLine = Mathf.Max(offLine, Vector3.Distance(p, from + Vector3.Project(p - from, to - from)));
+            houseSlip = Mathf.Max(houseSlip, Vector3.Distance(home.transform.position - p, houseOffset));
+            if (Vector3.Distance(p, to) < 0.2f) reachedEnd = true;
+            if (reachedEnd && Vector3.Distance(p, from) < 0.2f) returned = true;
+            yield return null;
+        }
+        Debug.Log(string.Format("PlatformTriggerTests: level 7 {0} -> {1} reachedEnd {2} returned {3} offLine {4:0.000} houseSlip {5:0.000}",
+            from, to, reachedEnd, returned, offLine, houseSlip));
+        Assert.IsTrue(reachedEnd, "the platform did not reach the end of its line");
+        Assert.IsTrue(returned, "the platform did not come back");
+        Assert.Less(offLine, 0.05f, "the platform left its line");
+        Assert.Less(houseSlip, 0.05f, "the house did not move with the platform");
+
+        yield return new ExitPlayMode();
+    }
+
     static IEnumerator WaitSeconds(float seconds)
     {
         double end = EditorApplication.timeSinceStartup + seconds;
