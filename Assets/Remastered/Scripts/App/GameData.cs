@@ -17,6 +17,8 @@ public class WorldData
     // Colour the cameras of the world's levels and map clear to, behind everything (they have no
     // skybox, so this is their sky). Alpha 0: the cameras keep their own colour.
     public Color levelBackground;
+    [Tooltip("Point out the wheels button when the player keeps pushing a creature that cannot move (WheelHint).")]
+    public bool wheelHint;
 
     public List<LevelData> levelData;
 }

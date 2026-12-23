@@ -283,14 +283,36 @@ public class Level : KobotoMono {
     // one. The world comes from the scene's folder (Scenes/World3/...), so a level played on its
     // own or as a test gets it too.
     void ApplyWorldBackground() {
-        var match = System.Text.RegularExpressions.Regex.Match(gameObject.scene.path, @"/World(\d+)/");
-        if (!match.Success) {
-            return;
+        ProgressManager.ApplyWorldBackground(WorldNumber, gameObject.scene);
+    }
+
+    // 0 if the level is not in a world's folder (the tool test level).
+    int WorldNumber {
+        get {
+            if (worldNumber < 0) {
+                var match = System.Text.RegularExpressions.Regex.Match(gameObject.scene.path, @"/World(\d+)/");
+                worldNumber = match.Success ? int.Parse(match.Groups[1].Value) : 0;
+            }
+            return worldNumber;
         }
-        ProgressManager.ApplyWorldBackground(int.Parse(match.Groups[1].Value), gameObject.scene);
+    }
+    int worldNumber = -1; // not looked up yet
+
+    // The player has taken wheels off a creature here, so knows about them. Forgotten when the
+    // level starts again (a restart or a death).
+    bool wheelsTakenOff;
+
+    // Whether to point out the wheels button to a player who is stuck without them (WheelHint):
+    // switched per world in GameData, and always on in a level outside the worlds.
+    public bool ShowsWheelHint {
+        get {
+            WorldData world = ProgressManager.GetWorldData(WorldNumber);
+            return !wheelsTakenOff && (world == null || world.wheelHint);
+        }
     }
 
     public void SpawnKobotos() {
+        wheelsTakenOff = false;
         kobotos = new List<Koboto>();
         kobotoParent = new GameObject("KobotoParent").transform;
         foreach (KobotoSpawnInfo spawnInfo in kobotoSpawnInfo) {
@@ -346,10 +368,18 @@ public class Level : KobotoMono {
         if (adding && ToolsLeft(attachmentType) == 0) {
             return;
         }
+        bool hadWheels = HasWheels(selectedKoboto);
         selectedKoboto.ToggleAttachment(attachmentType);
+        if (hadWheels && !HasWheels(selectedKoboto)) {
+            wheelsTakenOff = true;
+        }
         if (ToolCountsChanged != null) {
             ToolCountsChanged();
         }
+    }
+
+    static bool HasWheels(Koboto koboto) {
+        return koboto.HasTool(EAttachmentType.Wheels) || koboto.HasTool(EAttachmentType.DoubleWheels);
     }
 
     public static event System.Action ToolCountsChanged;

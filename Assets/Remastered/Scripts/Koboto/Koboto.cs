@@ -333,6 +333,9 @@ public class Koboto : KobotoMonoRigidbody {
         get { return lean; }
     }
 
+    // True while the player pushes this creature but it is standing on the ground with nothing to move with.
+    public bool PushedInPlace { get; private set; }
+
     public Rigidbody Body {
         get { return rb; }
     }
@@ -538,6 +541,7 @@ public class Koboto : KobotoMonoRigidbody {
 
     public void FixedUpdate() {
 
+        PushedInPlace = false;
         if (!doFixedUpdate) {
             // The level ended while leaning: finish dropping back.
             if (currentGameState != EGameState.Paused && currentGameState != EGameState.Map) {
@@ -595,6 +599,7 @@ public class Koboto : KobotoMonoRigidbody {
             || Vector3.Angle(kobotoTransform.up, sensors.groundNormal) > ToppledAngle) {
             return 0f;
         }
+        PushedInPlace = true;
         float side = Mathf.Sign(move);
         return side * Mathf.Min(Mathf.Abs(move) * parameters.groundLeanAngle, LeanRoom(side));
     }

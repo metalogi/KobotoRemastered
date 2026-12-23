@@ -24,6 +24,7 @@ public class UIGame : KobotoMono {
     RectTransform currentNavButtons = null;
     Animator navButtonAnimator;
     RectTransform root;
+    WheelHint wheelHint;
 
     // The picture behind the pause menu's buttons, for other screens to match.
     public Sprite ButtonSprite {
@@ -38,8 +39,11 @@ public class UIGame : KobotoMono {
 
         foreach (var attachmentButton in attachmentButtonParent.GetComponentsInChildren<UIAttachmentButton>()) {
             attachmentButton.Init(this);
+            // So that they grow about their middles (WheelHint). The layout places them the same.
+            ((RectTransform)attachmentButton.transform).pivot = new Vector2(0.5f, 0.5f);
             attachmentButtons.Add(attachmentButton.attachmentType, attachmentButton);
         }
+        wheelHint = WheelHint.Create(this, attachmentButtonParent);
         navButtonAnimator = navButtonParent.GetComponent<Animator>();
         TouchControl.Create<TouchSlider>(root);
         TouchControl.Create<HoldControls>(root);
@@ -145,6 +149,18 @@ public class UIGame : KobotoMono {
         attachmentButtonGroup.blocksRaycasts = true;
     }
 
+    // The button for wheels that the level has and has not run out of, or null.
+    public UIAttachmentButton WheelsButton() {
+        foreach (var type in new[] { EAttachmentType.Wheels, EAttachmentType.DoubleWheels }) {
+            UIAttachmentButton button;
+            if (attachmentButtons.TryGetValue(type, out button) && button.gameObject.activeInHierarchy
+                && game.currentLevel.ToolsLeft(type) != 0) {
+                return button;
+            }
+        }
+        return null;
+    }
+
     void HideAttachmentButtons() {
         attachmentButtonGroup.alpha = 0f;
         attachmentButtonGroup.interactable = false;
@@ -153,6 +169,7 @@ public class UIGame : KobotoMono {
 
 
     public void AttachmentButtonPressed(UIAttachmentButton button, EAttachmentType type) {
+        wheelHint.Clear();
         game.AttachmentButtonPressed(type);
 
     }
