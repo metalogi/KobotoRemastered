@@ -1,10 +1,10 @@
 using UnityEngine;
 
-// Simple shapes for the on-screen controls, drawn in code (white, to be tinted, except the magnets).
+// Simple shapes for the on-screen controls, drawn in code (white, to be tinted, except the magnets, gear and menu arrows).
 // They point right; the magnets are for the right side, with their prongs to the left.
 public static class HudShapes {
 
-    static Sprite circle, arrow, chevron, line, magnetOff, magnetOn;
+    static Sprite circle, arrow, chevron, line, magnetOff, magnetOn, gear, arrowLeft, arrowRight;
 
     // Has borders, so a sliced image of it is a pill.
     public static Sprite Circle {
@@ -57,6 +57,77 @@ public static class HudShapes {
                 new Color32(242, 245, 245, 255), new Color32(169, 180, 182, 255));
             return magnetOn;
         }
+    }
+
+    // 160 x 160. Coloured and shaded like the pause and back buttons.
+    public static Sprite Gear {
+        get {
+            if (gear == null) gear = DrawIcon(GearDistance);
+            return gear;
+        }
+    }
+
+    // 160 x 160, in the gear's colours.
+    public static Sprite ArrowRight {
+        get {
+            if (arrowRight == null) arrowRight = DrawIcon(MenuArrowDistance);
+            return arrowRight;
+        }
+    }
+
+    public static Sprite ArrowLeft {
+        get {
+            if (arrowLeft == null) arrowLeft = DrawIcon(p => MenuArrowDistance(new Vector2(-p.x, p.y)));
+            return arrowLeft;
+        }
+    }
+
+    static readonly Vector2[] menuArrow = {
+        new Vector2(-34f, -58f), new Vector2(-6f, -58f), new Vector2(38f, 0f),
+        new Vector2(-6f, 58f), new Vector2(-34f, 58f), new Vector2(8f, 0f)
+    };
+
+    static float MenuArrowDistance(Vector2 p) {
+        return Distance(p, menuArrow) - 8f;
+    }
+
+    // A teal icon with a darker side and a shadow, from the distance outside its shape (less than 0 inside).
+    static Sprite DrawIcon(System.Func<Vector2, float> distance) {
+        const int size = 160;
+        Color face = new Color32(127, 170, 166, 255);
+        Color side = new Color32(84, 122, 119, 255);
+        Color shadow = new Color(0.1f, 0.15f, 0.15f, 1f);
+        var pixels = new Color32[size * size];
+        for (int y = 0; y < size; y++) {
+            for (int x = 0; x < size; x++) {
+                var p = new Vector2(x + 0.5f - 78f, y + 0.5f - 84f);
+                float front = Mathf.Clamp01(0.5f - distance(p));
+                float back = Mathf.Clamp01(0.5f - distance(p + new Vector2(-3f, 6f)));
+                float dark = 0.55f * Mathf.Clamp01(0.5f - distance(p + new Vector2(-5f, 9f)) / 5f);
+                // Paler towards the top left, where the other icons' light comes from.
+                Color c = Color.Lerp(face, Color.white, 0.12f * Mathf.Clamp01((p.y - p.x) / 110f));
+                float a = back + dark * (1f - back);
+                Color under = a > 0f ? (side * back + shadow * (dark * (1f - back))) / a : shadow;
+                float alpha = front + a * (1f - front);
+                Color mixed = alpha > 0f ? (c * front + under * (a * (1f - front))) / alpha : shadow;
+                mixed.a = alpha;
+                pixels[y * size + x] = mixed;
+            }
+        }
+        return MakeSprite(size, size, pixels, 0f);
+    }
+
+    // Roughly the distance outside a gear centred on 0, less than 0 inside it.
+    static float GearDistance(Vector2 p) {
+        const int teeth = 8;
+        const float body = 52f, tip = 72f, hole = 23f;
+        float r = p.magnitude;
+        float step = 2f * Mathf.PI / teeth;
+        float angle = Mathf.Repeat(Mathf.Atan2(p.y, p.x) + step * 0.5f, step) - step * 0.5f;
+        float along = r * Mathf.Cos(angle), across = Mathf.Abs(r * Mathf.Sin(angle));
+        // Teeth narrow towards the tip.
+        float tooth = Mathf.Max(along - tip, across - Mathf.Lerp(17f, 11f, (along - body) / (tip - body)));
+        return Mathf.Max(Mathf.Min(r - body, tooth), hole - r);
     }
 
     // A horseshoe magnet with pale ends to its prongs, and a darker copy below for depth.

@@ -1,5 +1,7 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 // The world select screen, ported from the original WorldSelectScreen.js and WorldLoader.js
 // (scene 3-Ed/worldSelectScreen). The camera slides along a row of worlds; each world has its own
@@ -47,6 +49,9 @@ public class WorldSelect : MonoBehaviour {
     bool pressed; // the mouse or finger went down on this screen
     float cameraX, cameraY;
     Camera cam;
+    RectTransform hud;
+    Button leftArrow, rightArrow;
+    Text title, hint;
 
     void Start() {
         cam = GetComponent<Camera>();
@@ -70,6 +75,7 @@ public class WorldSelect : MonoBehaviour {
         } else {
             SnapTo(index);
         }
+        BuildHud();
     }
 
     int SlotOf(int worldNumber) {
@@ -116,16 +122,16 @@ public class WorldSelect : MonoBehaviour {
     void Update() {
         if (worlds == null || worlds.Length == 0) return;
 
-        if (!choosing && !DebugScreen.IsOpen) {
+        if (!choosing && !SettingsScreen.IsOpen) {
             if (Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A)) Move(-1);
             if (Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D)) Move(1);
             if (Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Space)) {
                 Choose(index);
             }
-            if (Input.GetMouseButtonDown(0)) pressed = true;
+            if (Input.GetMouseButtonDown(0)) pressed = !Level.IsOverControl(Input.mousePosition); // a button
             if (Input.GetMouseButtonUp(0)) {
                 // Not one held since the level or map before, which would open a world by itself.
-                if (pressed && !OverArrow(Input.mousePosition)) ClickWorld(Input.mousePosition);
+                if (pressed) ClickWorld(Input.mousePosition);
                 pressed = false;
             }
         } else {
@@ -133,6 +139,7 @@ public class WorldSelect : MonoBehaviour {
         }
 
         transform.position = Vector3.Lerp(transform.position, Target(index), snapSpeed * Time.deltaTime);
+        RefreshHud();
     }
 
     void Move(int step) {
@@ -182,28 +189,39 @@ public class WorldSelect : MonoBehaviour {
         AppController.Instance.LoadWorldMap(w.worldNumber);
     }
 
-    // On-screen arrows, as in the original (left and right edges, half way down).
-    Rect LeftArrow { get { return new Rect(20f, GUIScale.Height / 2f - 40f, 70f, 80f); } }
-    Rect RightArrow { get { return new Rect(GUIScale.Width - 90f, GUIScale.Height / 2f - 40f, 70f, 80f); } }
+    // Arrows half way down the left and right edges, as in the original, and the world's name below.
+    void BuildHud() {
+        hud = MenuParts.AddCanvas("WorldSelectHud", 900);
+        SceneManager.MoveGameObjectToScene(hud.gameObject, gameObject.scene);
+        leftArrow = AddArrow("LeftArrow", HudShapes.ArrowLeft, 0f, -1);
+        rightArrow = AddArrow("RightArrow", HudShapes.ArrowRight, 1f, 1);
 
-    bool OverArrow(Vector3 mouse) {
-        // Input.mousePosition is bottom-up in pixels; GUI rects are top-down in scaled units.
-        Vector2 gui = new Vector2(mouse.x, Screen.height - mouse.y) / GUIScale.Scale;
-        return (index > 0 && LeftArrow.Contains(gui)) || (index < worlds.Length - 1 && RightArrow.Contains(gui));
+        Image panel = MenuParts.AddImage(hud, "Title", HudShapes.Circle, MenuParts.PanelColor);
+        panel.type = Image.Type.Sliced;
+        panel.raycastTarget = false;
+        MenuParts.Place(panel.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, MenuParts.IconInset.y), new Vector2(900f, 170f));
+        title = MenuParts.AddText(panel.transform, "", 60, TextAnchor.MiddleCenter);
+        MenuParts.Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(900f, 85f));
+        hint = MenuParts.AddText(panel.transform, "", 42, TextAnchor.MiddleCenter);
+        MenuParts.Place(hint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 14f), new Vector2(900f, 65f));
+        RefreshHud();
     }
 
-    void OnGUI() {
-        if (worlds == null || worlds.Length == 0 || choosing || DebugScreen.IsOpen) return;
-        GUIScale.Apply();
+    Button AddArrow(string arrowName, Sprite sprite, float side, int step) {
+        Image image = MenuParts.AddImage(hud, arrowName, sprite, Color.white);
+        MenuParts.Place(image.rectTransform, new Vector2(side, 0.5f), new Vector2(MenuParts.IconInset.x * (1f - 2f * side), 0f), Vector2.one * 150f);
+        return MenuParts.AddButton(image, () => Move(step));
+    }
 
-        if (index > 0 && GUI.Button(LeftArrow, "<")) Move(-1);
-        if (index < worlds.Length - 1 && GUI.Button(RightArrow, ">")) Move(1);
-
+    void RefreshHud() {
+        if (hud == null) return;
+        bool show = !choosing && worlds != null && worlds.Length > 0;
+        hud.gameObject.SetActive(show);
+        if (!show) return;
+        leftArrow.gameObject.SetActive(index > 0);
+        rightArrow.gameObject.SetActive(index < worlds.Length - 1);
         WorldSlot w = worlds[index];
-        string title = "World " + w.worldNumber + ": " + ProgressManager.GetAnyWorldName(w.worldNumber);
-        title += w.unlocked ? "\nClick the world or press Enter to play" : "\nLocked";
-        var style = new GUIStyle(GUIScale.Box);
-        style.alignment = TextAnchor.MiddleCenter;
-        GUI.Label(new Rect(GUIScale.Width / 2f - 170f, GUIScale.Height - 80f, 340f, 56f), title, style);
+        title.text = "World " + w.worldNumber + ": " + ProgressManager.GetAnyWorldName(w.worldNumber);
+        hint.text = w.unlocked ? "Click the world or press Enter to play" : "Locked";
     }
 }

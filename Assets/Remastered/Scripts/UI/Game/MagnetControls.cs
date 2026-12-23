@@ -38,6 +38,11 @@ public class MagnetControls : SideControls {
         get { return ETouchStyle.Magnets; }
     }
 
+    // Room to tap around the creatures, which the camera keeps near the middle.
+    protected override float DeadWidth {
+        get { return 1f / 3f; }
+    }
+
     // How many creatures have lines to the magnet.
     public int CreaturesPulled { get; private set; }
 

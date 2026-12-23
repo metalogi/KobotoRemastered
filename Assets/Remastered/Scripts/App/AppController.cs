@@ -29,6 +29,11 @@ public class AppController : MonoBehaviour {
 
     bool inTransition;
 
+    // True while one scene is being swapped for another.
+    public bool InTransition {
+        get { return inTransition; }
+    }
+
     Scene currentMapScene;
 
     public const string WorldSelectScenePath = sceneRoot + "WorldSelect";
@@ -40,7 +45,7 @@ public class AppController : MonoBehaviour {
     void Start(){
         if (GetComponent<LevelListMenu>() == null) gameObject.AddComponent<LevelListMenu>();
         if (GetComponent<PhysicsDebugPanel>() == null) gameObject.AddComponent<PhysicsDebugPanel>();
-        if (GetComponent<DebugScreen>() == null) gameObject.AddComponent<DebugScreen>();
+        if (GetComponent<SettingsScreen>() == null) gameObject.AddComponent<SettingsScreen>();
 
         GameEvents.AddGameStateEnteredListener(GameStateEnteredListener);
 
@@ -121,8 +126,24 @@ public class AppController : MonoBehaviour {
         StartCoroutine(TransitionToScene(WorldSelectScenePath, EGameState.Unloaded));
     }
 
+    // The settings screen's switch that opens every level: shows the menu again with the right locks.
+    // In a level nothing changes until the player leaves it.
+    public void PlayableLevelsChanged() {
+        if (GameManager.Instance.currentState != EGameState.Unloaded) return;
+        if (OnWorldSelect) {
+            ProgressManager.instance.SetCurrentLevelToLastUnlocked();
+            LoadWorldSelect();
+        } else {
+            LoadWorldMap(ProgressManager.CurrentWorldNumber);
+        }
+    }
+
     public void LoadWorldMap(int world) {
         PlayingToolTestLevel = false;
+        if (ProgressManager.instance.LeaveUnrecordedLevel(world)) {
+            LoadWorldSelect();
+            return;
+        }
 
         if (ProgressManager.CurrentWorldNumber != world) {
             // set current world, and level to last unlocked in that world

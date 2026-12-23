@@ -2,10 +2,10 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-// Base for steering by holding a thumb anywhere on the left or right half of the screen, which forces
+// Base for steering by holding a thumb on the left or right of the screen, which forces
 // the creatures that way. The subclasses differ only in how they show it: HoldControls pushes with
 // arrows, MagnetControls pulls with magnets. Read by InputModuleHold.
-public abstract class SideControls : TouchControl, IInitializePotentialDragHandler, IPointerDownHandler, IDragHandler, IPointerUpHandler {
+public abstract class SideControls : TouchControl, ICanvasRaycastFilter, IInitializePotentialDragHandler, IPointerDownHandler, IDragHandler, IPointerUpHandler {
 
     const float creatureRadius = 0.7f; // metres
 
@@ -19,7 +19,7 @@ public abstract class SideControls : TouchControl, IInitializePotentialDragHandl
     // In the order they went down; the last one steers, so rolling from one thumb to the other works.
     readonly List<Finger> fingers = new List<Finger>();
 
-    // -1 while the left half is held, 1 for the right, otherwise 0.
+    // -1 while the left is held, 1 for the right, otherwise 0.
     public static float Direction {
         get {
             foreach (SideControls controls in all) {
@@ -27,6 +27,11 @@ public abstract class SideControls : TouchControl, IInitializePotentialDragHandl
             }
             return 0f;
         }
+    }
+
+    // How much of the screen's width, in the middle, does not steer.
+    protected virtual float DeadWidth {
+        get { return 0f; }
     }
 
     protected float HeldSide {
@@ -80,16 +85,23 @@ public abstract class SideControls : TouchControl, IInitializePotentialDragHandl
         eventData.useDragThreshold = false;
     }
 
+    // Presses in the middle go to whatever is behind, if anything.
+    bool ICanvasRaycastFilter.IsRaycastLocationValid(Vector2 screenPoint, Camera eventCamera) {
+        return Side(screenPoint) != 0f;
+    }
+
     void IPointerDownHandler.OnPointerDown(PointerEventData eventData) {
         fingers.RemoveAll(f => f.id == eventData.pointerId);
-        fingers.Add(new Finger { id = eventData.pointerId, side = Side(eventData) });
+        float side = Side(eventData.position);
+        if (side != 0f) fingers.Add(new Finger { id = eventData.pointerId, side = side });
         Refresh();
     }
 
-    // Sliding across the middle changes direction.
+    // Sliding across the middle changes direction, on reaching the other side.
     void IDragHandler.OnDrag(PointerEventData eventData) {
         int i = fingers.FindIndex(f => f.id == eventData.pointerId);
-        if (i >= 0) fingers[i] = new Finger { id = eventData.pointerId, side = Side(eventData) };
+        float side = Side(eventData.position);
+        if (i >= 0 && side != 0f) fingers[i] = new Finger { id = eventData.pointerId, side = side };
     }
 
     void IPointerUpHandler.OnPointerUp(PointerEventData eventData) {
@@ -97,7 +109,10 @@ public abstract class SideControls : TouchControl, IInitializePotentialDragHandl
         Refresh();
     }
 
-    static float Side(PointerEventData eventData) {
-        return eventData.position.x < Screen.width * 0.5f ? -1f : 1f;
+    // 0 in the middle.
+    float Side(Vector2 position) {
+        float x = position.x / Screen.width - 0.5f;
+        if (Mathf.Abs(x) < DeadWidth * 0.5f) return 0f;
+        return x < 0f ? -1f : 1f;
     }
 }

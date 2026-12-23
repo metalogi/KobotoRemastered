@@ -70,11 +70,11 @@ public abstract class TouchControl : KobotoMono {
         Refresh();
     }
 
-    // Hiding (dying, winning, restarting, pausing, the map, the debug screen) lets go of any finger,
+    // Hiding (dying, winning, restarting, pausing, the map, the settings screen) lets go of any finger,
     // so one still down afterwards does not steer until it is pressed again.
     protected virtual void Refresh() {
         bool wasVisible = Visible;
-        Visible = UsingTouch && currentGameState == EGameState.Play && !DebugScreen.IsOpen
+        Visible = UsingTouch && currentGameState == EGameState.Play && !SettingsScreen.IsOpen
             && TouchSettings.Style == Style;
         if (wasVisible && !Visible) Release();
         canvasGroup.alpha = Visible ? 1f : 0f;

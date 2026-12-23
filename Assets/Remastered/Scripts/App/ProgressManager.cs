@@ -48,6 +48,34 @@ public class ProgressManager : MonoBehaviour {
     int pendingWorldUnlock;
 
 
+    // For development: every live level can be played, as if nothing had been done yet, and the save is
+    // neither used nor changed. Remembered, but only the editor and development builds have it.
+    const string allLevelsKey = "AllLevelsPlayable";
+
+    public static bool AllLevelsPlayable {
+        get { return SettingsScreen.DevelopmentOptions && PlayerPrefs.GetInt(allLevelsKey, 0) != 0; }
+        set {
+            PlayerPrefs.SetInt(allLevelsKey, value ? 1 : 0);
+            if (value && instance != null) instance.unrecorded = true;
+        }
+    }
+
+    // The current level was opened with every level playable, so it records nothing, even if that is
+    // switched off before it is finished. Lasts until a level is chosen from a menu.
+    bool unrecorded;
+
+    // On the way to a world's map: once AllLevelsPlayable has been switched off, goes back to where the
+    // save has got to. Returns true if the save has not opened that world, so its map cannot be shown.
+    public bool LeaveUnrecordedLevel(int worldNumber) {
+        if (!unrecorded || AllLevelsPlayable) return false;
+        if (IsWorldUnlocked(worldNumber)) {
+            SetCurrentLevelToLastUnlockedInWorld(worldNumber);
+            return false;
+        }
+        SetCurrentLevelToLastUnlocked();
+        return true;
+    }
+
     public static void Init(bool forceNewGame) {
         if (instance != null) {
             return;
@@ -141,13 +169,14 @@ public class ProgressManager : MonoBehaviour {
         int worldIndex = worldNumber - 1;
         if (WorldExists(worldIndex, levelIndex))
         {
-            return gameProgress[worldIndex][levelIndex].unlocked;
+            return AllLevelsPlayable || gameProgress[worldIndex][levelIndex].unlocked;
         }
 
         return false;
     }
 
     public void MarkCurrentLevelComplete() {
+        if (unrecorded) return;
 
         LevelProgress levelProgress = gameProgress[currentWorldIndex][currentLevelIndex];
         levelProgress.passed = true;
@@ -181,6 +210,7 @@ public class ProgressManager : MonoBehaviour {
 
     public bool GetBonusTokenCollected(int worldNumber, int levelNumber, int index)
     {
+        if (unrecorded) return false;
         int levelIndex = levelNumber - 1;
         int worldIndex = worldNumber - 1;
         if (WorldExists(worldIndex, levelIndex))
@@ -193,6 +223,7 @@ public class ProgressManager : MonoBehaviour {
 
     public void CollectBonusToken(int worldNumber, int levelNumber, int index)
     {
+        if (unrecorded) return;
         int levelIndex = levelNumber - 1;
         int worldIndex = worldNumber - 1;
         if (WorldExists(worldIndex, levelIndex))
@@ -244,7 +275,7 @@ public class ProgressManager : MonoBehaviour {
     // that is not live yet (no levels converted) is always locked.
     public bool IsWorldUnlocked(int worldNumber) {
         int i = worldNumber - 1;
-        return i >= 0 && i < gameProgress.Count && worldsUnlocked != null && i < worldsUnlocked.Length && worldsUnlocked[i];
+        return i >= 0 && i < gameProgress.Count && worldsUnlocked != null && i < worldsUnlocked.Length && (AllLevelsPlayable || worldsUnlocked[i]);
     }
 
     // Returns the world that has just been unlocked and forgets it, so its unlock shows once.
@@ -309,6 +340,7 @@ public class ProgressManager : MonoBehaviour {
     public LevelProgress GetLevelProgress(int worldNumber, int levelNumber) {
 
         if (WorldExists(worldNumber - 1, levelNumber - 1)) {
+            if (AllLevelsPlayable) return new LevelProgress { unlocked = true };
             return gameProgress[worldNumber - 1][levelNumber - 1];
         }
         return null;
@@ -346,11 +378,14 @@ public class ProgressManager : MonoBehaviour {
     public void SetCurrentLevel(int worldNumber, int levelNumber) {
         currentWorldIndex = worldNumber - 1;
         currentLevelIndex = levelNumber - 1;
+        unrecorded = AllLevelsPlayable;
     }
 
     public void SetCurrentLevelToLastUnlockedInWorld(int worldNumber) {
         currentWorldIndex = worldNumber - 1;
         currentLevelIndex = 0;
+        unrecorded = AllLevelsPlayable;
+        if (unrecorded) return;
 
         for (int i=0; i<levelCounts[currentWorldIndex]; i++) {
             LevelProgress nextLevelProgress = gameProgress[currentWorldIndex][i];
@@ -362,9 +397,11 @@ public class ProgressManager : MonoBehaviour {
 
     }
 
-    void SetCurrentLevelToLastUnlocked() {
+    public void SetCurrentLevelToLastUnlocked() {
         currentWorldIndex = 0;
         currentLevelIndex = 0;
+        unrecorded = AllLevelsPlayable;
+        if (unrecorded) return;
 
         while (currentWorldIndex < (worldCount -1) && currentWorldIndex + 1 < worldsUnlocked.Length && worldsUnlocked[currentWorldIndex + 1]) {
             currentWorldIndex++;
@@ -395,7 +432,7 @@ public class ProgressManager : MonoBehaviour {
         gameProgress[0][0].unlocked = true;
         WriteToSaveData(gameProgress[0][0].levelUID, (s) => s.unlocked = true);
 
-        SaveToFile();
+        if (!AllLevelsPlayable) SaveToFile();
     }
 
     bool InitFromSaveFile() {

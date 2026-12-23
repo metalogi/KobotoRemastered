@@ -31,7 +31,10 @@ public class TouchControlsTests
         {
             PlayerPrefs.SetInt(key, (int)ETouchStyle.Tilt);
             loaded.SetValue(null, false);
-            Assert.AreEqual(ETouchStyle.Hold, TouchSettings.Style, "A saved tilt is ignored");
+            Assert.AreEqual(ETouchStyle.Magnets, TouchSettings.Style, "A saved tilt is ignored");
+            PlayerPrefs.DeleteKey(key);
+            loaded.SetValue(null, false);
+            Assert.AreEqual(ETouchStyle.Magnets, TouchSettings.Style, "The default");
 
             TouchSettings.Set(ETouchStyle.Tilt, TouchSettings.Strength);
             Assert.IsFalse(PlayerPrefs.HasKey(key), "Tilt is not saved");
@@ -88,7 +91,7 @@ public class TouchControlsTests
         Assert.AreEqual(1f, SideControls.Direction, "Right");
         float startZ = kobotos[0].transform.position.z;
         yield return Wait(1f);
-        Assert.AreEqual(0.5f, InputManager.Instance.Read().move, 0.001f, "The same as an arrow key");
+        Assert.AreEqual(TouchSettings.DefaultStrength, InputManager.Instance.Read().move, 0.001f, "The same as an arrow key");
         Assert.AreEqual(kobotos.Count(x => x.currentState == KobotoState.Alive), hold.ArrowsShown, "An arrow for every creature");
         float movedRight = kobotos[0].transform.position.z - startZ;
 
@@ -107,18 +110,18 @@ public class TouchControlsTests
         Drag(hold.gameObject, rightThumb, new Vector2(0.25f * Screen.width, 0.3f * Screen.height));
         Assert.AreEqual(-1f, SideControls.Direction, "Sliding across the middle changes direction");
 
-        // The strength applies at once, and the debug screen stops the game and the input.
-        TouchSettings.Set(ETouchStyle.Hold, 0.8f, false);
+        // The strength applies at once, and the settings screen stops the game and the input.
+        TouchSettings.Set(ETouchStyle.Hold, 0.6f, false);
         yield return Wait(0.2f);
-        Assert.AreEqual(-0.8f, InputManager.Instance.Read().move, 0.001f, "Strength");
-        var debug = Object.FindAnyObjectByType<DebugScreen>();
-        debug.Open();
+        Assert.AreEqual(-0.6f, InputManager.Instance.Read().move, 0.001f, "Strength");
+        var settings = Object.FindAnyObjectByType<SettingsScreen>();
+        settings.Open();
         yield return null;
         yield return null;
-        Assert.AreEqual(0f, SideControls.Direction, "No input under the debug screen");
+        Assert.AreEqual(0f, SideControls.Direction, "No input under the settings screen");
         Assert.AreEqual(0f, Time.timeScale, "Stopped");
         Assert.AreNotEqual(hold.gameObject, Raycast(new Vector2(Screen.width, Screen.height) * 0.3f).gameObject, "Presses do not reach the game");
-        debug.Close();
+        settings.Close();
         Assert.AreEqual(1f, Time.timeScale, "Running again");
         yield return null;
         yield return null;
@@ -158,13 +161,29 @@ public class TouchControlsTests
         Assert.AreEqual(0, magnets.CreaturesPulled, "No lines until a side is held");
         ToolsAreAboveTheMagnet("at rest");
 
+        // The middle third, around the creature, does not steer.
+        foreach (float x in new[] { 0.35f, 0.5f, 0.65f })
+        {
+            foreach (float y in new[] { 0.3f, 0.5f })
+                Assert.AreNotEqual(magnets.gameObject, Raycast(new Vector2(x * Screen.width, y * Screen.height)).gameObject, "Nothing to press at " + x);
+        }
+        // A thumb that slides into it keeps pulling, and changes direction at the far side.
+        var slid = Press(0, new Vector2(0.3f, 0.3f), magnets.gameObject);
+        Assert.AreEqual(-1f, SideControls.Direction, "Left");
+        Drag(magnets.gameObject, slid, new Vector2(0.6f * Screen.width, 0.3f * Screen.height));
+        Assert.AreEqual(-1f, SideControls.Direction, "Still left in the middle");
+        Drag(magnets.gameObject, slid, new Vector2(0.7f * Screen.width, 0.3f * Screen.height));
+        Assert.AreEqual(1f, SideControls.Direction, "Right at the far side");
+        ExecuteEvents.Execute(magnets.gameObject, slid, ExecuteEvents.pointerUpHandler);
+        yield return Wait(0.5f);
+
         foreach (float side in new[] { 1f, -1f })
         {
             var thumb = Press(0, new Vector2(0.5f + 0.25f * side, 0.3f), magnets.gameObject);
             Assert.AreEqual(side, SideControls.Direction, "Direction");
             float startZ = kobotos[0].transform.position.z;
             yield return Wait(2f);
-            Assert.AreEqual(0.5f * side, InputManager.Instance.Read().move, 0.001f, "The same as an arrow key");
+            Assert.AreEqual(TouchSettings.DefaultStrength * side, InputManager.Instance.Read().move, 0.001f, "The same as an arrow key");
             Assert.AreEqual(kobotos.Count(x => x.currentState == KobotoState.Alive), magnets.CreaturesPulled, "Lines from every creature");
             if (side < 0f) Assert.AreEqual(0f, magnets.HeightError, 60f, "The magnet lines up with the creature");
             else Assert.Less(magnets.HeightError, 60f, "The magnet is not above the creature");
@@ -211,6 +230,56 @@ public class TouchControlsTests
         }
     }
 
+    [Test]
+    public void SteeringEasesIn()
+    {
+        bool saved = PlayerPrefs.HasKey("MoveRampTime");
+        float before = TouchSettings.RampTime;
+        try
+        {
+            TouchSettings.RampTime = 0.1f;
+            var ramp = new InputRamp();
+            Assert.AreEqual(0f, ramp.Next(0f, 0.01f), "Nothing held");
+            Assert.AreEqual(0.1f, ramp.Next(1f, 0.01f), 0.001f, "Starts gently, at once");
+            for (int i = 0; i < 4; i++) ramp.Next(1f, 0.01f);
+            Assert.AreEqual(0.6f, ramp.Next(1f, 0.01f), 0.001f, "Part way");
+            for (int i = 0; i < 10; i++) ramp.Next(1f, 0.01f);
+            Assert.AreEqual(1f, ramp.Next(1f, 0.01f), 0.001f, "Full");
+            Assert.AreEqual(-0.1f, ramp.Next(-1f, 0.01f), 0.001f, "The other way starts again");
+            Assert.AreEqual(0f, ramp.Next(0f, 0.01f), "Stops at once");
+            TouchSettings.RampTime = 0f;
+            Assert.AreEqual(1f, ramp.Next(1f, 0.01f), "No ramp");
+        }
+        finally
+        {
+            TouchSettings.RampTime = before;
+            if (!saved) PlayerPrefs.DeleteKey("MoveRampTime");
+        }
+    }
+
+    [Test]
+    public void KeysSteerLikeTouch()
+    {
+        ETouchStyle style = TouchSettings.Style;
+        float strength = TouchSettings.Strength;
+        try
+        {
+            TouchSettings.Set(style, 0.8f, false);
+            // A held key also pushes the axis all the way.
+            Assert.AreEqual(0.8f, InputModuleKeys.Steer(false, true, false, 1f), 0.001f, "Right");
+            Assert.AreEqual(-0.8f, InputModuleKeys.Steer(true, false, false, -1f), 0.001f, "Left");
+            Assert.AreEqual(1f, InputModuleKeys.Steer(false, true, true, 1f), 0.001f, "Shift");
+            Assert.AreEqual(0f, InputModuleKeys.Steer(true, true, false, 0f), 0.001f, "Both");
+            Assert.AreEqual(-0.3f, InputModuleKeys.Steer(false, false, false, -0.3f), 0.001f, "Stick");
+            TouchSettings.Set(style, 0.6f, false);
+            Assert.AreEqual(0.6f, InputModuleKeys.Steer(false, true, false, 1f), 0.001f, "Follows the setting");
+        }
+        finally
+        {
+            TouchSettings.Set(style, strength, false);
+        }
+    }
+
     [UnityTest]
     public IEnumerator SliderSteers()
     {
@@ -252,7 +321,7 @@ public class TouchControlsTests
         Drag(target, finger, middle + Vector2.right * 1000f * scale);
         Assert.AreEqual(1f, TouchSlider.Value, 0.001f, "Full right");
         yield return Wait(1f);
-        Assert.AreEqual(0.5f, InputManager.Instance.Read().move, 0.001f, "The slider's end is the set strength");
+        Assert.AreEqual(TouchSettings.DefaultStrength, InputManager.Instance.Read().move, 0.001f, "The slider's end is the set strength");
         float movedRight = k.transform.position.z - startZ;
 
         Drag(target, finger, middle + Vector2.right * 115f * scale);

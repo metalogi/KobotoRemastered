@@ -2,7 +2,8 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // A plain list of every live level, grouped by world, shown over the world map.
-// Open it with the "Levels" button on the map or the L key; Escape closes it.
+// Open it with the "Levels" button on the map or the L key; Escape closes it. Release web builds have
+// neither: there it only shows the message for finishing the game.
 // Development builds and the editor also get debug buttons: play locked levels, unlock all,
 // clear progress (asks to confirm) and the tool test level.
 
@@ -49,6 +50,10 @@ public class LevelListMenu : MonoBehaviour {
         get { return Application.isEditor || Debug.isDebugBuild; }
     }
 
+    static bool CanBrowse {
+        get { return Application.platform != RuntimePlatform.WebGLPlayer || Debug.isDebugBuild; }
+    }
+
     void Update() {
         if (!OnMap) {
             visible = false;
@@ -59,7 +64,7 @@ public class LevelListMenu : MonoBehaviour {
             showGameComplete = true;
             visible = true;
         }
-        if (Input.GetKeyDown(KeyCode.L)) {
+        if (CanBrowse && !SettingsScreen.IsOpen && Input.GetKeyDown(KeyCode.L)) {
             visible = !visible;
         }
         if (visible && Input.GetKeyDown(KeyCode.Escape)) {
@@ -70,7 +75,7 @@ public class LevelListMenu : MonoBehaviour {
     }
 
     void OnGUI() {
-        if (!OnMap || DebugScreen.IsOpen) {
+        if (!OnMap || SettingsScreen.IsOpen) {
             return;
         }
         GUIScale.Apply();
@@ -79,7 +84,7 @@ public class LevelListMenu : MonoBehaviour {
 
         if (!visible) {
             confirmClear = false;
-            if (GUI.Button(new Rect(w - 130, 10, 120, 36), "Levels (L)")) {
+            if (CanBrowse && GUI.Button(new Rect(w - 130, 10, 120, 36), "Levels (L)")) {
                 visible = true;
             }
             return;
@@ -106,7 +111,7 @@ public class LevelListMenu : MonoBehaviour {
         if (DebugAvailable) {
             GUILayout.BeginHorizontal();
             unlockAllView = GUILayout.Toggle(unlockAllView, " Play locked levels (debug)");
-            if (GUILayout.Button("Unlock all in save", GUILayout.Width(150))) {
+            if (!ProgressManager.AllLevelsPlayable && GUILayout.Button("Unlock all in save", GUILayout.Width(150))) {
                 ProgressManager.instance.UnlockAll();
                 AppController.Instance.LoadWorldMap(ProgressManager.CurrentWorldNumber);
             }
@@ -116,6 +121,8 @@ public class LevelListMenu : MonoBehaviour {
             }
             GUILayout.EndHorizontal();
 
+            // Not while the save is being left alone.
+            GUI.enabled = !ProgressManager.AllLevelsPlayable;
             GUILayout.BeginHorizontal();
             if (!confirmClear) {
                 if (GUILayout.Button("Clear progress", GUILayout.Width(150))) {
@@ -135,6 +142,7 @@ public class LevelListMenu : MonoBehaviour {
             }
             GUILayout.FlexibleSpace();
             GUILayout.EndHorizontal();
+            GUI.enabled = true;
         }
 
 

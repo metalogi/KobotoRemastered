@@ -98,7 +98,7 @@ Each tool also declares whether the creature should use its box or capsule colli
 
 ## Input
 
-`InputManager.FixedUpdate` sums `Read()` from each enabled `InputModule` into `InputData.move` (−1…1 nominal). `InputModuleKeys`: A/D at ±0.5, Shift doubles. `InputModuleTilt`: `Input.gyro.gravity.x` unscaled. `InputModuleSwipe`: empty. Modules are only enabled inside `#if UNITY_EDITOR`.
+`InputManager.FixedUpdate` sums `Read()` from each enabled `InputModule` into `InputData.move` (−1…1 nominal). `InputModuleKeys`: A/D or arrows at ±0.8 (`TouchSettings.Strength`, shared with the touch controls), Shift for ±1, or a gamepad stick. Keys and held sides ease in over `TouchSettings.RampTime` (`InputRamp`, 0.15 s) and stop at once. `InputModuleTilt`: `Input.gyro.gravity.x` unscaled. `InputModuleSwipe`: empty. Modules are only enabled inside `#if UNITY_EDITOR`.
 
 ## Editor tooling
 

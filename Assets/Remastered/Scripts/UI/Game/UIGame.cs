@@ -25,6 +25,11 @@ public class UIGame : KobotoMono {
     Animator navButtonAnimator;
     RectTransform root;
 
+    // The picture behind the pause menu's buttons, for other screens to match.
+    public Sprite ButtonSprite {
+        get { return buttonGroupPauseMenu.GetComponentInChildren<Image>(true).sprite; }
+    }
+
     public void Init(GameManager gameManger) {
         root = (RectTransform)transform;
         attachmentButtonGroup = attachmentButtonParent.GetComponent<CanvasGroup> ();

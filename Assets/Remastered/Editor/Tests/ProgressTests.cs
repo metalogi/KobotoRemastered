@@ -25,12 +25,16 @@ public class ProgressTests
     // The backup is a file, written only if it is not there yet: entering play mode reloads the
     // scripts, which loses fields and runs SetUp again, after a test may have written its own save.
     static string BackupPath { get { return SavePath + ".testbackup"; } }
+    const string AllLevelsKey = "AllLevelsPlayable";
     static string NoSaveMarker { get { return SavePath + ".testnosave"; } }
 
     [SetUp]
     public void BackUpSave()
     {
         if (File.Exists(BackupPath) || File.Exists(NoSaveMarker)) return;
+        // The settings screen's "All levels open" would keep these tests from saving anything.
+        SessionState.SetBool(AllLevelsKey, PlayerPrefs.GetInt(AllLevelsKey) != 0);
+        PlayerPrefs.DeleteKey(AllLevelsKey);
         Directory.CreateDirectory(Path.GetDirectoryName(SavePath));
         if (File.Exists(SavePath)) {
             File.Copy(SavePath, BackupPath);
@@ -42,6 +46,7 @@ public class ProgressTests
     [TearDown]
     public void RestoreSave()
     {
+        if (SessionState.GetBool(AllLevelsKey, false)) PlayerPrefs.SetInt(AllLevelsKey, 1);
         if (File.Exists(BackupPath)) {
             File.Copy(BackupPath, SavePath, true);
             File.Delete(BackupPath);

@@ -137,7 +137,7 @@ public class Level : KobotoMono {
     static bool TryGetPress(out Vector2 position)
     {
         position = Vector2.zero;
-        if (DebugScreen.IsOpen) return false;
+        if (SettingsScreen.IsOpen) return false;
         for (int i = 0; i < Input.touchCount; i++)
         {
             Touch touch = Input.GetTouch(i);

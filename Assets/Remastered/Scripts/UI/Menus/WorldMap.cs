@@ -1,6 +1,8 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 public class WorldMap : KobotoMono {
 
@@ -10,6 +12,7 @@ public class WorldMap : KobotoMono {
 
     CameraController camController;
     LevelSelector[] levelSelectors;
+    RectTransform buttons;
 
 
     void Start() {
@@ -48,21 +51,19 @@ public class WorldMap : KobotoMono {
  
         camController.SwitchToCamera ("Drag");
 
+        // Back to the world select screen (the original map's back button), beside the settings button.
+        buttons = MenuParts.AddCanvas("MapButtons", 900);
+        SceneManager.MoveGameObjectToScene(buttons.gameObject, gameObject.scene);
+        const float height = 95f;
+        Button back = MenuParts.AddBox(buttons, "Worlds", BackToWorldSelect);
+        MenuParts.Place((RectTransform)back.transform, new Vector2(0f, 1f),
+            new Vector2(MenuParts.IconInset.x + MenuParts.IconSize + 36f, -MenuParts.IconInset.y - (MenuParts.IconSize - height) * 0.5f),
+            new Vector2(270f, height));
     }
 
     public void Update() {
-        if (Input.GetKeyDown(KeyCode.Escape) && !LevelListMenu.IsOpenOrJustClosed && !DebugScreen.IsOpen) {
-            BackToWorldSelect();
-        }
-    }
-
-    // Back to the world select screen (the original map's back button), top left.
-    void OnGUI() {
-        if (LevelListMenu.IsOpenOrJustClosed || DebugScreen.IsOpen) {
-            return;
-        }
-        GUIScale.Apply();
-        if (GUI.Button(new Rect(10, 10, 120, 36), "< Worlds")) {
+        buttons.gameObject.SetActive(!LevelListMenu.IsOpenOrJustClosed);
+        if (Input.GetKeyDown(KeyCode.Escape) && !LevelListMenu.IsOpenOrJustClosed && !SettingsScreen.IsOpen) {
             BackToWorldSelect();
         }
     }
