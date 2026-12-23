@@ -48,12 +48,12 @@ public class ProgressManager : MonoBehaviour {
     int pendingWorldUnlock;
 
 
-    // For development: every live level can be played, as if nothing had been done yet, and the save is
-    // neither used nor changed. Remembered, but only the editor and development builds have it.
+    // For testing: every live level can be played, as if nothing had been done yet, and the save is
+    // neither used nor changed. Remembered. SettingsScreen.AllLevelsOption says which builds have it.
     const string allLevelsKey = "AllLevelsPlayable";
 
     public static bool AllLevelsPlayable {
-        get { return SettingsScreen.DevelopmentOptions && PlayerPrefs.GetInt(allLevelsKey, 0) != 0; }
+        get { return SettingsScreen.AllLevelsOption && PlayerPrefs.GetInt(allLevelsKey, 0) != 0; }
         set {
             PlayerPrefs.SetInt(allLevelsKey, value ? 1 : 0);
             if (value && instance != null) instance.unrecorded = true;

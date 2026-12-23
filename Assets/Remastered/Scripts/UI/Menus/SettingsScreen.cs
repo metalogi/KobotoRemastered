@@ -4,8 +4,8 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 // The settings screen and the button that opens it, at the top left of the menus and levels: how touch
-// steers and the music and effects volumes. The editor and development builds also get the strength
-// and ramp-up time of the touch and arrow key steering and a switch that opens every level. The game stops while it is open.
+// steers, the music and effects volumes and, for now, a switch that opens every level. The editor and
+// development builds also get the strength and ramp-up time of the touch and arrow key steering. The game stops while it is open.
 public class SettingsScreen : MonoBehaviour {
 
     // In HUD units: the canvas is 2208 wide, like the HUD's.
@@ -38,6 +38,12 @@ public class SettingsScreen : MonoBehaviour {
     // Settings for making the game rather than playing it.
     public static bool DevelopmentOptions {
         get { return Application.isEditor || Debug.isDebugBuild; }
+    }
+
+    // "All levels open". In release builds too while the game is being tested: to keep it out of them
+    // again, return DevelopmentOptions.
+    public static bool AllLevelsOption {
+        get { return true; }
     }
 
     void Awake() {
@@ -109,7 +115,7 @@ public class SettingsScreen : MonoBehaviour {
         MenuParts.Stretch(blocker.rectTransform);
         panel = blocker.gameObject;
 
-        int rows = DevelopmentOptions ? 6 : 3;
+        int rows = 3 + (DevelopmentOptions ? 2 : 0) + (AllLevelsOption ? 1 : 0);
         float height = titleHeight + rows * rowHeight + margin * 0.5f;
         Image box = MenuParts.AddImage(blocker.transform, "Box", HudShapes.Circle, MenuParts.PanelColor);
         box.type = Image.Type.Sliced;
@@ -137,8 +143,8 @@ public class SettingsScreen : MonoBehaviour {
             const float longest = TouchSettings.LongestRampTime;
             AddSlider(AddRow(box.transform, row++, "Ramp-up time"), "RampSlider", () => TouchSettings.RampTime / longest,
                 x => TouchSettings.RampTime = Mathf.Round(x * longest * 100f) / 100f, () => TouchSettings.RampTime.ToString("0.00") + "s");
-            AllLevelsRow(AddRow(box.transform, row++, "All levels open"));
         }
+        if (AllLevelsOption) AllLevelsRow(AddRow(box.transform, row++, "All levels open"));
     }
 
     void StyleRow(RectTransform row) {
