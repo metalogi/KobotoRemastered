@@ -23,6 +23,17 @@ public class KobotoParameters : MonoBehaviour {
     [Tooltip("Distance from a ceiling at which the creature is fully turned to it.")]
     public float alignToCeilingEndDist = 2f;
 
+    [Header("Leaning when pushed on the ground with nothing to move with")]
+    [Tooltip("Lean at full push, in degrees. The creature does not move, only its model tips.")]
+    public float groundLeanAngle = 12f;
+    [Tooltip("How quickly it tips up towards that angle (higher is quicker).")]
+    public float groundLeanResponse = 12f;
+    [Tooltip("How hard it drops back when the push stops, in degrees per second squared.")]
+    public float groundLeanFallAcceleration = 600f;
+    [Tooltip("Fraction of the falling speed kept as a small bounce when it lands flat.")]
+    [Range(0f, 0.8f)]
+    public float groundLeanBounce = 0.25f;
+
 
 
 }

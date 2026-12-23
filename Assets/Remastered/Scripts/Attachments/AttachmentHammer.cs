@@ -30,6 +30,7 @@ public class AttachmentHammer : AttachmentBase, IBreaker {
     ConfigurableJoint hammerJoint;
     Animator animator;
     Koboto koboto;
+    Vector3 restAnchor;
 
     public override void OnAttachToKoboto(Koboto koboto) {
         base.OnAttachToKoboto(koboto);
@@ -38,7 +39,12 @@ public class AttachmentHammer : AttachmentBase, IBreaker {
         hammerJoint = GetComponent<ConfigurableJoint>();
         animator = GetComponent<Animator>();
         hammerJoint.connectedBody = koboto.GetComponent<Rigidbody>();
-        hammerJoint.connectedAnchor = koboto.transform.InverseTransformPoint(transform.position);
+        restAnchor = koboto.transform.InverseTransformPoint(transform.position);
+        hammerJoint.connectedAnchor = restAnchor;
+        if (koboto.Lean != null) {
+            // Attached while leaning, the mount is already tipped.
+            restAnchor = koboto.Lean.Untip(restAnchor);
+        }
         // Attaching plays one swing (the animation's default state), as before.
         breakTimer = 0f;
         cooldown = swingTime;
@@ -48,7 +54,16 @@ public class AttachmentHammer : AttachmentBase, IBreaker {
         if (hammerJoint == null) {
             return;
         }
-        hammerJoint.targetRotation = Quaternion.Euler(-swing * 90, 0, 0);
+        // Follow the creature's model as it leans; left behind, the joint would drag the creature.
+        float leanAngle = 0f;
+        if (koboto != null && koboto.Lean != null) {
+            leanAngle = koboto.Lean.Angle;
+            Vector3 anchor = koboto.Lean.Tip(restAnchor);
+            if (hammerJoint.connectedAnchor != anchor) {
+                hammerJoint.connectedAnchor = anchor;
+            }
+        }
+        hammerJoint.targetRotation = Quaternion.Euler(-swing * 90 - leanAngle, 0, 0);
         breakTimer += Time.fixedDeltaTime;
 
         if (cooldown > 0f) {

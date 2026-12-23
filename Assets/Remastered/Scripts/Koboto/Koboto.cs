@@ -112,6 +112,8 @@ public class Koboto : KobotoMonoRigidbody {
     Vector3 colliderSizeTarget;
     KobotoSensor sensors;
     KobotoMoveForce moveForce;
+    KobotoLean lean;
+    readonly RaycastHit[] leanHits = new RaycastHit[8];
     Vector3 cameraPivotOffset;
     Vector3 cameraPivotOffsetTarget;
 
@@ -165,6 +167,9 @@ public class Koboto : KobotoMonoRigidbody {
         moveForce = new KobotoMoveForce();
         colliderBaseCenter = boxCollider.center;
         colliderBaseSize = boxCollider.size;
+        if (rotatePivot.childCount > 0) {
+            lean = new KobotoLean(rotatePivot.GetChild(0), rotatePivot, boxCollider.center, boxCollider.size);
+        }
 
         physMat = boxCollider.material;
         capsuleCollider.sharedMaterial = boxCollider.sharedMaterial;
@@ -321,6 +326,11 @@ public class Koboto : KobotoMonoRigidbody {
 
     public bool OnCeiling {
         get { return sensors != null && sensors.onCeiling; }
+    }
+
+    // The model's lean when pushed on the ground with nothing to move with (null without a model).
+    public KobotoLean Lean {
+        get { return lean; }
     }
 
     public Rigidbody Body {
@@ -529,8 +539,14 @@ public class Koboto : KobotoMonoRigidbody {
     public void FixedUpdate() {
 
         if (!doFixedUpdate) {
+            // The level ended while leaning: finish dropping back.
+            if (currentGameState != EGameState.Paused && currentGameState != EGameState.Map) {
+                UpdateLean(0f);
+            }
             return;
         }
+
+        float leanTarget = 0f;
 
         if (tiltControllerEditParams) {
             rotationController.AdjustPD (tiltControllerP, tiltControllerI, tiltControllerD);
@@ -552,13 +568,51 @@ public class Koboto : KobotoMonoRigidbody {
                 sensors.UpdateAll(kobotoTransform, activeCollider);
             } else {
                 SetMoveForceFromInput();
+                leanTarget = LeanTarget(InputManager.Instance.Read().move);
             }
             if (levelBoundsSet && !levelBounds.Contains(transform.position)) {
                 Kill(KobotoDeath.Lost, null);
             }
             break;
         }
+        UpdateLean(leanTarget);
         stateTime += Time.fixedDeltaTime;
+    }
+
+    void UpdateLean(float target) {
+        if (lean != null) {
+            lean.Update(target, parameters, Time.fixedDeltaTime);
+        }
+    }
+
+    // How far to lean for this input: only standing on the ground, with no tool that is moving it
+    // (wheels, a propeller, a firing jetpack, a linked magnet) or about to (the spring).
+    float LeanTarget(float move) {
+        move = Mathf.Clamp(move, -1f, 1f);
+        if (Mathf.Abs(move) < 0.05f || !sensors.onGround
+            || moveForce.groundForcesSet || moveForce.airForcesSet
+            || HasTool(EAttachmentType.Spring)
+            || Vector3.Angle(kobotoTransform.up, sensors.groundNormal) > ToppledAngle) {
+            return 0f;
+        }
+        float side = Mathf.Sign(move);
+        return side * Mathf.Min(Mathf.Abs(move) * parameters.groundLeanAngle, LeanRoom(side));
+    }
+
+    // The furthest it can lean to one side before its top edge meets a wall or another creature.
+    float LeanRoom(float side) {
+        Vector3 top = boxCollider.center + new Vector3(0f, 0.45f * boxCollider.size.y, 0f);
+        float halfDepth = 0.5f * boxCollider.size.z;
+        float height = boxCollider.size.y;
+        int count = Physics.RaycastNonAlloc(kobotoTransform.TransformPoint(top), side * kobotoTransform.forward, leanHits,
+            halfDepth + height, LayerMask.GetMask("Default", "Koboto"), QueryTriggerInteraction.Ignore);
+        float room = height;
+        for (int i = 0; i < count; i++) {
+            if (!leanHits[i].collider.transform.IsChildOf(transform)) {
+                room = Mathf.Min(room, Mathf.Max(0f, leanHits[i].distance - halfDepth));
+            }
+        }
+        return Mathf.Asin(Mathf.Clamp01(room / height)) * Mathf.Rad2Deg;
     }
 
     void SetMoveForceFromInput() {
