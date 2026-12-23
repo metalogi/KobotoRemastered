@@ -240,6 +240,7 @@ public class Level : KobotoMono {
             return;
         }
         levelBounds = worldZone.GetBounds();
+        CloudDrift.StartClouds(gameObject.scene, levelBounds.min.z, levelBounds.max.z, 0.1f);
         cameraController.SetCameraForbiddenZones(worldZone, cameraZones);
     }
 
@@ -286,17 +287,7 @@ public class Level : KobotoMono {
         if (!match.Success) {
             return;
         }
-        WorldData world = ProgressManager.GetWorldData(int.Parse(match.Groups[1].Value));
-        if (world == null || world.levelBackground.a <= 0f) {
-            return;
-        }
-        Color background = world.levelBackground;
-        background.a = 1f;
-        foreach (GameObject root in gameObject.scene.GetRootGameObjects()) {
-            foreach (Camera cam in root.GetComponentsInChildren<Camera>(true)) {
-                cam.backgroundColor = background;
-            }
-        }
+        ProgressManager.ApplyWorldBackground(int.Parse(match.Groups[1].Value), gameObject.scene);
     }
 
     public void SpawnKobotos() {

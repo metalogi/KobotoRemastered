@@ -22,6 +22,18 @@ public class LevelPresentationTests
         Assert.That(shadowLights.Count, Is.EqualTo(1), "one directional light casting shadows");
     }
 
+    // GameData's token count, which the level's card on the map shows, is the scene's.
+    // Koboto > Levels > Count Bonus Tokens fixes a failure here.
+    [Test]
+    public void BonusTokenCountIsCurrent([ValueSource(nameof(Levels))] int number)
+    {
+        var spec = LevelConverter.Get(number);
+        var scene = EditorSceneManager.OpenScene(spec.ScenePath);
+        var level = ProgressManager.GetWorldData(spec.world).levelData.FirstOrDefault(l => l.scenePath == spec.GameScenePath);
+        if (level == null) Assert.Ignore("not in GameData");
+        Assert.AreEqual(BonusTokenCounter.Count(scene), level.bonusTokenCount);
+    }
+
     // Nothing draws magenta for want of a material, and the original's reflection copies are gone
     // (WaterReflection draws the reflections).
     [Test]

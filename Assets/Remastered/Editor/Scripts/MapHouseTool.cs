@@ -224,7 +224,8 @@ public static class MapHouseTool {
     // Stands each house on the floor under it (pieces named "...floor...", and connectors; not trees
     // or clouds): its base SinkFor(world) into the floor's top, the whole house on floor. A house that
     // hangs off its floor moves along the path (z) by the least that puts it all on floor, keeping
-    // close to its height. Logs each move; with dryRun, changes nothing.
+    // close to its height. A house that tilts (World 2's igloos) and stands on a connector leans with
+    // its slope. Logs each move; with dryRun, changes nothing.
     static void RestHouses(int world, bool dryRun) {
         var scene = EditorSceneManager.OpenScene(MapScene(world));
         var floors = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<MeshFilter>(true))
@@ -236,8 +237,14 @@ public static class MapHouseTool {
         Physics.SyncTransforms();
         var sb = new StringBuilder("[MapHouseTool] Rest World " + world + " houses on platforms" + (dryRun ? " (dry run)" : "") + "\n");
         int moved = 0;
+        bool tilts = Tilts(world);
         foreach (LevelSelector house in Houses(scene)) {
             Bounds b;
+            // Measure a tilting house upright, as its prefab has it.
+            var model = (RectTransform)house.transform.Find("Selector");
+            Vector3 oldPosition = model.localPosition;
+            Quaternion oldRotation = model.localRotation;
+            if (tilts) Straighten(model);
             if (!ShownBounds(house.transform, out b)) continue;
             float step = b.size.z * 0.05f, reach = b.size.z * 2f;
             float best = float.NaN, bestTop = 0f;
@@ -248,16 +255,34 @@ public static class MapHouseTool {
             }
             if (float.IsNaN(best)) {
                 sb.AppendFormat("  {0}: no floor under it within {1:0.0}; left at {2}\n", house.name, reach, V(house.transform.position));
+                model.localPosition = oldPosition;
+                model.localRotation = oldRotation;
                 continue;
             }
+            float slope = 0f;
+            if (tilts) ConnectorSlope(b, best, added, ref bestTop, out slope);
             float dy = bestTop - SinkFor(world) - b.min.y;
-            bool moves = Mathf.Abs(dy) > 0.01f || Mathf.Abs(best) > 0.01f;
-            sb.AppendFormat("  {0}: base {1:0.00} on floor {2:0.00}, move y {3:+0.00;-0.00;0}, z {4:+0.00;-0.00;0}{5}\n",
-                house.name, b.min.y, bestTop, dy, best, moves ? "" : " (already there)");
+            if (tilts) {
+                // Turn it about the middle of its base on the floor; the card stays upright.
+                model.RotateAround(new Vector3(b.center.x, b.min.y + SinkFor(world), b.center.z), Vector3.right, slope);
+            }
+            bool turns = Quaternion.Angle(oldRotation, model.localRotation) > 0.05f || Vector3.Distance(oldPosition, model.localPosition) > 0.005f;
+            bool moves = Mathf.Abs(dy) > 0.01f || Mathf.Abs(best) > 0.01f || turns;
+            sb.AppendFormat("  {0}: base {1:0.00} on floor {2:0.00}, move y {3:+0.00;-0.00;0}, z {4:+0.00;-0.00;0}, tilt {5:0.0}{6}\n",
+                house.name, b.min.y, bestTop, dy, best, slope, moves ? "" : " (already there)");
             if (moves && !dryRun) {
-                Undo.RecordObject(house.transform, "Rest house on platform");
                 house.transform.position += new Vector3(0f, dy, best);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(house.transform);
+                if (turns) {
+                    // A RectTransform saves its place as anchoredPosition; set that way, it is recorded.
+                    model.anchoredPosition3D = model.anchoredPosition3D;
+                    EditorUtility.SetDirty(model);
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(model);
+                }
                 moved++;
+            } else {
+                model.localPosition = oldPosition;
+                model.localRotation = oldRotation;
             }
         }
         foreach (var c in added) Object.DestroyImmediate(c);
@@ -279,6 +304,42 @@ public static class MapHouseTool {
         return local != null && local.sink.HasValue ? local.sink.Value : HouseSink;
     }
 
+    static bool Tilts(int world) {
+        LocalHouse local = LocalHouses.FirstOrDefault(h => h.world == world);
+        return local != null && local.tilts;
+    }
+
+    // Puts a house's model (its "Selector") back as its prefab has it.
+    static void Straighten(Transform model) {
+        Transform source = PrefabUtility.GetCorrespondingObjectFromSource(model);
+        if (source == null) return;
+        model.localPosition = source.localPosition;
+        model.localRotation = source.localRotation;
+    }
+
+    // If the house, moved by shift along z, stands on a connector: the turn about x (degrees) that
+    // points its up along the slope's normal, taken across its whole footprint, and the height of the
+    // floor under its middle. On any other floor both are left alone (no turn).
+    static void ConnectorSlope(Bounds b, float shift, System.Collections.Generic.List<MeshCollider> floors, ref float top, out float slope) {
+        slope = 0f;
+        float margin = b.size.z * 0.15f;
+        float z0 = b.min.z + margin + shift, z1 = b.max.z - margin + shift;
+        RaycastHit back, middle, front;
+        if (!FloorAt(b, z0, floors, out back) || !FloorAt(b, b.center.z + shift, floors, out middle) || !FloorAt(b, z1, floors, out front)) return;
+        if (middle.collider.GetComponent<Connector>() == null) return;
+        slope = -Mathf.Atan2(front.point.y - back.point.y, z1 - z0) * Mathf.Rad2Deg;
+        top = Mathf.Min(middle.point.y, (back.point.y + front.point.y) * 0.5f);
+    }
+
+    // The floor top under the house at z: the nearest to its base's height, within a house height of it.
+    static bool FloorAt(Bounds b, float z, System.Collections.Generic.List<MeshCollider> floors, out RaycastHit hit) {
+        var hits = Physics.RaycastAll(new Vector3(b.center.x, b.max.y + b.size.y, z), Vector3.down, b.size.y * 4f)
+            .Where(h => floors.Contains(h.collider as MeshCollider) && Mathf.Abs(h.point.y - b.min.y) < b.size.y)
+            .OrderBy(h => Mathf.Abs(h.point.y - b.min.y)).ToList();
+        hit = hits.FirstOrDefault();
+        return hits.Count > 0;
+    }
+
     static bool IsFloor(Transform t) {
         for (; t != null; t = t.parent)
             if (t.name.IndexOf("floor", System.StringComparison.OrdinalIgnoreCase) >= 0
@@ -295,13 +356,10 @@ public static class MapHouseTool {
         float margin = b.size.z * 0.15f;
         float lowest = float.PositiveInfinity, highest = float.NegativeInfinity;
         foreach (float z in new[] { b.min.z + margin, b.center.z, b.max.z - margin }) {
-            var origin = new Vector3(b.center.x, b.max.y + b.size.y, z + shift);
-            var hits = Physics.RaycastAll(origin, Vector3.down, b.size.y * 4f)
-                .Where(h => floors.Contains(h.collider as MeshCollider) && Mathf.Abs(h.point.y - b.min.y) < b.size.y)
-                .OrderBy(h => Mathf.Abs(h.point.y - b.min.y)).ToList();
-            if (hits.Count == 0) return false;
-            highest = Mathf.Max(highest, hits[0].point.y);
-            lowest = Mathf.Min(lowest, hits[0].point.y);
+            RaycastHit hit;
+            if (!FloorAt(b, z + shift, floors, out hit)) return false;
+            highest = Mathf.Max(highest, hit.point.y);
+            lowest = Mathf.Min(lowest, hit.point.y);
         }
         top = lowest;
         return highest - lowest < b.size.y * 0.5f;
@@ -341,6 +399,7 @@ public static class MapHouseTool {
         public float scale;
         public Vector3 partPosition;
         public float? sink;
+        public bool tilts; // leans with the slope of a connector it stands on
     }
 
     const string ModelDir = "Assets/Original/Local Assets/Models/World/";
@@ -349,7 +408,7 @@ public static class MapHouseTool {
         new LocalHouse { world = 2, name = "igloos", prefab = "Assets/Remastered/Prefabs/Menus/World2_menu_house.prefab",
             model = ModelDir + "world2_house_fbx.fbx", materials = ModelDir + "Materials/world2_house-ig_",
             main = "world2_house", mainMaterial = "lambert4.mat", part = "ig:pPlane1", partMaterial = "lambert8.mat",
-            scale = 0.04669f, partPosition = new Vector3(0f, -0.10462539f, -0.14771807f) },
+            scale = 0.04669f, partPosition = new Vector3(0f, -0.10462539f, -0.14771807f), tilts = true },
         // The hut, and its shadow plane.
         new LocalHouse { world = 3, name = "nut huts", prefab = "Assets/Remastered/Prefabs/Menus/World3_menu_house.prefab",
             model = ModelDir + "world3_house_fbx.fbx", materials = ModelDir + "Materials/world3_house-nuthut_baked_",

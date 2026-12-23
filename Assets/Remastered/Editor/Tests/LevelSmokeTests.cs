@@ -46,6 +46,17 @@ public class LevelSmokeTests
         Assert.IsEmpty(visibleOriginalButtons, "Original level buttons still active");
     }
 
+    // Every original cloud in the game faces the camera (they are flat, facing x) and moves.
+    internal static void AssertCloudsDrift()
+    {
+        foreach (var cloud in Object.FindObjectsByType<Kubrik.Legacy.Cloud>(FindObjectsSortMode.None))
+        {
+            Assert.Less(Quaternion.Angle(cloud.transform.rotation, Quaternion.identity), 0.1f, cloud.name + " is turned");
+            var drift = cloud.GetComponent<CloudDrift>();
+            Assert.IsTrue(drift != null && drift.speed != 0f && drift.min < drift.max, cloud.name + " does not drift");
+        }
+    }
+
     // Worlds 2 and 3's maps (built from the original menuSnow and menuMachine by WorldMapSetupTool) load through AppController
     // as choosing the world would, with a house per live level, and runs without errors.
     [UnityTest]
@@ -74,6 +85,11 @@ public class LevelSmokeTests
 
         Capture("World" + world + "_Map.png");
         Assert.AreEqual(world, ProgressManager.CurrentWorldNumber, "current world");
+        Color background = ProgressManager.GetWorldData(world).levelBackground;
+        foreach (var cam in map.GetComponentsInChildren<Camera>())
+            Assert.Less(Mathf.Abs(cam.backgroundColor.r - background.r) + Mathf.Abs(cam.backgroundColor.g - background.g)
+                + Mathf.Abs(cam.backgroundColor.b - background.b), 0.01f, cam.name + " background");
+        AssertCloudsDrift();
         // Houses of locked levels hide themselves, so count them all.
         Assert.AreEqual(MapHouseTool.LiveHouseNames(world).Length, map.GetComponentsInChildren<LevelSelector>(true).Length, "houses");
         Assert.IsTrue(map.GetComponentsInChildren<LevelSelector>(true)[0].gameObject.activeSelf == ProgressManager.instance.IsLevelUnlocked(world, 1),

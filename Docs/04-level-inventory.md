@@ -110,7 +110,8 @@ How many of the 60 level scenes use each original script, and what exists for it
 | `Tutorial2` | 58 | — | Not ported. Steps are configured in many levels; needs a pass to list them all |
 | `GeneralReset`, `PauseAction` | 60, 59 | `LevelObjectBase.DidRestartLevel`, state mask | Covered by design; each ported object must implement reset |
 | `Connector` + `CurvedSurface` | 46 | `Generation/Connector.cs` | Mesh generator ported; baked meshes in scenes still work |
-| `Cloud`, `cable`, `butterfly` | 39, 3, 20 | — | Scenery animation, not ported (`butterfly` is World 3 only) |
+| `Cloud` | 39 | `CloudDrift` | Done; added when the level starts |
+| `cable`, `butterfly` | 3, 20 | —, `Butterfly` | Scenery animation; `cable` not ported (`butterfly` is World 3 only) |
 
 ### Gameplay objects
 

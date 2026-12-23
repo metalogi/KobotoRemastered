@@ -23,6 +23,12 @@ public class WorldMap : KobotoMono {
 
         int currentWorldNumber = ProgressManager.CurrentWorldNumber;
 
+        // The map belongs to the world its scene is named after.
+        var match = System.Text.RegularExpressions.Regex.Match(gameObject.scene.name, @"^World(\d+)_Map$");
+        if (match.Success) {
+            ProgressManager.ApplyWorldBackground(int.Parse(match.Groups[1].Value), gameObject.scene);
+        }
+
       
         for (int i=0; i<levelSelectors.Length; i++) {
             int levelNumber = i + 1;
@@ -30,11 +36,17 @@ public class WorldMap : KobotoMono {
             bool isSelected = levelNumber == ProgressManager.CurrentLevelNumber;
             levelSelectors[i].Setup(this, levelNumber, isUnlocked, isSelected);
             if (isUnlocked) {
+                levelSelectors[i].ShowTokens(ProgressManager.instance.GetLevelProgress(currentWorldNumber, levelNumber));
                 swipeCam.AddTarget (levelSelectors [i].transform.position);
             }
             levelSelectors [i].Highlight (isSelected);
         
                 
+        }
+
+        if (levelSelectors.Length > 0) {
+            CloudDrift.StartClouds(gameObject.scene, levelSelectors[0].transform.position.z,
+                levelSelectors[levelSelectors.Length - 1].transform.position.z, 1f);
         }
 
         // Start the drag camera on the current level's house, framed the way the scene frames the

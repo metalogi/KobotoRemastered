@@ -638,6 +638,8 @@ MonoBehaviour:
   levelTitle: {fileID: 114005213459499634}
   playButton: {fileID: 114359500035737552}
   selectorButtonGroup: {fileID: 225203592399384012}
+  tokenCollected: {fileID: 2800000, guid: 02f934964f02b4e4b999816116d926be, type: 3}
+  tokenMissing: {fileID: 2800000, guid: 250bfa1bf4dffb14ab69301e02b6956f, type: 3}
 --- !u!114 &114772278151053330
 MonoBehaviour:
   m_ObjectHideFlags: 1

@@ -11,6 +11,10 @@ public class LevelSelector : MonoBehaviour {
     public Text levelTitle;
     public Button playButton;
     public CanvasGroup selectorButtonGroup;
+    [Tooltip("Shown on the card for each of the level's bonus tokens the player has.")]
+    public Texture tokenCollected;
+    [Tooltip("Shown, half transparent, for each one still to find.")]
+    public Texture tokenMissing;
 
     private int levelNumber ;
 
@@ -28,6 +32,24 @@ public class LevelSelector : MonoBehaviour {
         playButton.onClick.AddListener(PlayLevel);
         levelTitle.text = "Level " + levelNumber.ToString();
 
+    }
+
+    // A row of icons on the card under its title, one for each bonus token in the level, left to
+    // right as they stand in it: solid if collected, grey and see-through if not.
+    public void ShowTokens(LevelProgress progress) {
+        const float size = 0.85f, spacing = 1.05f, fromTop = 1.8f;
+        int count = progress != null ? progress.bonusTokenCount : 0;
+        for (int i = 0; i < count; i++) {
+            bool collected = i < progress.bonusTokens.Length && progress.bonusTokens[i];
+            var icon = new GameObject("Token" + (i + 1), typeof(RectTransform)).AddComponent<RawImage>();
+            icon.gameObject.layer = cardAnimator.gameObject.layer;
+            icon.transform.SetParent(cardAnimator.transform, false);
+            icon.texture = collected ? tokenCollected : tokenMissing;
+            icon.color = collected ? Color.white : new Color(1f, 1f, 1f, 0.5f);
+            icon.raycastTarget = false;
+            MenuParts.Place(icon.rectTransform, new Vector2(0.5f, 1f),
+                new Vector2((i - (count - 1) * 0.5f) * spacing, -fromTop), new Vector2(size, size));
+        }
     }
 
     public void Show(bool show) {

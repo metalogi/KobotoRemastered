@@ -14,8 +14,8 @@ public class WorldData
     public string worldUID;
     public string displayName;
     public bool live;
-    // Colour the world's level cameras clear to, behind everything (World 3's levels have no
-    // skybox, so this is their sky). Alpha 0: the levels keep their cameras' own colour.
+    // Colour the cameras of the world's levels and map clear to, behind everything (they have no
+    // skybox, so this is their sky). Alpha 0: the cameras keep their own colour.
     public Color levelBackground;
 
     public List<LevelData> levelData;
@@ -28,6 +28,9 @@ public class LevelData
     public string displayName;
     public string scenePath;
     public bool live;
+    // How many bonus tokens the level's scene has, for the level cards. Kept up to date by
+    // BonusTokenCounter whenever the scene is saved.
+    public int bonusTokenCount;
 }
 
 

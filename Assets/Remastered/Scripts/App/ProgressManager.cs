@@ -137,6 +137,7 @@ public class ProgressManager : MonoBehaviour {
                 levelProgress.levelUID = level.levelUID;
                 levelProgress.scenePath = level.scenePath;
                 levelProgress.bonusTokens = new bool[3];
+                levelProgress.bonusTokenCount = level.bonusTokenCount;
 
                 worldProgress.Add(levelProgress);
                // savedLevelsProgress.Add(levelProgress);
@@ -297,6 +298,21 @@ public class ProgressManager : MonoBehaviour {
         return gameData.worldData[worldNumber - 1];
     }
 
+    // Makes a scene's cameras clear to the world's background colour (GameData), where it has one.
+    public static void ApplyWorldBackground(int worldNumber, UnityEngine.SceneManagement.Scene scene) {
+        WorldData world = GetWorldData(worldNumber);
+        if (world == null || world.levelBackground.a <= 0f) {
+            return;
+        }
+        Color background = world.levelBackground;
+        background.a = 1f;
+        foreach (GameObject root in scene.GetRootGameObjects()) {
+            foreach (Camera cam in root.GetComponentsInChildren<Camera>(true)) {
+                cam.backgroundColor = background;
+            }
+        }
+    }
+
     // Display name of any world in GameData by position, live or not (the world select screen
     // shows worlds whose levels are not converted yet).
     public static string GetAnyWorldName(int worldNumber) {
@@ -340,8 +356,9 @@ public class ProgressManager : MonoBehaviour {
     public LevelProgress GetLevelProgress(int worldNumber, int levelNumber) {
 
         if (WorldExists(worldNumber - 1, levelNumber - 1)) {
-            if (AllLevelsPlayable) return new LevelProgress { unlocked = true };
-            return gameProgress[worldNumber - 1][levelNumber - 1];
+            LevelProgress progress = gameProgress[worldNumber - 1][levelNumber - 1];
+            if (AllLevelsPlayable) return new LevelProgress { unlocked = true, bonusTokenCount = progress.bonusTokenCount };
+            return progress;
         }
         return null;
     }
@@ -542,6 +559,7 @@ public class LevelProgress {
     public bool unlocked;
     public bool passed;
     public bool[] bonusTokens = new bool[3];
+    public int bonusTokenCount; // how many the level has; bonusTokens can be longer
 
     public void LoadFromSave(LevelSaveData from)
     {

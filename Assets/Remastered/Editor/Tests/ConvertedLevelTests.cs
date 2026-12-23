@@ -130,6 +130,8 @@ public class ConvertedLevelTests
                 Assert.Less(Mathf.Abs(cam.backgroundColor.r - world.levelBackground.r) + Mathf.Abs(cam.backgroundColor.g - world.levelBackground.g)
                     + Mathf.Abs(cam.backgroundColor.b - world.levelBackground.b), 0.01f, cam.name + " background");
 
+        LevelSmokeTests.AssertCloudsDrift();
+
         // One music track at a time: the level's, through MusicPlayer.
         var music = Object.FindObjectsByType<AudioSource>(FindObjectsSortMode.None)
             .Where(s => s.isPlaying && s.volume > 0f && s.outputAudioMixerGroup != null && s.outputAudioMixerGroup.name == "Music")
