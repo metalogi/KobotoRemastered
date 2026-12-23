@@ -7,8 +7,6 @@ using UnityEngine.EventSystems;
 // arrows, MagnetControls pulls with magnets. Read by InputModuleHold.
 public abstract class SideControls : TouchControl, ICanvasRaycastFilter, IInitializePotentialDragHandler, IPointerDownHandler, IDragHandler, IPointerUpHandler {
 
-    const float creatureRadius = 0.7f; // metres
-
     static readonly List<SideControls> all = new List<SideControls>();
 
     struct Finger {
@@ -29,6 +27,16 @@ public abstract class SideControls : TouchControl, ICanvasRaycastFilter, IInitia
         }
     }
 
+    // Whether a press there (in pixels) would steer.
+    public static bool Steers(Vector2 position) {
+        foreach (SideControls controls in all) {
+            if (controls.Visible) return controls.Side(position) != 0f;
+        }
+        return false;
+    }
+
+    protected UIGame hud;
+
     // How much of the screen's width, in the middle, does not steer.
     protected virtual float DeadWidth {
         get { return 0f; }
@@ -41,6 +49,7 @@ public abstract class SideControls : TouchControl, ICanvasRaycastFilter, IInitia
     public override void Awake() {
         base.Awake();
         all.Add(this);
+        hud = GetComponentInParent<UIGame>();
         rect.anchorMin = Vector2.zero;
         rect.anchorMax = Vector2.one;
         rect.offsetMin = rect.offsetMax = Vector2.zero;
@@ -54,23 +63,9 @@ public abstract class SideControls : TouchControl, ICanvasRaycastFilter, IInitia
         fingers.Clear();
     }
 
-    // Where a creature that the input moves is on the HUD, from the middle of the screen, and about how
-    // wide it is from its middle. False if there is nothing to show.
+    // As UIGame.Locate.
     protected bool Locate(Koboto koboto, out Vector2 centre, out float radius) {
-        centre = Vector2.zero;
-        radius = 0f;
-        Level level = GameManager.Instance != null ? GameManager.Instance.currentLevel : null;
-        Camera cam = level != null && level.cameraController != null ? level.cameraController.mainCamera : null;
-        if (cam == null || koboto == null || koboto.currentState != KobotoState.Alive) return false;
-
-        Vector3 middle = cam.WorldToScreenPoint(koboto.Center);
-        if (middle.z <= 0f) return false;
-        Vector3 side = cam.WorldToScreenPoint(koboto.Center + cam.transform.right * creatureRadius);
-        Vector2 edge;
-        RectTransformUtility.ScreenPointToLocalPointInRectangle(rect, middle, null, out centre);
-        RectTransformUtility.ScreenPointToLocalPointInRectangle(rect, side, null, out edge);
-        radius = Mathf.Abs(edge.x - centre.x);
-        return true;
+        return hud.Locate(koboto, out centre, out radius);
     }
 
     // The level's creatures, or null.

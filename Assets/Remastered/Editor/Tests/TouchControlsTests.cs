@@ -158,7 +158,7 @@ public class TouchControlsTests
         var kobotos = GameManager.Instance.currentLevel.kobotos;
         kobotos[0].AddAttachment(EAttachmentType.Wheels);
         yield return Wait(0.5f);
-        Assert.AreEqual(0, magnets.CreaturesPulled, "No lines until a side is held");
+        Assert.IsNull(magnets.Target, "No lines until a side is held");
         ToolsAreAboveTheMagnet("at rest");
 
         // The middle third, around the creature, does not steer.
@@ -184,7 +184,8 @@ public class TouchControlsTests
             float startZ = kobotos[0].transform.position.z;
             yield return Wait(2f);
             Assert.AreEqual(TouchSettings.DefaultStrength * side, InputManager.Instance.Read().move, 0.001f, "The same as an arrow key");
-            Assert.AreEqual(kobotos.Count(x => x.currentState == KobotoState.Alive), magnets.CreaturesPulled, "Lines from every creature");
+            Koboto nearest = kobotos.Where(x => x.currentState == KobotoState.Alive).OrderBy(x => x.transform.position.z * side).Last();
+            Assert.AreEqual(nearest, magnets.Target, "Lines from the creature nearest the magnet");
             if (side < 0f) Assert.AreEqual(0f, magnets.HeightError, 60f, "The magnet lines up with the creature");
             else Assert.Less(magnets.HeightError, 60f, "The magnet is not above the creature");
             ToolsAreAboveTheMagnet("held on side " + side);
@@ -195,9 +196,93 @@ public class TouchControlsTests
             yield return null;
             yield return null;
             Assert.AreEqual(0f, SideControls.Direction, "Released");
-            Assert.AreEqual(0, magnets.CreaturesPulled, "No lines after letting go");
+            Assert.IsNull(magnets.Target, "No lines after letting go");
         }
         yield return new ExitPlayMode();
+    }
+
+    // On a level with two creatures, a tap near one selects it, wherever it is on the screen.
+    [UnityTest]
+    public IEnumerator TappingSelectsACreature()
+    {
+        EditorSceneManager.OpenScene(MainScene);
+        yield return new EnterPlayMode();
+        TouchSettings.Set(ETouchStyle.Magnets, TouchSettings.DefaultStrength, false);
+        yield return WaitUntil(() => AppController.Instance != null && ProgressManager.instance != null, "AppController did not start");
+        yield return Wait(2f);
+        AppController.Instance.PlayTestScene("World1/Level17");
+        yield return WaitUntil(() => Game != null && Game.currentLevel != null && Game.currentState == EGameState.Play
+            && Game.currentLevel.kobotos != null && Game.currentLevel.kobotos.Count == 2, "The level did not start");
+        yield return Wait(3f);
+
+        Level level = Game.currentLevel;
+        var magnets = Object.FindAnyObjectByType<MagnetControls>();
+        var marker = Object.FindAnyObjectByType<SelectionMarker>();
+        magnets.ShowForTouch();
+        yield return null;
+        yield return null;
+        Koboto a = level.kobotos[0], b = level.kobotos[1];
+        Assert.AreEqual(a, level.GetSelectedKoboto(), "The first to start with");
+        Assert.AreEqual(a, marker.Target, "Marked");
+
+        // A fingertip off its middle, away from the other creature.
+        Vector2 offset = Vector2.right * (Mathf.Sign(OnScreen(b).x - OnScreen(a).x) * Screen.width * 0.04f);
+        Tap(level, OnScreen(b) + offset);
+        Assert.AreEqual(b, level.GetSelectedKoboto(), "Tapping near the second selects it");
+        yield return null;
+        yield return null;
+        Assert.AreEqual(b, marker.Target, "The marker follows");
+        Tap(level, OnScreen(a) - offset);
+        Assert.AreEqual(a, level.GetSelectedKoboto(), "And back");
+        Tap(level, new Vector2(Screen.width, Screen.height) * 0.02f);
+        Assert.AreEqual(a, level.GetSelectedKoboto(), "Tapping elsewhere changes nothing");
+
+        // Where holding steers, only a quick press selects.
+        TouchSettings.Set(ETouchStyle.Hold, TouchSettings.DefaultStrength, false);
+        Object.FindAnyObjectByType<HoldControls>().ShowForTouch();
+        magnets.ShowForTouch();
+        yield return null;
+        Assert.IsTrue(SideControls.Steers(OnScreen(b)), "The whole screen steers");
+        level.PressStarted(0, OnScreen(b));
+        Assert.AreEqual(a, level.GetSelectedKoboto(), "Not until it lifts");
+        yield return Wait(0.6f);
+        level.PressEnded(0, OnScreen(b));
+        Assert.AreEqual(a, level.GetSelectedKoboto(), "A long press only steers");
+        Tap(level, OnScreen(b));
+        Assert.AreEqual(b, level.GetSelectedKoboto(), "A tap selects");
+
+        // Each magnet's lines go to the creature on its side, whichever is selected.
+        TouchSettings.Set(ETouchStyle.Magnets, TouchSettings.DefaultStrength, false);
+        yield return null;
+        yield return null;
+        foreach (float side in new[] { 1f, -1f })
+        {
+            var thumb = Press(0, new Vector2(0.5f + 0.4f * side, 0.2f), magnets.gameObject);
+            yield return null;
+            yield return null;
+            Koboto nearest = OnScreen(a).x * side > OnScreen(b).x * side ? a : b;
+            Assert.AreEqual(nearest, magnets.Target, "Lines on side " + side);
+            ExecuteEvents.Execute(magnets.gameObject, thumb, ExecuteEvents.pointerUpHandler);
+        }
+
+        // Once the selected creature is home, the other is selected, with nothing left to choose.
+        b.SetState(KobotoState.Rescued);
+        yield return null;
+        yield return null;
+        Assert.AreEqual(a, level.GetSelectedKoboto(), "The one still out");
+        Assert.IsNull(marker.Target, "No marker");
+        yield return new ExitPlayMode();
+    }
+
+    static Vector2 OnScreen(Koboto koboto)
+    {
+        return Game.currentLevel.cameraController.mainCamera.WorldToScreenPoint(koboto.Center);
+    }
+
+    static void Tap(Level level, Vector2 position)
+    {
+        level.PressStarted(0, position);
+        level.PressEnded(0, position);
     }
 
     // Presses at a position given as a fraction of the screen, checking what is there.

@@ -27,7 +27,7 @@ Naming: original `DoubleWheels` = remastered **Wheels**; original `QuadWheels` =
 
 ## Several creatures
 
-- **Switching:** on levels with more than one creature, Tab or clicking a creature selects it. The tool buttons and the camera follow the selected creature, and a marker shows above it. Tilt moves every creature, as in the original.
+- **Switching:** on levels with more than one creature, Tab, or tapping or clicking on or near a creature, selects it (`Level.PressStarted`; where holding steers, only a quick tap does). The tool buttons and the camera follow the selected creature, and an arrow shows above it (`SelectionMarker`) while there is another to choose. When the selected one gets home, the other is selected. The steering magnet's lines go to one creature only: the one on the screen nearest the held side. Tilt moves every creature, as in the original.
 - **Tool limits:** `Level.toolLimits` can cap how many creatures carry a tool at once (for "DoubleWheels ×2" and similar). The HUD button shows how many are left; tools not listed are unlimited. The values come from the original level data in Stage 4's converter.
 - **Linked creatures:** a carried creature becomes kinematic and a child of its carrier, and applies no forces of its own. `Koboto.RideOn` / `StopRiding` handle this; any state change other than Alive, or removing the magnet, ends it.
 

@@ -69,10 +69,12 @@ public class GameCam : KCam {
     }
 
     void OnKobotoSelected(Koboto koboto) {
+        // The camera already glides to the one still out there.
+        bool fromRescued = targetK != null && targetK.currentState == KobotoState.Rescued;
         targetK = koboto;
         target = koboto.transform;
         // While framing several creatures the aim doesn't depend on which one is selected.
-        if (!framingSeveral) posStack.SetAll(target.position + aimYOffset * Vector3.up);
+        if (!framingSeveral && !fromRescued) posStack.SetAll(target.position + aimYOffset * Vector3.up);
   
 
     }

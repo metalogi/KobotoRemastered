@@ -46,6 +46,7 @@ public class UIGame : KobotoMono {
         Sfx.AddClicks(gameObject);
         wheelHint = WheelHint.Create(this, attachmentButtonParent);
         navButtonAnimator = navButtonParent.GetComponent<Animator>();
+        SelectionMarker.Create(this); // the touch controls go behind it
         TouchControl.Create<TouchSlider>(root);
         TouchControl.Create<HoldControls>(root);
         TouchControl.Create<MagnetControls>(root);
@@ -77,6 +78,37 @@ public class UIGame : KobotoMono {
             HideNavButtons();
             break;
         }
+    }
+
+    const float creatureRadius = 0.7f; // metres
+
+    // Where a living creature is on the HUD, from the middle of the screen, and about how wide it is
+    // from its middle, in HUD units. False if there is nothing to show.
+    public bool Locate(Koboto koboto, out Vector2 centre, out float radius) {
+        centre = Vector2.zero;
+        radius = 0f;
+        Level level = game != null ? game.currentLevel : null;
+        Camera cam = level != null && level.cameraController != null ? level.cameraController.mainCamera : null;
+        if (cam == null || koboto == null || koboto.currentState != KobotoState.Alive) return false;
+
+        Vector3 middle = cam.WorldToScreenPoint(koboto.Center);
+        if (middle.z <= 0f) return false;
+        centre = FromScreen(middle);
+        radius = Mathf.Abs(FromScreen(cam.WorldToScreenPoint(koboto.Center + cam.transform.right * creatureRadius)).x - centre.x);
+        return true;
+    }
+
+    // A position in pixels, as HUD units from the middle of the screen.
+    public Vector2 FromScreen(Vector2 pixels) {
+        Vector2 point;
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(root, pixels, null, out point);
+        return point - root.rect.center;
+    }
+
+    // Whether a position from Locate is on the screen.
+    public bool OnScreen(Vector2 position) {
+        Vector2 half = root.rect.size * 0.5f;
+        return Mathf.Abs(position.x) <= half.x && Mathf.Abs(position.y) <= half.y;
     }
 
     void ShowNavButtons(RectTransform buttonGroupTransform) {

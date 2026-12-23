@@ -95,11 +95,13 @@ public class Level : KobotoMono {
     }
 
 
-    // On levels with more than one creature, Tab or clicking a creature picks which one the tool
+    // On levels with more than one creature, Tab or tapping a creature picks which one the tool
     // buttons (and the camera) apply to. Tilting still moves every creature, as in the original.
     void UpdateCreatureSelection()
     {
-        if (Input.GetKeyDown(KeyCode.Tab))
+        // Once the selected creature is home, the buttons go to one that is still out.
+        bool rescued = selectedKoboto != null && selectedKoboto.currentState == KobotoState.Rescued;
+        if (rescued || Input.GetKeyDown(KeyCode.Tab))
         {
             int start = Mathf.Max(0, kobotos.IndexOf(selectedKoboto));
             for (int i = 1; i <= kobotos.Count; i++)
@@ -112,43 +114,92 @@ public class Level : KobotoMono {
                 }
             }
         }
-        Vector2 press;
-        if (gameCam != null && TryGetPress(out press))
-        {
-            Camera cam = gameCam.GetComponent<Camera>();
-            if (cam == null) cam = Camera.main;
-            if (cam != null)
-            {
-                foreach (RaycastHit hit in Physics.RaycastAll(cam.ScreenPointToRay(press), 1000f))
-                {
-                    Koboto clicked = hit.collider.GetComponentInParent<Koboto>();
-                    if (clicked != null && kobotos.Contains(clicked) && clicked != selectedKoboto)
-                    {
-                        SelectKoboto(clicked);
-                        break;
-                    }
-                }
-            }
-        }
+        ReadPresses();
     }
 
-    // Where the player has just clicked or touched, away from the HUD's controls. Looks at every
-    // finger: the mouse only follows the first one, which may be holding the movement slider.
-    static bool TryGetPress(out Vector2 position)
+    // How near a creature's middle a tap must be, in HUD units (the canvas is 2208 wide): about a
+    // fingertip on a phone, where the creatures are much smaller than that.
+    const float tapRadius = 150f;
+    const float tapTime = 0.3f;
+    const int mouseId = -1;
+
+    // Presses near a creature that is not selected, where holding would steer.
+    struct CreaturePress {
+        public Koboto koboto;
+        public Vector2 position;
+        public float time;
+    }
+    readonly Dictionary<int, CreaturePress> creaturePresses = new Dictionary<int, CreaturePress>();
+
+    // Looks at every finger: the mouse only follows the first one, which may be steering.
+    void ReadPresses()
     {
-        position = Vector2.zero;
-        if (SettingsScreen.IsOpen) return false;
+        if (SettingsScreen.IsOpen)
+        {
+            creaturePresses.Clear();
+            return;
+        }
         for (int i = 0; i < Input.touchCount; i++)
         {
             Touch touch = Input.GetTouch(i);
-            if (touch.phase == TouchPhase.Began && !IsOverControl(touch.position))
-            {
-                position = touch.position;
-                return true;
-            }
+            if (touch.phase == TouchPhase.Began) PressStarted(touch.fingerId, touch.position);
+            else if (touch.phase == TouchPhase.Ended) PressEnded(touch.fingerId, touch.position);
+            else if (touch.phase == TouchPhase.Canceled) creaturePresses.Remove(touch.fingerId);
         }
-        position = Input.mousePosition;
-        return Input.touchCount == 0 && Input.GetMouseButtonDown(0) && !IsOverControl(position);
+        if (Input.touchCount == 0)
+        {
+            if (Input.GetMouseButtonDown(0)) PressStarted(mouseId, Input.mousePosition);
+            if (Input.GetMouseButtonUp(0)) PressEnded(mouseId, Input.mousePosition);
+        }
+    }
+
+    // Selects a creature at once, except where holding steers (SideControls): there it waits to see
+    // whether the press is a tap. Public for tests, as is PressEnded.
+    public void PressStarted(int id, Vector2 position)
+    {
+        creaturePresses.Remove(id);
+        if (IsOverControl(position)) return;
+        Koboto koboto = CreatureAt(position);
+        if (koboto == null || koboto == selectedKoboto) return;
+        if (SideControls.Steers(position))
+        {
+            creaturePresses[id] = new CreaturePress { koboto = koboto, position = position, time = Time.unscaledTime };
+        }
+        else
+        {
+            SelectKoboto(koboto);
+        }
+    }
+
+    public void PressEnded(int id, Vector2 position)
+    {
+        CreaturePress press;
+        if (!creaturePresses.TryGetValue(id, out press)) return;
+        creaturePresses.Remove(id);
+        UIGame hud = GameManager.Instance.gameUI;
+        if (Time.unscaledTime - press.time > tapTime
+            || Vector2.Distance(hud.FromScreen(position), hud.FromScreen(press.position)) > tapRadius) return;
+        if (press.koboto != null && press.koboto.currentState == KobotoState.Alive) SelectKoboto(press.koboto);
+    }
+
+    // The living creature nearest to a position on the screen, if a finger there would touch it.
+    Koboto CreatureAt(Vector2 position)
+    {
+        UIGame hud = GameManager.Instance.gameUI;
+        Vector2 point = hud.FromScreen(position);
+        Koboto nearest = null;
+        float nearestDistance = float.MaxValue;
+        foreach (Koboto koboto in kobotos)
+        {
+            Vector2 centre;
+            float radius;
+            if (!hud.Locate(koboto, out centre, out radius)) continue;
+            float distance = Vector2.Distance(point, centre);
+            if (distance > Mathf.Max(tapRadius, radius * 1.5f) || distance >= nearestDistance) continue;
+            nearest = koboto;
+            nearestDistance = distance;
+        }
+        return nearest;
     }
 
     static readonly List<RaycastResult> controlHits = new List<RaycastResult>();
@@ -167,20 +218,6 @@ public class Level : KobotoMono {
             }
         }
         return false;
-    }
-
-    void OnGUI()
-    {
-        // Marks the selected creature when there is a choice.
-        if (currentGameState != EGameState.Play || !KobotosReady || kobotos.Count < 2 || selectedKoboto == null) return;
-        Camera cam = Camera.main;
-        if (gameCam != null && gameCam.GetComponent<Camera>() != null) cam = gameCam.GetComponent<Camera>();
-        if (cam == null) return;
-        Vector3 p = cam.WorldToScreenPoint(selectedKoboto.transform.position + Vector3.up * 1.6f);
-        if (p.z < 0f) return;
-        var style = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 28, fontStyle = FontStyle.Bold };
-        style.normal.textColor = new Color(1f, 0.85f, 0.2f);
-        GUI.Label(new Rect(p.x - 30f, Screen.height - p.y - 30f, 60f, 40f), "\u25BC", style);
     }
 
     // Several objects can share a tag (Level 10's camera has a child 'BlurForeground' also tagged
