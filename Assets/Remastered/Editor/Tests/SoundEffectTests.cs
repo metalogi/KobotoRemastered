@@ -235,6 +235,25 @@ public class SoundEffectTests
         yield return new ExitPlayMode();
     }
 
+    [UnityTest]
+    public IEnumerator RollingStopsWithoutWheels()
+    {
+        EditorSceneManager.OpenScene(MainScene);
+        yield return new EnterPlayMode();
+        yield return Play(() => AppController.Instance.PlayToolTestLevel());
+        Koboto a = Level.GetSelectedKoboto();
+        foreach (var wheels in new[] { EAttachmentType.Wheels, EAttachmentType.DoubleWheels })
+        {
+            if (!a.HasTool(wheels)) a.AddAttachment(wheels);
+            yield return Wait(0.5f);
+            Assert.IsTrue(a.soundPlayer.rollSound.isPlaying, wheels + " on");
+            a.RemoveAttachmentOfType(wheels);
+            yield return Wait(0.3f);
+            Assert.IsFalse(a.soundPlayer.rollSound.isPlaying, wheels + " off");
+        }
+        yield return new ExitPlayMode();
+    }
+
     // Platforms sound as they move (World 1 level 7's carries the house).
     [UnityTest]
     public IEnumerator MovingPlatformsSound()

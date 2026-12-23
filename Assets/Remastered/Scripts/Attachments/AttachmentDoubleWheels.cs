@@ -7,6 +7,12 @@ public class AttachmentDoubleWheels : AttachmentBase
 
     [Tooltip("Force holding the wheels against a ceiling (they drive along ceilings, like the original QuadWheels).")]
     public float maxUpForce = 400f;
+    // Nothing else stops the roll once the wheels are gone.
+    public override void OnRemoveFromKoboto(Koboto koboto) {
+        base.OnRemoveFromKoboto(koboto);
+        koboto.soundPlayer.StopRoll();
+    }
+
     public override void UpdateKoboto(Koboto koboto, KobotoSensor sensors)
     {
         float rollVol = 0f;
