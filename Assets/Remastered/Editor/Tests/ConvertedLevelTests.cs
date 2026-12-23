@@ -143,17 +143,22 @@ public class ConvertedLevelTests
         // only (the default): the aim stays on the creatures and the point is in view. Not: the aim goes
         // part of the way (the zone's weight) towards the point. With the camera's useInterestZones off:
         // the aim is on the creatures. The game camera looks straight across the level, so its z is its
-        // aim's. (A zone on a moving platform is taken off it and left where it is, so the camera isn't
-        // trailing it. One on a hazard, such as a spiky roller, would kill the creatures, so a zone
-        // standing on its own is taken first.)
+        // aim's. A zone on something that moves is taken off it and left where it is, so the camera isn't
+        // trailing it; one that is itself the moving thing (a rolling shell, whose trigger is a child with
+        // a zone of its own) is taken last. The zone is checked alone: the level's other zones, which can
+        // cover the same place, are switched off, and so is every collider but its trigger and the
+        // creatures', as some zones are centred on a hazard or the goal, which would end the level.
         var zone = Object.FindObjectsByType<LevelObjectInterest>(FindObjectsSortMode.InstanceID)
-            .Where(z => z.enter && z.trigger != null && z.trigger.isTrigger)
-            .OrderBy(z => z.transform.parent != null && (z.transform.parent.GetComponentInParent<Rigidbody>() != null
-                || z.transform.parent.GetComponentInParent<LevelObjectBase>() != null) ? 1 : 0)
+            .Where(z => z.isActiveAndEnabled && z.enter && z.trigger != null && z.trigger.enabled && z.trigger.isTrigger)
+            .OrderBy(z => z.trigger.gameObject != z.gameObject || z.GetComponent<Rigidbody>() != null ? 1 : 0)
             .FirstOrDefault();
         if (zone != null)
         {
             zone.transform.SetParent(null, true);
+            foreach (var other in Object.FindObjectsByType<LevelObjectInterest>(FindObjectsSortMode.None))
+                if (other != zone) other.enabled = false;
+            foreach (var collider in Object.FindObjectsByType<Collider>(FindObjectsSortMode.None))
+                if (collider != zone.trigger && collider.GetComponentInParent<Koboto>() == null) collider.enabled = false;
             Bounds zoneBounds = zone.trigger.bounds;
             float along = -0.6f * Mathf.Min(zoneBounds.extents.y, zoneBounds.extents.z);
             var gameCam = level.gameCam;
@@ -180,6 +185,8 @@ public class ConvertedLevelTests
                 // How far the aim has gone from the creatures towards the zone's point (0 to 1).
                 float creaturesZ = zone.trigger.bounds.center.z + along;
                 aimed[mode] = (gameCam.transform.position.z - creaturesZ) / (zone.transform.position.z - creaturesZ);
+                foreach (var koboto in level.kobotos)
+                    Assert.AreEqual(KobotoState.Alive, koboto.currentState, koboto.name + " held in interest zone " + zone.name);
                 if (mode == "pull back")
                 {
                     Assert.AreEqual(zone, LevelObjectInterest.Current, "creatures inside interest zone " + zone.name);
