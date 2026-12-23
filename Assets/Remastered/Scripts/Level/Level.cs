@@ -290,6 +290,7 @@ public class Level : KobotoMono {
 
         case EGameState.Intro:
             cameraController.SwitchToCamera("Intro");
+            MusicPlayer.Instance.PlayTrack (musicTrack, true);
             break;
 
         case EGameState.Play:
@@ -300,12 +301,14 @@ public class Level : KobotoMono {
                 ResetKobotos ();
             }
             MusicPlayer.Instance.PlayTrack (musicTrack, true);
+            if (fromState == EGameState.Map) Sfx.Play(ESound.MapClose);
             break;
 
         case EGameState.Map:
             mapCam.SetFocus (gameCam.target.position, 30f);
             cameraController.LerpToCamera ("Map", 0.5f);
             MusicPlayer.Instance.PlayTrack (MusicTrack.Pause, false);
+            Sfx.Play(ESound.MapOpen);
             break;
 
         case EGameState.Won:

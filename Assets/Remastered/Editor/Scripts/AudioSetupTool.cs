@@ -314,6 +314,9 @@ public static class AudioSetupTool
             Entry(ESound.Splash, 0f, (Fx + "splash", 0.5f)),
             Entry(ESound.Firework, 0.1f, (Fx + "fireworks_rocket_explosion_02", 0.6f), (Fx + "fireworks_rocket_explosion_03", 0.8f),
                 (Fx + "fireworks_rocket_explosion_05", 1f), (Fx + "fireworks_rocket_explosion_06", 0.9f)),
+            Entry(ESound.MapOpen, 0f, (Fx + "zoom_out_01", 0.25f)),
+            Entry(ESound.MapClose, 0f, (Fx + "zoom_in_01", 0.25f)),
+            Entry(ESound.StartLevel, 0f, (Fx + "equipment_switch_15", 0.5f)),
         };
         AssetDatabase.CreateAsset(bank, BankPath);
         log.Add("made " + BankPath);

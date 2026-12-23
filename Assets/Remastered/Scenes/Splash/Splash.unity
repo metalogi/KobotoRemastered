@@ -1879,7 +1879,7 @@ AudioSource:
     type: 2}
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 21be1c41c1f144b52b3ac39e989f0de0, type: 3}
-  m_PlayOnAwake: 1
+  m_PlayOnAwake: 0
   m_Volume: 1
   m_Pitch: 1
   Loop: 1
@@ -3881,6 +3881,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4023732f7f0aa52429554fdc2f124d0e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SimpleSplash
+  music: {fileID: 644}
 --- !u!114 &1572808438
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3904,6 +3905,7 @@ MonoBehaviour:
   intro:
   - {fileID: 636}
   - {fileID: 727}
+  music: {fileID: 644}
   companyScreen: {fileID: 1949970717}
   companyLogo: {fileID: 622276117}
   playButton: {fileID: 550396258}
@@ -3912,6 +3914,7 @@ MonoBehaviour:
   logoFadeOut: 0.7
   playButtonWait: 2.5
   playButtonFadeIn: 0.8
+  waitForTap: 0
 --- !u!4 &1572808439
 Transform:
   m_ObjectHideFlags: 0

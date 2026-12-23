@@ -90,7 +90,9 @@ public static class SplashSetupTool
         sky.GetComponent<Renderer>().sharedMaterial = OpaqueSky();
 
         RemoveUnused(all, camera);
-        camera.GetComponent<AudioSource>().outputAudioMixerGroup =
+        var music = camera.GetComponent<AudioSource>();
+        music.playOnAwake = false; // SplashIntro starts it
+        music.outputAudioMixerGroup =
             AssetDatabase.LoadAssetAtPath<AudioMixer>(MixerPath).FindMatchingGroups(string.Empty).First(g => g.name == "Music");
 
         var splash = new GameObject("Splash");
@@ -100,7 +102,10 @@ public static class SplashSetupTool
         intro.ground = ground;
         intro.clouds = clouds.ToArray();
         intro.intro = new[] { cameraMove, logo };
-        AddOverlay(intro, splash.AddComponent<SimpleSplash>());
+        intro.music = music;
+        var leave = splash.AddComponent<SimpleSplash>();
+        leave.music = music;
+        AddOverlay(intro, leave);
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);

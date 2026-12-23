@@ -35,6 +35,38 @@ public class SplashTests
         yield return new ExitPlayMode();
     }
 
+    // As in a browser, which plays no sound before a tap.
+    [UnityTest]
+    public IEnumerator WaitsForATapInABrowser()
+    {
+        EditorSceneManager.OpenScene(SplashScene);
+        Object.FindAnyObjectByType<SplashIntro>().waitForTap = true;
+        yield return new EnterPlayMode();
+        yield return CheckWaiting();
+        yield return new ExitPlayMode();
+    }
+
+    static IEnumerator CheckWaiting()
+    {
+        var splash = Object.FindAnyObjectByType<SplashIntro>();
+        yield return Until(() => Prompt(splash) != null, "No prompt");
+        double end = EditorApplication.timeSinceStartup + 3;
+        while (EditorApplication.timeSinceStartup < end) yield return null;
+        Assert.AreEqual(1f, splash.companyLogo.alpha, "The logo did not wait");
+        Assert.IsFalse(splash.music.isPlaying, "The tune started before the tap");
+        splash.waitForTap = false; // as a tap
+        yield return Until(() => splash.music.isPlaying, "The tune did not start");
+        yield return null;
+        Assert.IsTrue(Prompt(splash) == null, "The prompt is still there");
+        yield return Until(() => splash.playButton.interactable, "The Play button did not come up");
+        Assert.IsTrue(splash.music.isPlaying, "The tune stopped");
+    }
+
+    static UnityEngine.UI.Text Prompt(SplashIntro splash)
+    {
+        return splash.companyScreen.GetComponentInChildren<UnityEngine.UI.Text>();
+    }
+
     // Apart from the test itself: entering play mode loses what a test's lambdas hold.
     static IEnumerator CheckSplash()
     {
@@ -48,6 +80,7 @@ public class SplashTests
 
         yield return Until(() => splash.companyLogo.alpha >= 1f, "The company logo did not appear");
         yield return Until(() => splash.companyScreen.alpha < 1f, "The company screen did not fade");
+        Assert.IsTrue(splash.music.isPlaying, "The title tune is not playing");
         Assert.AreEqual(0f, splash.companyLogo.alpha, "The company logo was still showing when the scene appeared");
 
         // The wide view must be covered during the camera's move too.

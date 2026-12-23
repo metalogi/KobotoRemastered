@@ -19,6 +19,9 @@ public enum ESound {
     Splat,
     Splash,
     Firework,
+    MapOpen,
+    MapClose,
+    StartLevel,
 }
 
 public class SoundBank : ScriptableObject {

@@ -178,14 +178,7 @@ public class WorldSelect : MonoBehaviour {
         if (chooseSound != null) chooseSound.Play();
         if (w.anim != null) w.anim.Play();
         yield return new WaitForSeconds(chooseDelay);
-        if (music != null) {
-            float start = music.volume;
-            for (float t = 0f; t < musicFadeTime; t += Time.deltaTime) {
-                music.volume = Mathf.Lerp(start, 0f, t / musicFadeTime);
-                yield return null;
-            }
-            music.volume = 0f;
-        }
+        if (music != null) yield return MusicPlayer.FadeOut(music, musicFadeTime);
         AppController.Instance.LoadWorldMap(w.worldNumber);
     }
 

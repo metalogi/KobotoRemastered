@@ -88,3 +88,18 @@ MonoBehaviour:
     - clip: {fileID: 8300000, guid: b094a8d921ed045b5af97515884b2c0c, type: 3}
       volume: 0.9
     pitchVariation: 0.1
+  - sound: 13
+    takes:
+    - clip: {fileID: 8300000, guid: 19dfaed66a0034ba6bd0e62c3d6b258f, type: 3}
+      volume: 0.25
+    pitchVariation: 0
+  - sound: 14
+    takes:
+    - clip: {fileID: 8300000, guid: d48fc50226be241d29461a26203369f8, type: 3}
+      volume: 0.25
+    pitchVariation: 0
+  - sound: 15
+    takes:
+    - clip: {fileID: 8300000, guid: dd5de391336bb427fb304c4188dad28f, type: 3}
+      volume: 0.5
+    pitchVariation: 0

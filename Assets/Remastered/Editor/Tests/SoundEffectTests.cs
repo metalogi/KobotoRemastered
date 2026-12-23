@@ -254,6 +254,74 @@ public class SoundEffectTests
         yield return new ExitPlayMode();
     }
 
+    // Each world's map has the world select screen's music, its houses and cards sound, and so does the
+    // map view in a level.
+    [UnityTest]
+    public IEnumerator MapsHaveMusicAndSounds()
+    {
+        EditorSceneManager.OpenScene(MainScene);
+        yield return new EnterPlayMode();
+        yield return MapSounds();
+        yield return new ExitPlayMode();
+    }
+
+    static string[] Music()
+    {
+        return Object.FindObjectsByType<AudioSource>(FindObjectsSortMode.None)
+            .Where(s => s.isPlaying && s.outputAudioMixerGroup != null && s.outputAudioMixerGroup.name == "Music").Select(s => s.resource.name).ToArray();
+    }
+
+    static void Press(string method)
+    {
+        played.Clear();
+        Object.FindAnyObjectByType<UIGame>().GetComponentsInChildren<Button>(true)
+            .Single(b => b.onClick.GetPersistentEventCount() > 0 && b.onClick.GetPersistentMethodName(0) == method).onClick.Invoke();
+    }
+
+    static IEnumerator MapSounds()
+    {
+        yield return Until(() => Object.FindAnyObjectByType<WorldSelect>() != null && !AppController.Instance.InTransition, "World select");
+        CollectionAssert.AreEqual(new[] { "kubrik_map_final1" }, Music(), "world select");
+        foreach (int world in new[] { 3, 2, 1 })
+        {
+            AppController.Instance.LoadWorldMap(world);
+            yield return Until(() => !AppController.Instance.InTransition && Object.FindAnyObjectByType<WorldMap>() != null, "map " + world);
+            yield return Wait(0.5f);
+            CollectionAssert.AreEqual(new[] { "kubrik_map_final1" }, Music(), "map " + world);
+        }
+
+        Listen();
+        var house = Object.FindAnyObjectByType<WorldMap>().GetComponentsInChildren<LevelSelector>()[0];
+        house.OnSelect();
+        CollectionAssert.AreEqual(new[] { ESound.Click }, played, "opening a card");
+        yield return Wait(0.5f);
+        played.Clear();
+        house.playButton.onClick.Invoke();
+        house.OnSelect();
+        CollectionAssert.AreEqual(new[] { ESound.StartLevel }, played, "playing the level");
+        // The level's music starts with its intro.
+        yield return Until(() => Level != null && GameManager.Instance.currentState == EGameState.Intro, "The level's intro did not start");
+        yield return Wait(0.3f);
+        Assert.AreEqual(EGameState.Intro, GameManager.Instance.currentState, "The intro was too short to check");
+        Assert.AreEqual(1, Music().Length, "music in the intro");
+        var levelMusic = Object.FindAnyObjectByType<MusicPlayer>().GetComponentInChildren<AudioSource>();
+        yield return Until(() => GameManager.Instance.currentState == EGameState.Play, "The level did not reach Play");
+        float at = levelMusic.time;
+        Assert.Greater(at, 0.2f, "seconds of music by the end of the intro");
+        yield return Wait(1f);
+        Assert.Greater(levelMusic.time, at, "The music started again when the intro ended");
+        Assert.AreEqual(1, Music().Length, string.Join(", ", Music()));
+        CollectionAssert.DoesNotContain(Music(), "kubrik_map_final1");
+
+        Press("MapButtonPressed");
+        yield return Until(() => GameManager.Instance.currentState == EGameState.Map, "Map view");
+        CollectionAssert.AreEqual(new[] { ESound.MapOpen }, played.Where(p => p != ESound.Impact), "opening the map view");
+        yield return Wait(0.6f);
+        Press("MapBackButtonPressed");
+        yield return Until(() => GameManager.Instance.currentState == EGameState.Play, "Back to play");
+        CollectionAssert.AreEqual(new[] { ESound.MapClose }, played.Where(p => p != ESound.Impact), "closing the map view");
+    }
+
     // Platforms sound as they move (World 1 level 7's carries the house).
     [UnityTest]
     public IEnumerator MovingPlatformsSound()

@@ -1,5 +1,6 @@
 using System.Collections;
 using UnityEngine;
+using UnityEngine.UI;
 
 // Plays and frames the title screen: the original game's 3D splash (splash_3d), built into
 // Scenes/Splash by SplashSetupTool. The company logo fades away to white, then the scene fades
@@ -8,6 +9,10 @@ using UnityEngine;
 // The original was framed for 3:2 iPhone screens. Here everything it showed stays in view on any
 // screen: a wider one sees more at the sides, a narrower one more above and below, and the sky, the
 // ground and the clouds' paths grow to reach the edges.
+//
+// Browsers play no sound until the page has been tapped or a key pressed, so there the company logo
+// waits for that, or the title tune would never be heard: the next tap is the Play button, which leaves.
+// Not where the browser allows sound already.
 public class SplashIntro : MonoBehaviour {
 
     const float DesignAspect = 3f / 2f;
@@ -20,6 +25,8 @@ public class SplashIntro : MonoBehaviour {
     public CloudDrift[] clouds;
     [Tooltip("The camera's move and the logo's drop.")]
     public Animation[] intro;
+    [Tooltip("The title tune, from the company logo on.")]
+    public AudioSource music;
 
     [Header("Overlay")]
     [Tooltip("The company logo with the white sheet behind it.")]
@@ -36,6 +43,9 @@ public class SplashIntro : MonoBehaviour {
     [Tooltip("From the start of the camera's move to the Play button.")]
     public float playButtonWait = 2.5f;
     public float playButtonFadeIn = 0.8f;
+
+    [Tooltip("Hold on the company logo until a tap or key, as in a browser that needs one for sound.")]
+    public bool waitForTap;
 
     float designTan;
     float designFar;
@@ -58,7 +68,12 @@ public class SplashIntro : MonoBehaviour {
     }
 
     IEnumerator Start() {
+        SoundSettings.Apply();
+        if (!waitForTap) StartCoroutine(PlayMusic());
         yield return Fade(logoFadeIn, t => companyLogo.alpha = t);
+        bool startMusic = waitForTap;
+        if (waitForTap || !SoundUnlocked) yield return WaitForTap();
+        if (startMusic) StartCoroutine(PlayMusic());
         yield return new WaitForSeconds(logoHold);
         yield return Fade(logoFadeOut, t => companyLogo.alpha = 1f - t);
         foreach (Animation a in intro) {
@@ -71,6 +86,36 @@ public class SplashIntro : MonoBehaviour {
             yield return null;
         }
         yield return Fade(playButtonFadeIn, ShowPlayButton);
+    }
+
+    // From the beginning, once it can be heard. Played any sooner, a browser would skip the time in between.
+    IEnumerator PlayMusic() {
+        while (!SoundUnlocked) {
+            yield return null;
+        }
+        music.Play();
+    }
+
+#if UNITY_WEBGL && !UNITY_EDITOR
+    [System.Runtime.InteropServices.DllImport("__Internal")]
+    static extern int KobotoSoundUnlocked(); // Plugins/WebGL/SoundUnlock.jslib
+
+    static bool SoundUnlocked { get { return KobotoSoundUnlocked() != 0; } }
+#else
+    static bool SoundUnlocked { get { return true; } }
+#endif
+
+    // The end of a press: an iPhone does not count the start of one (nor should anyKeyDown, which does).
+    IEnumerator WaitForTap() {
+        Text prompt = MenuParts.AddText(companyScreen.transform, "Tap to start", 64, TextAnchor.MiddleCenter);
+        prompt.color = MenuParts.PanelColor;
+        MenuParts.Place(prompt.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 110f), new Vector2(600f, 100f));
+        waitForTap = true;
+        bool locked = !SoundUnlocked; // or until a press elsewhere, as on the page's fullscreen button
+        while (waitForTap && !(locked && SoundUnlocked) && !Input.GetMouseButtonUp(0) && !(Input.anyKeyDown && !Input.GetMouseButtonDown(0))) {
+            yield return null;
+        }
+        Destroy(prompt.gameObject);
     }
 
     static IEnumerator Fade(float seconds, System.Action<float> show) {

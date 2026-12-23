@@ -143,11 +143,21 @@ public class Sfx : KobotoMono {
 
     #region Buttons
 
-    // The tool buttons have sounds of their own (Level, AttachmentJetpack).
     public static void AddClicks(GameObject root) {
         foreach (Button button in root.GetComponentsInChildren<Button>(true)) {
-            if (button.GetComponent<UIAttachmentButton>() == null) AddClick(button);
+            if (!HasOwnSound(button)) AddClick(button);
         }
+    }
+
+    // The tool buttons (Level, AttachmentJetpack), the world maps' houses and cards (WorldMap), and the
+    // buttons that open and close the map view in a level (Level).
+    static bool HasOwnSound(Button button) {
+        if (button.GetComponent<UIAttachmentButton>() != null || button.GetComponentInParent<LevelSelector>(true) != null) return true;
+        for (int i = 0; i < button.onClick.GetPersistentEventCount(); i++) {
+            string pressed = button.onClick.GetPersistentMethodName(i);
+            if (pressed == nameof(UIGame.MapButtonPressed) || pressed == nameof(UIGame.MapBackButtonPressed)) return true;
+        }
+        return false;
     }
 
     public static void AddClick(Button button) {

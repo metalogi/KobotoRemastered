@@ -128,6 +128,16 @@ public class MusicPlayer : MonoBehaviour {
         }
     }
 
+    // For the menus' music, which plays from their own scenes, before leaving one.
+    public static IEnumerator FadeOut(AudioSource source, float seconds) {
+        float start = source.volume;
+        for (float t = 0f; t < seconds; t += Time.deltaTime) {
+            source.volume = Mathf.Lerp(start, 0f, t / seconds);
+            yield return null;
+        }
+        source.volume = 0f;
+    }
+
     AudioSource GetSource(MusicTrack track) {
         AudioSource source = null;
 

@@ -13,9 +13,16 @@ public class WorldMap : KobotoMono {
     CameraController camController;
     LevelSelector[] levelSelectors;
     RectTransform buttons;
+    AudioSource music;
+    bool leaving;
 
+    const float musicFadeTime = 0.5f;
 
     void Start() {
+        // The same as on the world select screen.
+        music = Instantiate(Resources.Load<AudioSource>("Music/kubrik_map"), transform);
+        music.Play();
+
         ListenToPointerEvents();
        // dragControl.dragDelegate = this;
         camController = GetComponent<CameraController>();
@@ -82,12 +89,25 @@ public class WorldMap : KobotoMono {
 
     void BackToWorldSelect() {
         if (AppController.Instance != null) {
-            AppController.Instance.LoadWorldSelect();
+            Leave(AppController.Instance.LoadWorldSelect);
         }
+    }
+
+    // Once the music has faded.
+    void Leave(System.Action go) {
+        if (!leaving) StartCoroutine(FadeAndLeave(go));
+    }
+
+    IEnumerator FadeAndLeave(System.Action go) {
+        leaving = true;
+        yield return MusicPlayer.FadeOut(music, musicFadeTime);
+        go();
     }
 
 
     public void SelectLevel(LevelSelector selector) {
+        if (leaving) return;
+        Sfx.Click();
         
         for (int i=0; i<levelSelectors.Length; i++) {
             if (selector == levelSelectors[i]) {
@@ -101,7 +121,9 @@ public class WorldMap : KobotoMono {
     }
 
     public void PlayLevel(int levelNumber) {
-        AppController.Instance.PlayLevel(ProgressManager.CurrentWorldNumber, levelNumber);
+        if (leaving) return;
+        Sfx.Play(ESound.StartLevel);
+        Leave(() => AppController.Instance.PlayLevel(ProgressManager.CurrentWorldNumber, levelNumber));
     }
 
     protected override void OnPointerDown (UnityEngine.EventSystems.PointerEventData eventData)
