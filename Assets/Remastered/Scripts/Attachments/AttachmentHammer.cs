@@ -31,6 +31,7 @@ public class AttachmentHammer : AttachmentBase, IBreaker {
     Animator animator;
     Koboto koboto;
     Vector3 restAnchor;
+    AudioSource swingSound;
 
     public override void OnAttachToKoboto(Koboto koboto) {
         base.OnAttachToKoboto(koboto);
@@ -38,6 +39,7 @@ public class AttachmentHammer : AttachmentBase, IBreaker {
         hammerBody = GetComponent<Rigidbody>();
         hammerJoint = GetComponent<ConfigurableJoint>();
         animator = GetComponent<Animator>();
+        swingSound = GetComponent<AudioSource>();
         hammerJoint.connectedBody = koboto.GetComponent<Rigidbody>();
         restAnchor = koboto.transform.InverseTransformPoint(transform.position);
         hammerJoint.connectedAnchor = restAnchor;
@@ -76,6 +78,7 @@ public class AttachmentHammer : AttachmentBase, IBreaker {
     void Swing() {
         breakTimer = 0f;
         cooldown = swingTime + cooldownTime;
+        if (swingSound != null) swingSound.Play();
         if (animator != null) {
             animator.Play(SwingState, 0, 0f);
         }

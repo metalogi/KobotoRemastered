@@ -4570,6 +4570,7 @@ GameObject:
   - component: {fileID: 895}
   - component: {fileID: 893}
   - component: {fileID: 912}
+  - component: {fileID: 913}
   m_Layer: 0
   m_Name: spCube
   m_TagString: magnetic
@@ -4591,18 +4592,18 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: a200ac61f7db348ed9da586a0bbcb6e8, type: 3}
   m_PlayOnAwake: 0
-  m_Volume: 1
+  m_Volume: 0.3
   m_Pitch: 1
   Loop: 1
   Mute: 0
   Spatialize: 0
   SpatializePostEffects: 0
   Priority: 128
-  DopplerLevel: 1
-  MinDistance: 1
-  MaxDistance: 500
+  DopplerLevel: 0
+  MinDistance: 35
+  MaxDistance: 75
   Pan2D: 0
-  rolloffMode: 2
+  rolloffMode: 1
   BypassEffects: 0
   BypassListenerEffects: 0
   BypassReverbZones: 0
@@ -4996,6 +4997,19 @@ MonoBehaviour:
   line: {fileID: 922}
   startState: 0
   startFrozen: 0
+--- !u!114 &913
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 892}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 95820c239cbf576439954abe99f42b4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MovingSound
+  fullSpeed: 3
 --- !u!1 &914
 GameObject:
   m_ObjectHideFlags: 0
@@ -5611,6 +5625,7 @@ GameObject:
   - component: {fileID: 11399791}
   - component: {fileID: 8199783}
   - component: {fileID: 11399792}
+  - component: {fileID: 11399793}
   m_Layer: 0
   m_Name: spCube
   m_TagString: magnetic
@@ -5746,6 +5761,7 @@ GameObject:
   - component: {fileID: 11399736}
   - component: {fileID: 8199728}
   - component: {fileID: 11399737}
+  - component: {fileID: 11399738}
   m_Layer: 0
   m_Name: spCube
   m_TagString: magnetic
@@ -6506,18 +6522,18 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: a200ac61f7db348ed9da586a0bbcb6e8, type: 3}
   m_PlayOnAwake: 0
-  m_Volume: 1
+  m_Volume: 0.3
   m_Pitch: 1
   Loop: 1
   Mute: 0
   Spatialize: 0
   SpatializePostEffects: 0
   Priority: 128
-  DopplerLevel: 1
-  MinDistance: 1
-  MaxDistance: 500
+  DopplerLevel: 0
+  MinDistance: 35
+  MaxDistance: 75
   Pan2D: 0
-  rolloffMode: 2
+  rolloffMode: 1
   BypassEffects: 0
   BypassListenerEffects: 0
   BypassReverbZones: 0
@@ -6667,7 +6683,7 @@ AudioSource:
     m_Curve:
     - serializedVersion: 3
       time: 0
-      value: 0
+      value: 1
       inSlope: 0
       outSlope: 0
       tangentMode: 0
@@ -6721,18 +6737,18 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: a200ac61f7db348ed9da586a0bbcb6e8, type: 3}
   m_PlayOnAwake: 0
-  m_Volume: 1
+  m_Volume: 0.3
   m_Pitch: 1
   Loop: 1
   Mute: 0
   Spatialize: 0
   SpatializePostEffects: 0
   Priority: 128
-  DopplerLevel: 1
-  MinDistance: 1
-  MaxDistance: 500
+  DopplerLevel: 0
+  MinDistance: 35
+  MaxDistance: 75
   Pan2D: 0
-  rolloffMode: 2
+  rolloffMode: 1
   BypassEffects: 0
   BypassListenerEffects: 0
   BypassReverbZones: 0
@@ -6882,7 +6898,7 @@ AudioSource:
     m_Curve:
     - serializedVersion: 3
       time: 0
-      value: 0
+      value: 1
       inSlope: 0
       outSlope: 0
       tangentMode: 0
@@ -7083,6 +7099,19 @@ MonoBehaviour:
   line: {fileID: 11999857}
   startState: 0
   startFrozen: 0
+--- !u!114 &11399738
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100310}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 95820c239cbf576439954abe99f42b4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MovingSound
+  fullSpeed: 3
 --- !u!114 &11399777
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7180,6 +7209,19 @@ MonoBehaviour:
   line: {fileID: 11999784}
   startState: 0
   startFrozen: 0
+--- !u!114 &11399793
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100225}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 95820c239cbf576439954abe99f42b4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MovingSound
+  fullSpeed: 3
 --- !u!120 &11999783
 LineRenderer:
   serializedVersion: 3

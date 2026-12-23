@@ -34,6 +34,10 @@ public class AttachmentJetpack : AttachmentBase {
             burnSound.Play();
             Koboto.Events.Trigger(KEventEnum.FiredJetpack, koboto);
         }
+        else if (count <= 0)
+        {
+            Sfx.Play(ESound.Error);
+        }
     }
 
     public void PickupFuel()

@@ -42,10 +42,12 @@ public static class MenuParts {
         return AddButton(image, pressed);
     }
 
-    public static Button AddButton(Image image, UnityEngine.Events.UnityAction pressed) {
+    // Clicks when pressed, unless what it does has a sound of its own.
+    public static Button AddButton(Image image, UnityEngine.Events.UnityAction pressed, bool click = true) {
         var result = image.gameObject.AddComponent<Button>();
         result.navigation = new Navigation { mode = Navigation.Mode.None };
         result.onClick.AddListener(pressed);
+        if (click) Sfx.AddClick(result);
         return result;
     }
 

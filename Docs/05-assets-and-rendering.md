@@ -116,7 +116,7 @@ Present in the remaster: real-time lights (`W1Lights.prefab`), particle dust and
 ## Audio
 
 - Music: eight tracks (theme, map, panic, snow theme, three in-game, level-complete jingle) as 64 kbps MP3 in a folder literally named `mp3_64`, plus two M4A demos. The remaster loads them through per-track prefabs in `Resources/Music` and cross-fades on an `AudioMixer` group.
-- Effects: 47 WAVs covering tools (propeller, jetpack, spring, parachute, hammer, magnet, catapult), creature voice (whoops, "arrrgh", cheer, "wheee"), hazards and UI. The remaster wires up only a handful (roll loop, jetpack burn, breakable hit).
+- Effects: 47 WAVs covering tools (propeller, jetpack, spring, parachute, hammer, magnet, catapult), creature voice (whoops, "arrrgh", cheer, "wheee"), hazards and UI. Since 2026-12-22 the remaster plays those of every ported mechanic (see [07](07-upgrade-plan.md)), plus two synthesized ones in `Assets/Remastered/Audio`.
 - The Unity 4 folder adds two tracks the repo lacks (`kubrik_dark_theme_final1.mp3`, `kubrik_fail_jingle_final1.mp3`, with a `DarkMusic` prefab), a 96 kbps and a VBR encode of in-game track 1, three M4A demos, and 64 more WAV effects (alternates and unused takes). It has no uncompressed music masters, so the 64 kbps files stand unless masters turn up elsewhere.
 
 ## Licensing checks before release

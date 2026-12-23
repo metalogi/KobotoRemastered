@@ -969,6 +969,7 @@ GameObject:
   - component: {fileID: 412}
   - component: {fileID: 410}
   - component: {fileID: 429}
+  - component: {fileID: 430}
   m_Layer: 0
   m_Name: spCube
   m_TagString: Untagged
@@ -990,18 +991,18 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: a200ac61f7db348ed9da586a0bbcb6e8, type: 3}
   m_PlayOnAwake: 0
-  m_Volume: 1
+  m_Volume: 0.3
   m_Pitch: 1
   Loop: 1
   Mute: 0
   Spatialize: 0
   SpatializePostEffects: 0
   Priority: 128
-  DopplerLevel: 1
-  MinDistance: 1
-  MaxDistance: 500
+  DopplerLevel: 0
+  MinDistance: 35
+  MaxDistance: 75
   Pan2D: 0
-  rolloffMode: 2
+  rolloffMode: 1
   BypassEffects: 0
   BypassListenerEffects: 0
   BypassReverbZones: 0
@@ -1384,6 +1385,19 @@ MonoBehaviour:
   line: {fileID: 439}
   startState: 0
   startFrozen: 0
+--- !u!114 &430
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 409}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 95820c239cbf576439954abe99f42b4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MovingSound
+  fullSpeed: 3
 --- !u!1 &431
 GameObject:
   m_ObjectHideFlags: 0
@@ -5126,6 +5140,7 @@ GameObject:
   - component: {fileID: 784}
   - component: {fileID: 782}
   - component: {fileID: 801}
+  - component: {fileID: 802}
   m_Layer: 0
   m_Name: spCube
   m_TagString: magnetic
@@ -5147,18 +5162,18 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: a200ac61f7db348ed9da586a0bbcb6e8, type: 3}
   m_PlayOnAwake: 0
-  m_Volume: 1
+  m_Volume: 0.3
   m_Pitch: 1
   Loop: 1
   Mute: 0
   Spatialize: 0
   SpatializePostEffects: 0
   Priority: 128
-  DopplerLevel: 1
-  MinDistance: 1
-  MaxDistance: 500
+  DopplerLevel: 0
+  MinDistance: 35
+  MaxDistance: 75
   Pan2D: 0
-  rolloffMode: 2
+  rolloffMode: 1
   BypassEffects: 0
   BypassListenerEffects: 0
   BypassReverbZones: 0
@@ -5541,6 +5556,19 @@ MonoBehaviour:
   line: {fileID: 811}
   startState: 0
   startFrozen: 0
+--- !u!114 &802
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 781}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 95820c239cbf576439954abe99f42b4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MovingSound
+  fullSpeed: 3
 --- !u!1 &803
 GameObject:
   m_ObjectHideFlags: 0
@@ -7090,6 +7118,7 @@ GameObject:
   - component: {fileID: 972}
   - component: {fileID: 970}
   - component: {fileID: 987}
+  - component: {fileID: 988}
   m_Layer: 0
   m_Name: spCube
   m_TagString: Untagged
@@ -7111,18 +7140,18 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: a200ac61f7db348ed9da586a0bbcb6e8, type: 3}
   m_PlayOnAwake: 0
-  m_Volume: 1
+  m_Volume: 0.3
   m_Pitch: 1
   Loop: 1
   Mute: 0
   Spatialize: 0
   SpatializePostEffects: 0
   Priority: 128
-  DopplerLevel: 1
-  MinDistance: 1
-  MaxDistance: 500
+  DopplerLevel: 0
+  MinDistance: 35
+  MaxDistance: 75
   Pan2D: 0
-  rolloffMode: 2
+  rolloffMode: 1
   BypassEffects: 0
   BypassListenerEffects: 0
   BypassReverbZones: 0
@@ -7482,6 +7511,19 @@ MonoBehaviour:
   line: {fileID: 967}
   startState: 0
   startFrozen: 0
+--- !u!114 &988
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 969}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 95820c239cbf576439954abe99f42b4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MovingSound
+  fullSpeed: 3
 --- !u!1 &991 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 100006, guid: 656cf26ff8d2444e2910200348259338,
@@ -7777,6 +7819,7 @@ GameObject:
   - component: {fileID: 11400074}
   - component: {fileID: 8200066}
   - component: {fileID: 11400075}
+  - component: {fileID: 11400076}
   m_Layer: 0
   m_Name: spCube
   m_TagString: magnetic
@@ -8410,18 +8453,18 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: a200ac61f7db348ed9da586a0bbcb6e8, type: 3}
   m_PlayOnAwake: 0
-  m_Volume: 1
+  m_Volume: 0.3
   m_Pitch: 1
   Loop: 1
   Mute: 0
   Spatialize: 0
   SpatializePostEffects: 0
   Priority: 128
-  DopplerLevel: 1
-  MinDistance: 1
-  MaxDistance: 500
+  DopplerLevel: 0
+  MinDistance: 35
+  MaxDistance: 75
   Pan2D: 0
-  rolloffMode: 2
+  rolloffMode: 1
   BypassEffects: 0
   BypassListenerEffects: 0
   BypassReverbZones: 0
@@ -8571,7 +8614,7 @@ AudioSource:
     m_Curve:
     - serializedVersion: 3
       time: 0
-      value: 0
+      value: 1
       inSlope: 0
       outSlope: 0
       tangentMode: 0
@@ -8763,6 +8806,19 @@ MonoBehaviour:
   line: {fileID: 12000195}
   startState: 0
   startFrozen: 0
+--- !u!114 &11400076
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 99940}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 95820c239cbf576439954abe99f42b4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MovingSound
+  fullSpeed: 3
 --- !u!120 &12000194
 LineRenderer:
   serializedVersion: 3

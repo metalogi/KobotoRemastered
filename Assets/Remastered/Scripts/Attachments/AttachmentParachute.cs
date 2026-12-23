@@ -6,6 +6,8 @@ public class AttachmentParachute : AttachmentBase {
 
     public GameObject chute;
     public GameObject pack;
+    public AudioSource openSound;
+    public AudioSource closeSound;
 
     [Tooltip("Opens when falling faster than this, in m/s (downwards is negative).")]
     public float downSpeedForOpen = -0.2f;
@@ -68,6 +70,7 @@ public class AttachmentParachute : AttachmentBase {
         Debug.Log("Open");
         pack.SetActive(false);
         chute.SetActive(true);
+        if (openSound != null) openSound.Play();
         open = true;
         k.SetCenterOfMassOffset(Vector3.up * 3f);
     }
@@ -77,6 +80,7 @@ public class AttachmentParachute : AttachmentBase {
         Debug.Log("Close");
         pack.SetActive(true);
         chute.SetActive(false);
+        if (closeSound != null) closeSound.Play();
         open = false;
         k.ResetCenterOfMass();
     }

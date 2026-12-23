@@ -6347,6 +6347,7 @@ MonoBehaviour:
   activeInEndgame: 0
   enter: 1
   exit: 0
+  pullBackOnly: 1
   weight: 0.5
 --- !u!1001 &717
 PrefabInstance:
@@ -12740,6 +12741,7 @@ GameObject:
   - component: {fileID: 1421}
   - component: {fileID: 1420}
   - component: {fileID: 1438}
+  - component: {fileID: 1439}
   m_Layer: 0
   m_Name: spCube
   m_TagString: Untagged
@@ -12761,18 +12763,18 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: a200ac61f7db348ed9da586a0bbcb6e8, type: 3}
   m_PlayOnAwake: 0
-  m_Volume: 1
+  m_Volume: 0.3
   m_Pitch: 1
   Loop: 1
   Mute: 0
   Spatialize: 0
   SpatializePostEffects: 0
   Priority: 128
-  DopplerLevel: 1
-  MinDistance: 1
-  MaxDistance: 500
+  DopplerLevel: 0
+  MinDistance: 35
+  MaxDistance: 75
   Pan2D: 0
-  rolloffMode: 2
+  rolloffMode: 1
   BypassEffects: 0
   BypassListenerEffects: 0
   BypassReverbZones: 0
@@ -13166,6 +13168,19 @@ MonoBehaviour:
   line: {fileID: 1448}
   startState: 0
   startFrozen: 0
+--- !u!114 &1439
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1419}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 95820c239cbf576439954abe99f42b4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MovingSound
+  fullSpeed: 3
 --- !u!1 &1440
 GameObject:
   m_ObjectHideFlags: 0
@@ -18289,6 +18304,7 @@ MonoBehaviour:
   activeInEndgame: 0
   enter: 1
   exit: 0
+  pullBackOnly: 1
   weight: 0.5
 --- !u!1 &1931
 GameObject:
@@ -18347,6 +18363,7 @@ MonoBehaviour:
   activeInEndgame: 0
   enter: 1
   exit: 0
+  pullBackOnly: 1
   weight: 0.5
 --- !u!1 &1937
 GameObject:
@@ -18606,6 +18623,7 @@ MonoBehaviour:
   activeInEndgame: 0
   enter: 1
   exit: 0
+  pullBackOnly: 1
   weight: 0.5
 --- !u!1001 &1993
 PrefabInstance:
@@ -19708,6 +19726,7 @@ MonoBehaviour:
   activeInEndgame: 0
   enter: 1
   exit: 1
+  pullBackOnly: 1
   weight: 0.5
 --- !u!43 &61523038
 Mesh:

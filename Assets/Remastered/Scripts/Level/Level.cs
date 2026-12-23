@@ -366,10 +366,12 @@ public class Level : KobotoMono {
         }
         bool adding = !selectedKoboto.HasTool(attachmentType);
         if (adding && ToolsLeft(attachmentType) == 0) {
+            Sfx.Play(ESound.Error);
             return;
         }
         bool hadWheels = HasWheels(selectedKoboto);
         selectedKoboto.ToggleAttachment(attachmentType);
+        Sfx.Play(adding ? ESound.ToolOn : ESound.ToolOff);
         if (hadWheels && !HasWheels(selectedKoboto)) {
             wheelsTakenOff = true;
         }

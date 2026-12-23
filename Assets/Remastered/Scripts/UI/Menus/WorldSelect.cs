@@ -210,7 +210,7 @@ public class WorldSelect : MonoBehaviour {
     Button AddArrow(string arrowName, Sprite sprite, float side, int step) {
         Image image = MenuParts.AddImage(hud, arrowName, sprite, Color.white);
         MenuParts.Place(image.rectTransform, new Vector2(side, 0.5f), new Vector2(MenuParts.IconInset.x * (1f - 2f * side), 0f), Vector2.one * 150f);
-        return MenuParts.AddButton(image, () => Move(step));
+        return MenuParts.AddButton(image, () => Move(step), false);
     }
 
     void RefreshHud() {

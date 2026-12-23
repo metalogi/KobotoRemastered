@@ -63,6 +63,7 @@ MonoBehaviour:
   windResponse: 1
   bladeTransform: {fileID: 400004}
   dustVFX: {fileID: 1176761329223080}
+  engine: {fileID: 8200002}
 --- !u!1 &100004
 GameObject:
   m_ObjectHideFlags: 0
@@ -446,7 +447,7 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 0d8be83d9360d4ee699e2f007d00e22e, type: 3}
   m_PlayOnAwake: 0
-  m_Volume: 0
+  m_Volume: 0.7
   m_Pitch: 1
   Loop: 1
   Mute: 0
@@ -457,7 +458,7 @@ AudioSource:
   MinDistance: 1
   MaxDistance: 500
   Pan2D: 0
-  rolloffMode: 2
+  rolloffMode: 1
   BypassEffects: 0
   BypassListenerEffects: 0
   BypassReverbZones: 0

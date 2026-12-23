@@ -1002,6 +1002,10 @@ MonoBehaviour:
   alignToGroundEndDist: 0.5
   alignToCeilingStartDist: 5
   alignToCeilingEndDist: 2
+  groundLeanAngle: 12
+  groundLeanResponse: 12
+  groundLeanFallAcceleration: 600
+  groundLeanBounce: 0.25
 --- !u!136 &2075510835065375793
 CapsuleCollider:
   m_ObjectHideFlags: 0
@@ -1600,7 +1604,7 @@ AudioSource:
     m_Curve:
     - serializedVersion: 3
       time: 0
-      value: 1
+      value: 0
       inSlope: 0
       outSlope: 0
       tangentMode: 0

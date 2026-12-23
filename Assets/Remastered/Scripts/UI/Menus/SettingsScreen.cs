@@ -56,7 +56,10 @@ public class SettingsScreen : MonoBehaviour {
     }
 
     void OnDestroy() {
-        if (panel != null) Time.timeScale = timeScaleBefore;
+        if (panel != null) {
+            Time.timeScale = timeScaleBefore;
+            Sfx.SetSettingsOpen(false);
+        }
         if (root != null) Destroy(root.gameObject);
     }
 
@@ -80,6 +83,7 @@ public class SettingsScreen : MonoBehaviour {
         if (panel != null || !CanOpen) return;
         timeScaleBefore = Time.timeScale;
         Time.timeScale = 0f;
+        Sfx.SetSettingsOpen(true);
         allLevelsBefore = ProgressManager.AllLevelsPlayable;
         button.gameObject.SetActive(false);
         Build();
@@ -93,6 +97,7 @@ public class SettingsScreen : MonoBehaviour {
         refresh = null;
         closedFrame = Time.frameCount;
         Time.timeScale = timeScaleBefore;
+        Sfx.SetSettingsOpen(false);
         if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
         PlayerPrefs.Save();
         if (ProgressManager.AllLevelsPlayable != allLevelsBefore) AppController.Instance.PlayableLevelsChanged();

@@ -5252,6 +5252,10 @@ PrefabInstance:
       propertyPath: m_Center.y
       value: .0599999987
       objectReference: {fileID: 0}
+    - target: {fileID: 8200000, guid: b764b4ec965e94307970f8242fa6873b, type: 3}
+      propertyPath: panLevelCustomCurve.m_Curve.Array.data[0].value
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -13738,6 +13742,7 @@ MonoBehaviour:
   activeInEndgame: 0
   enter: 1
   exit: 1
+  pullBackOnly: 1
   weight: 0.5
 --- !u!135 &13498425
 SphereCollider:
@@ -13778,6 +13783,7 @@ MonoBehaviour:
   activeInEndgame: 0
   enter: 1
   exit: 1
+  pullBackOnly: 1
   weight: 0.5
 --- !u!135 &13500345
 SphereCollider:
@@ -13818,6 +13824,7 @@ MonoBehaviour:
   activeInEndgame: 0
   enter: 1
   exit: 1
+  pullBackOnly: 1
   weight: 0.5
 --- !u!1 &44141930
 GameObject:

@@ -20,12 +20,15 @@ public class AttachmentPropeller : AttachmentBase {
     public float windResponse = 1f;
     public Transform bladeTransform;
     public GameObject dustVFX;
+    [Tooltip("The engine loop. Its volume is the loudest it gets.")]
+    public AudioSource engine;
 
     float motorForce;
 
     bool resetMotor;
     PDController motorControl;
     float bladeSpeed;
+    LoopSound engineSound;
 
     bool overGround;
     Vector3 groundPoint;
@@ -40,6 +43,18 @@ public class AttachmentPropeller : AttachmentBase {
         bladeTransform.localRotation = Quaternion.identity;
         resetMotor = true; 
         dustVFX.SetActive(false);
+        if (engine != null) engineSound = LoopSound.On(engine);
+    }
+
+    // Runs up as the blades do, works harder the more it has to lift, and winds down with them out of
+    // reach of the ground (the original's engine went from 0.8 to 1.7 times its pitch).
+    public override void UpdateKoboto(Koboto koboto, KobotoSensor sensor) {
+        base.UpdateKoboto(koboto, sensor);
+        if (engineSound == null || koboto.currentState != KobotoState.Alive) return;
+        float running = Mathf.Clamp01(bladeSpeed / visualBladeSpeedMin);
+        if (running < 0.05f) return;
+        float effort = Mathf.InverseLerp(visualBladeSpeedMin, visualBladeSpeedMax, bladeSpeed);
+        engineSound.Hold(running * Mathf.Lerp(0.85f, 1f, effort), Mathf.Lerp(0.8f, 1.5f, running) + 0.3f * effort);
     }
 
     public override void ModifyMoveForce(KobotoMoveForce moveForce, InputData input, KobotoSensor sensors, KobotoParameters parameters) {

@@ -234,6 +234,7 @@ public class Koboto : KobotoMonoRigidbody {
         var jetpack = GetAttachment<AttachmentJetpack>(EAttachmentType.Jetpack);
         if (jetpack == null) {
             Debug.LogWarning("Jetpack button pressed but " + name + " has no jetpack attached");
+            Sfx.Play(ESound.Error);
             return;
         }
         jetpack.JetpackButtonPressed();
@@ -402,10 +403,14 @@ public class Koboto : KobotoMonoRigidbody {
 
     public void Rescue(LevelObjectHome home) {
         SetState(KobotoState.Rescued);
+        soundPlayer.Rescued();
         Koboto.Events.Trigger(KEventEnum.Rescued, this);
     }
 
     public void Kill(KobotoDeath deathType, Transform killer) {
+        if (currentState != KobotoState.Dead) {
+            soundPlayer.Died(deathType);
+        }
         SetState(KobotoState.Dead);
 
         switch (deathType) {
@@ -627,6 +632,7 @@ public class Koboto : KobotoMonoRigidbody {
 
         sensors.UpdateAll(kobotoTransform, activeCollider);
         sensors.UpdateZones(levelZones);
+        soundPlayer.UpdateAir(!sensors.onGround && !HasTool(EAttachmentType.Propellor), sensors.velocity, HasTool(EAttachmentType.Spring));
 
         cameraPivotOffsetTarget = Vector3.zero;
 

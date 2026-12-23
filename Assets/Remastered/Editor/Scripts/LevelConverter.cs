@@ -310,6 +310,7 @@ public static class LevelConverter
         if (madeConvex > 0) report.notes.Add(madeConvex + " mesh colliders on moving bodies made convex");
 
         AudioSetupTool.Route(scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<AudioSource>(true)));
+        AudioSetupTool.TuneLevelSounds(scene.GetRootGameObjects().Select(g => g.transform));
         Survey(root, report);
 
 

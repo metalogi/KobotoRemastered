@@ -43,6 +43,7 @@ public class UIGame : KobotoMono {
             ((RectTransform)attachmentButton.transform).pivot = new Vector2(0.5f, 0.5f);
             attachmentButtons.Add(attachmentButton.attachmentType, attachmentButton);
         }
+        Sfx.AddClicks(gameObject);
         wheelHint = WheelHint.Create(this, attachmentButtonParent);
         navButtonAnimator = navButtonParent.GetComponent<Animator>();
         TouchControl.Create<TouchSlider>(root);

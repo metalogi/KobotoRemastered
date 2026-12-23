@@ -5,10 +5,20 @@ using UnityEngine;
 public class LevelObjectBreakableGroup : LevelObjectBase {
 
     LevelObjectBreakable[] breakables;
+    AudioSource breakSound;
+    bool broken;
+
     public override void Awake()
     {
         base.Awake();
         breakables = GetComponentsInChildren<LevelObjectBreakable>();
+        breakSound = GetComponent<AudioSource>();
+    }
+
+    protected override void DidRestartLevel()
+    {
+        base.DidRestartLevel();
+        broken = false;
     }
 
     void OnTriggerEnter(Collider collider)
@@ -27,6 +37,8 @@ public class LevelObjectBreakableGroup : LevelObjectBase {
         IBreaker breaker = collider.GetComponentInParent<IBreaker>();
         if (breaker != null && breaker.IBreakerActive())
         {
+            if (!broken && breakSound != null) breakSound.Play();
+            broken = true;
             foreach (var breakable in breakables)
             {
                 breakable.MakeBreakable(true);

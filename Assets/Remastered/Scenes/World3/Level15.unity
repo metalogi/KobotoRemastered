@@ -1184,6 +1184,10 @@ PrefabInstance:
       propertyPath: m_Mesh
       value: 
       objectReference: {fileID: 4300000, guid: 9b9642742b7a04087a7b5a31b6dcc17c, type: 3}
+    - target: {fileID: 8200000, guid: b764b4ec965e94307970f8242fa6873b, type: 3}
+      propertyPath: panLevelCustomCurve.m_Curve.Array.data[0].value
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 11400002, guid: b764b4ec965e94307970f8242fa6873b, type: 3}
       propertyPath: delay
       value: 2
@@ -1393,7 +1397,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8200000, guid: b764b4ec965e94307970f8242fa6873b, type: 3}
       propertyPath: m_Volume
-      value: .5
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8200000, guid: b764b4ec965e94307970f8242fa6873b, type: 3}
+      propertyPath: panLevelCustomCurve.m_Curve.Array.data[0].value
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 11400002, guid: b764b4ec965e94307970f8242fa6873b, type: 3}
       propertyPath: delay
@@ -1902,6 +1910,7 @@ GameObject:
   - component: {fileID: 1144}
   - component: {fileID: 1143}
   - component: {fileID: 1157}
+  - component: {fileID: 1158}
   m_Layer: 0
   m_Name: spCube
   m_TagString: magnetic
@@ -1923,18 +1932,18 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: a200ac61f7db348ed9da586a0bbcb6e8, type: 3}
   m_PlayOnAwake: 0
-  m_Volume: 1
+  m_Volume: 0.3
   m_Pitch: 1
-  Loop: 0
+  Loop: 1
   Mute: 0
   Spatialize: 0
   SpatializePostEffects: 0
   Priority: 128
-  DopplerLevel: 1
-  MinDistance: 1
-  MaxDistance: 500
+  DopplerLevel: 0
+  MinDistance: 35
+  MaxDistance: 75
   Pan2D: 0
-  rolloffMode: 2
+  rolloffMode: 1
   BypassEffects: 0
   BypassListenerEffects: 0
   BypassReverbZones: 0
@@ -2303,6 +2312,19 @@ MonoBehaviour:
   line: {fileID: 1167}
   startState: 2
   startFrozen: 1
+--- !u!114 &1158
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1142}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 95820c239cbf576439954abe99f42b4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MovingSound
+  fullSpeed: 3
 --- !u!1 &1159
 GameObject:
   m_ObjectHideFlags: 0
@@ -5090,6 +5112,10 @@ PrefabInstance:
       propertyPath: m_Mesh
       value: 
       objectReference: {fileID: 4300000, guid: 9b9642742b7a04087a7b5a31b6dcc17c, type: 3}
+    - target: {fileID: 8200000, guid: b764b4ec965e94307970f8242fa6873b, type: 3}
+      propertyPath: panLevelCustomCurve.m_Curve.Array.data[0].value
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 11400002, guid: b764b4ec965e94307970f8242fa6873b, type: 3}
       propertyPath: delay
       value: 0
@@ -8230,6 +8256,7 @@ MonoBehaviour:
   activeInEndgame: 0
   enter: 1
   exit: 0
+  pullBackOnly: 1
   weight: 0.5
 --- !u!135 &13498553
 SphereCollider:
@@ -8270,6 +8297,7 @@ MonoBehaviour:
   activeInEndgame: 0
   enter: 1
   exit: 0
+  pullBackOnly: 1
   weight: 0.5
 --- !u!135 &13498640
 SphereCollider:
@@ -8310,6 +8338,7 @@ MonoBehaviour:
   activeInEndgame: 0
   enter: 1
   exit: 0
+  pullBackOnly: 1
   weight: 0.5
 --- !u!135 &13499749
 SphereCollider:
@@ -8350,6 +8379,7 @@ MonoBehaviour:
   activeInEndgame: 0
   enter: 1
   exit: 0
+  pullBackOnly: 1
   weight: 0.5
 --- !u!135 &13499751
 SphereCollider:
@@ -8390,6 +8420,7 @@ MonoBehaviour:
   activeInEndgame: 0
   enter: 1
   exit: 0
+  pullBackOnly: 1
   weight: 0.5
 --- !u!135 &13500201
 SphereCollider:
@@ -8430,6 +8461,7 @@ MonoBehaviour:
   activeInEndgame: 0
   enter: 1
   exit: 0
+  pullBackOnly: 1
   weight: 0.5
 --- !u!135 &13500203
 SphereCollider:
@@ -8470,6 +8502,7 @@ MonoBehaviour:
   activeInEndgame: 0
   enter: 1
   exit: 0
+  pullBackOnly: 1
   weight: 0.5
 --- !u!43 &48985256
 Mesh:

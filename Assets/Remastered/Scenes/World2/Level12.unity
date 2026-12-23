@@ -192,6 +192,7 @@ MonoBehaviour:
   activeInEndgame: 0
   enter: 1
   exit: 1
+  pullBackOnly: 1
   weight: 0.5
 --- !u!1 &42
 GameObject:
@@ -265,6 +266,7 @@ MonoBehaviour:
   activeInEndgame: 0
   enter: 1
   exit: 1
+  pullBackOnly: 1
   weight: 0.5
 --- !u!1 &50 stripped
 GameObject:
@@ -3803,11 +3805,11 @@ AudioSource:
   Spatialize: 0
   SpatializePostEffects: 0
   Priority: 128
-  DopplerLevel: 1
-  MinDistance: 1
-  MaxDistance: 500
+  DopplerLevel: 0
+  MinDistance: 35
+  MaxDistance: 75
   Pan2D: 0
-  rolloffMode: 2
+  rolloffMode: 1
   BypassEffects: 0
   BypassListenerEffects: 0
   BypassReverbZones: 0
@@ -3957,7 +3959,7 @@ AudioSource:
     m_Curve:
     - serializedVersion: 3
       time: 0
-      value: 0
+      value: 1
       inSlope: 0
       outSlope: 0
       tangentMode: 0
@@ -4978,6 +4980,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 243668625420419278, guid: 178fda472a3583140a851da975645753,
         type: 2}
+    - target: {fileID: 8200000, guid: c2eeacff9084840de84a8dd3aa750bd4, type: 3}
+      propertyPath: panLevelCustomCurve.m_Curve.Array.data[0].value
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -11385,6 +11391,7 @@ MonoBehaviour:
   activeInEndgame: 0
   enter: 1
   exit: 1
+  pullBackOnly: 1
   weight: 0.5
 --- !u!1 &1564
 GameObject:
@@ -11458,6 +11465,7 @@ MonoBehaviour:
   activeInEndgame: 0
   enter: 1
   exit: 1
+  pullBackOnly: 1
   weight: 0.5
 --- !u!1001 &1617
 PrefabInstance:
@@ -11631,6 +11639,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 243668625420419278, guid: 178fda472a3583140a851da975645753,
         type: 2}
+    - target: {fileID: 8200000, guid: c2eeacff9084840de84a8dd3aa750bd4, type: 3}
+      propertyPath: panLevelCustomCurve.m_Curve.Array.data[0].value
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -11942,6 +11954,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 243668625420419278, guid: 178fda472a3583140a851da975645753,
         type: 2}
+    - target: {fileID: 8200000, guid: c2eeacff9084840de84a8dd3aa750bd4, type: 3}
+      propertyPath: panLevelCustomCurve.m_Curve.Array.data[0].value
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -12557,6 +12573,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 243668625420419278, guid: 178fda472a3583140a851da975645753,
         type: 2}
+    - target: {fileID: 8200000, guid: c2eeacff9084840de84a8dd3aa750bd4, type: 3}
+      propertyPath: panLevelCustomCurve.m_Curve.Array.data[0].value
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -12640,6 +12660,7 @@ MonoBehaviour:
   activeInEndgame: 0
   enter: 1
   exit: 1
+  pullBackOnly: 1
   weight: 0.5
 --- !u!1001 &173926307
 PrefabInstance:

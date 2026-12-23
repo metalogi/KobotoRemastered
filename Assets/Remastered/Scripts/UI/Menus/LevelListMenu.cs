@@ -86,6 +86,7 @@ public class LevelListMenu : MonoBehaviour {
             confirmClear = false;
             if (CanBrowse && GUI.Button(new Rect(w - 130, 10, 120, 36), "Levels (L)")) {
                 visible = true;
+                Sfx.Click();
             }
             return;
         }
@@ -101,6 +102,7 @@ public class LevelListMenu : MonoBehaviour {
         if (GUILayout.Button("Close", GUILayout.Width(80))) {
             visible = false;
             showGameComplete = false;
+            Sfx.Click();
         }
         GUILayout.EndHorizontal();
 
@@ -190,6 +192,7 @@ public class LevelListMenu : MonoBehaviour {
         if (GUILayout.Button(label, GUILayout.Width(88), GUILayout.Height(44))) {
             visible = false;
             showGameComplete = false;
+            Sfx.Click();
             AppController.Instance.PlayLevel(world, level);
         }
         GUI.enabled = wasEnabled;

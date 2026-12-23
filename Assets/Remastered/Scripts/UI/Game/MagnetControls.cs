@@ -33,6 +33,7 @@ public class MagnetControls : SideControls {
     Magnet left, right;
     MagnetWaves waves;
     UIGame hud;
+    LoopSound hum;
 
     protected override ETouchStyle Style {
         get { return ETouchStyle.Magnets; }
@@ -55,6 +56,7 @@ public class MagnetControls : SideControls {
         waves = MagnetWaves.Create(transform);
         left = AddMagnet(-1f);
         right = AddMagnet(1f);
+        hum = LoopSound.On(Sfx.AddSource(gameObject, ESound.MagnetHum));
         Refresh();
     }
 
@@ -93,6 +95,7 @@ public class MagnetControls : SideControls {
         waves.Clear();
         CreaturesPulled = 0;
         if (!Visible) return;
+        if (HeldSide != 0f) hum.Hold();
 
         Vector2 centre;
         float radius;

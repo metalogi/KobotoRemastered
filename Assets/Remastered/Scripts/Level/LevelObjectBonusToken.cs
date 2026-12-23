@@ -103,6 +103,11 @@ public class LevelObjectBonusToken : LevelObjectBase {
     protected override void OnKobotoEnter(Koboto koboto)
     {
         base.OnKobotoEnter(koboto);
+        if (!collected)
+        {
+            var sound = GetComponent<AudioSource>();
+            if (sound != null) sound.Play();
+        }
         SetCollected(true);
     }
 

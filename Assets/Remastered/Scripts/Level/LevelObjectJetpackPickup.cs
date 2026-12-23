@@ -36,6 +36,7 @@ public class LevelObjectJetpackPickup : LevelObjectBase {
             kobotoRefillTarget = koboto;
             jetpack.PickupFuel();
             animator.Play("Collect");
+            Sfx.PlayAt(ESound.Pickup, transform.position);
             SetCanPickup(false);
 
             if (replenish || replenishIfEmpty)

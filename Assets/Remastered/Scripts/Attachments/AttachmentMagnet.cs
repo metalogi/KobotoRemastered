@@ -35,11 +35,15 @@ public class AttachmentMagnet : AttachmentBase {
     Koboto linked;
     bool ownerCarries;
     float relinkTimer;
+    LoopSound beamSound;
+    bool beamOn;
 
     public override void OnAttachToKoboto (Koboto koboto){
         base.OnAttachToKoboto (koboto);
         owner = koboto;
         lineRenderer = GetComponent<LineRenderer>();
+        var source = GetComponent<AudioSource>();
+        if (source != null) beamSound = LoopSound.On(source);
     }
 
     public override void OnRemoveFromKoboto(Koboto koboto) {
@@ -61,6 +65,7 @@ public class AttachmentMagnet : AttachmentBase {
     public override void UpdateKoboto(Koboto koboto, KobotoSensor sensors) {
         base.UpdateKoboto(koboto, sensors);
         if (linked == null) {
+            HoldBeamSound(1f, 1f);
             return;
         }
         bool stillLinked = linked.currentState == KobotoState.Alive
@@ -73,6 +78,12 @@ public class AttachmentMagnet : AttachmentBase {
             return;
         }
         ShowBeam(transform.position, linked.transform.position);
+        // Softer and higher once linked, as in the original.
+        HoldBeamSound(0.4f, 1.25f);
+    }
+
+    void HoldBeamSound(float level, float pitch) {
+        if (beamOn && beamSound != null && owner.currentState == KobotoState.Alive) beamSound.Hold(level, pitch);
     }
 
     public override void ModifyMoveForce(KobotoMoveForce moveForce, InputData input, KobotoSensor sensors, KobotoParameters parameters) {
@@ -169,6 +180,7 @@ public class AttachmentMagnet : AttachmentBase {
     }
 
     void ShowBeam(Vector3 from, Vector3 to) {
+        beamOn = true;
         if (lineRenderer == null) return;
         lineRenderer.enabled = true;
         lineRenderer.positionCount = 2;
@@ -177,6 +189,7 @@ public class AttachmentMagnet : AttachmentBase {
     }
 
     void HideBeam() {
+        beamOn = false;
         if (lineRenderer == null) return;
         lineRenderer.positionCount = 0;
         lineRenderer.enabled = false;
