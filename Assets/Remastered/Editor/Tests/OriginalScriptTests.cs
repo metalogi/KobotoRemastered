@@ -75,6 +75,31 @@ public class OriginalScriptTests
         Assert.IsEmpty(Object.FindObjectsByType<Kubrik.Legacy.Anger>(FindObjectsInactive.Include, FindObjectsSortMode.None), "original zones left");
     }
 
+    // A creature coming into the zone angers its stompers and no others.
+    [UnityTest]
+    public IEnumerator ACreatureAngersTheStompers()
+    {
+        EditorSceneManager.OpenScene(MainScene);
+        yield return new EnterPlayMode();
+        yield return Play("World2/Level05");
+        yield return EnterAngerZone();
+        yield return new ExitPlayMode();
+    }
+
+    // On its own, as variables that lambdas use do not survive entering play mode.
+    static IEnumerator EnterAngerZone()
+    {
+        var zone = Object.FindAnyObjectByType<LevelObjectAngerZone>();
+        Assert.IsNotNull(zone, "anger zone");
+        var stompers = Object.FindObjectsByType<LevelObjectStomper>(FindObjectsSortMode.None);
+        Assert.IsFalse(stompers.Any(s => s.Angry), "angry before a creature came");
+        var body = Object.FindAnyObjectByType<Koboto>().Body;
+        Vector3 inside = zone.GetComponents<Collider>().First(c => c.isTrigger).bounds.center;
+        body.position = new Vector3(body.position.x, inside.y, inside.z);
+        yield return WaitUntil(() => stompers.Any(s => s.Angry), "the creature did not anger the stompers");
+        foreach (var s in stompers) Assert.AreEqual(zone.stompers.Contains(s), s.Angry, s.name + " angry");
+    }
+
     // A picture from the side the game's cameras look from (KUBRIK_SMOKE_SHOTS, as LevelSmokeTests).
     static void Shoot(Vector3 at, float distance, string file)
     {

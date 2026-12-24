@@ -428,6 +428,10 @@ MonoBehaviour:
   idleTime: 3
   downTime: 2.5
   upSpeed: 15
+  angryStompSpeed: 50
+  angryIdleTime: 2
+  angryDownTime: 2.5
+  angryUpSpeed: 15
   killColliders:
   - {fileID: 191}
   upSound: {fileID: 187}
@@ -613,6 +617,10 @@ MonoBehaviour:
   idleTime: 3
   downTime: 2.5
   upSpeed: 15
+  angryStompSpeed: 50
+  angryIdleTime: 2
+  angryDownTime: 2.5
+  angryUpSpeed: 15
   killColliders:
   - {fileID: 264}
   upSound: {fileID: 260}
@@ -798,6 +806,10 @@ MonoBehaviour:
   idleTime: 3
   downTime: 2.5
   upSpeed: 15
+  angryStompSpeed: 50
+  angryIdleTime: 2
+  angryDownTime: 2.5
+  angryUpSpeed: 15
   killColliders:
   - {fileID: 337}
   upSound: {fileID: 333}
@@ -983,6 +995,10 @@ MonoBehaviour:
   idleTime: 3
   downTime: 2.5
   upSpeed: 15
+  angryStompSpeed: 50
+  angryIdleTime: 2
+  angryDownTime: 2.5
+  angryUpSpeed: 15
   killColliders:
   - {fileID: 410}
   upSound: {fileID: 406}
@@ -1172,6 +1188,10 @@ MonoBehaviour:
   idleTime: 3
   downTime: 2.5
   upSpeed: 15
+  angryStompSpeed: 50
+  angryIdleTime: 2
+  angryDownTime: 2.5
+  angryUpSpeed: 15
   killColliders:
   - {fileID: 483}
   upSound: {fileID: 479}
@@ -1554,6 +1574,10 @@ MonoBehaviour:
   idleTime: 3
   downTime: 1.5
   upSpeed: 15
+  angryStompSpeed: 50
+  angryIdleTime: 2
+  angryDownTime: 2.5
+  angryUpSpeed: 15
   killColliders:
   - {fileID: 615}
   upSound: {fileID: 611}
@@ -3642,6 +3666,10 @@ MonoBehaviour:
   idleTime: 3
   downTime: 2.5
   upSpeed: 15
+  angryStompSpeed: 50
+  angryIdleTime: 2
+  angryDownTime: 2.5
+  angryUpSpeed: 15
   killColliders:
   - {fileID: 1296}
   upSound: {fileID: 1292}
@@ -7997,6 +8025,10 @@ MonoBehaviour:
   idleTime: 2
   downTime: 2.5
   upSpeed: 15
+  angryStompSpeed: 50
+  angryIdleTime: 2
+  angryDownTime: 2.5
+  angryUpSpeed: 15
   killColliders:
   - {fileID: 1741}
   upSound: {fileID: 1753}
@@ -8190,6 +8222,10 @@ MonoBehaviour:
   idleTime: 2
   downTime: 2.5
   upSpeed: 15
+  angryStompSpeed: 80
+  angryIdleTime: 0.5
+  angryDownTime: 1
+  angryUpSpeed: 50
   killColliders:
   - {fileID: 1796}
   upSound: {fileID: 1826}
@@ -8387,6 +8423,10 @@ MonoBehaviour:
   idleTime: 1.5
   downTime: 3
   upSpeed: 15
+  angryStompSpeed: 50
+  angryIdleTime: 2
+  angryDownTime: 2.5
+  angryUpSpeed: 15
   killColliders:
   - {fileID: 1873}
   upSound: {fileID: 1899}
@@ -8964,6 +9004,10 @@ MonoBehaviour:
   idleTime: 5
   downTime: 3
   upSpeed: 15
+  angryStompSpeed: 20
+  angryIdleTime: 3.5
+  angryDownTime: 1.5
+  angryUpSpeed: 20
   killColliders:
   - {fileID: 1951}
   upSound: {fileID: 0}
@@ -9165,6 +9209,10 @@ MonoBehaviour:
   idleTime: 1.5
   downTime: 3
   upSpeed: 15
+  angryStompSpeed: 50
+  angryIdleTime: 2
+  angryDownTime: 2.5
+  angryUpSpeed: 15
   killColliders:
   - {fileID: 2000}
   upSound: {fileID: 2026}
@@ -9181,7 +9229,7 @@ GameObject:
   - component: {fileID: 2069}
   - component: {fileID: 2067}
   - component: {fileID: 2065}
-  - component: {fileID: 2064}
+  - component: {fileID: 2070}
   m_Layer: 0
   m_Name: Button
   m_TagString: Untagged
@@ -9189,24 +9237,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &2064
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2063}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: aa7bb4c63059e48fcb66bd342f399e82, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  Stompers:
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
 --- !u!65 &2065
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -9251,6 +9281,24 @@ Transform:
   m_Children: []
   m_Father: {fileID: 964463500}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2070
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2063}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eb4985ec51ec4d4fb30e5813d60ccecf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LevelObjectAngerZone
+  stompers:
+  - {fileID: 2062}
+  - {fileID: 1988}
+  - {fileID: 1935}
+  - {fileID: 1862}
+  - {fileID: 1789}
 --- !u!1001 &2075
 PrefabInstance:
   m_ObjectHideFlags: 0

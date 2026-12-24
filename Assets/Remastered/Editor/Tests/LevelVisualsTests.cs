@@ -102,6 +102,30 @@ public class LevelVisualsTests
         return cloud.GetComponentsInChildren<Renderer>().Select(r => r.sharedMaterial.renderQueue).ToArray();
     }
 
+    // The game camera is off until play begins, and the creature is selected as it does: it has to
+    // hear that while off, or it follows nothing and the map view cannot open.
+    [UnityTest]
+    public IEnumerator GameCameraHearsSelectionWhileOff()
+    {
+        EditorSceneManager.OpenScene(MainScene);
+        yield return new EnterPlayMode(); // only works from the test itself
+        yield return StartGame();
+        yield return Play("World1/Level01");
+        var go = new GameObject("Camera switched off", typeof(Camera));
+        go.SetActive(false);
+        var cam = go.AddComponent<GameCam>();
+        cam.enabled = false;
+        go.SetActive(true);
+        Koboto koboto = Level.GetSelectedKoboto();
+        Koboto.Events.Trigger(KEventEnum.Selected, koboto);
+        Assert.AreEqual(koboto.transform, cam.target, "target");
+        Object.Destroy(go);
+
+        Game.ShowMap();
+        yield return WaitUntil(() => Level.cameraController.IsCamActive("Map"), "The map view did not open");
+        yield return new ExitPlayMode();
+    }
+
     // The jet streams blow steam from their base, and lift a creature with no tools at all.
     [UnityTest]
     public IEnumerator JetStreamsLift()

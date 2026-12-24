@@ -53,8 +53,10 @@ public class GameCam : KCam {
 
     Vector3 startPos;
 
-	// Use this for initialization
-	void Start () {
+	// Not in Start, which waits until this camera is first switched on: that is as play begins, too
+	// late to hear the first creature selected.
+	public override void Awake () {
+        base.Awake();
         startPos = transform.position;
         Koboto.Events.AddListener(KEventEnum.Selected, OnKobotoSelected);
         posStack = new PStack(stackSize);
