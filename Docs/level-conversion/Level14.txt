@@ -1,10 +1,10 @@
 number: 14
 original: 3-Ed/badCloud1
 scene: Assets/Remastered/Scenes/World1/Level14.unity
-status: needs mechanics
+status: ready
 creatures: RushtonYellow
 tools: DoubleWheels, Spring
-needs: Chase
-presentation: Cloud x4, Tutorial2
+needs: 
+presentation: Tutorial2
 problems: 
-notes: 1 instances of a missing prefab (scenery) removed; 4 objects scaled up for models the remaster imports at 0.1 (wheelA); 3 bonus tokens; platform Monsta moved once in the original; it now goes back and forth; 1 objects with missing scripts
+notes: 1 instances of a missing prefab (scenery) removed; 4 objects scaled up for models the remaster imports at 0.1 (wheelA, wheelA1, wheelA2, wheelA3); music Panic (from the original's PanicMusic); 3 bonus tokens; 1 bad cloud chasing along a line; 12 of 12 connectors rebuilt with 2x the points; 1 objects with missing scripts

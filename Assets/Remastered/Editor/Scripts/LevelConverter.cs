@@ -83,6 +83,7 @@ public static class LevelConverter
         "SpawnPoint", "UIEditor", "EndGate", "BonusToken", "PickUpComponent", "DeathZone", "CameraOffsetZone",
         "ForbiddenZone", "BlockCamera", "rotateZ", "Spline", "SplineFollow", "platform", "TriggerSpline", "Jetstream",
         "SinY", "Stomper", "LookAtPlayer", "Interest", "Anger",
+        "Chase", "Chase2", "SetChaseSpeed", "ShatterBlast",
     };
     // Scripts whose job the remastered systems already do, or leftovers with no effect in a level.
     static readonly HashSet<string> Covered = new HashSet<string> {
@@ -282,7 +283,8 @@ public static class LevelConverter
         ConvertDeathZones(root, report);
         ConvertCameraZones(root, report);
         ConvertRotators(root, report);
-        ConvertSplines(root, report);
+        ConvertSplines(root, ConvertChasers(root, report), report); // after the death zones: a chaser carries its own
+        ConvertShatters(root, report);
         ConvertJetstreams(root, report);
         ScaleLines(root);
         AddWindmillWind(root, report);
@@ -1122,11 +1124,13 @@ public static class LevelConverter
 
     // Spline platforms: KSpline on the Spline object (its control points become its only children,
     // in the original order), LevelObjectLineAttach on each follower, LineAttachTrigger on triggers.
-    static void ConvertSplines(Transform root, Report report)
+    // The chasers (see ConvertChasers) follow splines too, but in their own way.
+    static void ConvertSplines(Transform root, Dictionary<L.SplineFollow, LevelObjectChaser> chasers, Report report)
     {
         var attaches = new Dictionary<L.SplineFollow, LevelObjectLineAttach>();
         foreach (var f in root.GetComponentsInChildren<L.SplineFollow>(true))
         {
+            if (chasers.ContainsKey(f)) continue;
             if (f.spline == null) { report.notes.Add("spline follower " + f.name + " has no spline"); continue; }
             // Objects inside a prefab instance (the original platform.prefab has the follower under
             // its spline) cannot be reparented, so the follower would stay under the spline, become a
@@ -1158,6 +1162,17 @@ public static class LevelConverter
         foreach (var trig in root.GetComponentsInChildren<L.TriggerSpline>(true))
         {
             LevelObjectLineAttach attach;
+            LevelObjectChaser chaser;
+            if (trig.target != null && chasers.TryGetValue(trig.target, out chaser))
+            {
+                var ct = trig.gameObject.AddComponent<LevelObjectChaseTrigger>();
+                ct.chaser = chaser;
+                ct.delay = trig.delay;
+                chaser.waitForTrigger = !trig.target.onAtStart;
+                foreach (var col in trig.GetComponents<Collider>()) col.isTrigger = true;
+                Object.DestroyImmediate(trig);
+                continue;
+            }
             if (trig.target == null || !attaches.TryGetValue(trig.target, out attach))
             {
                 report.notes.Add("spline trigger " + trig.name + " has no converted target");
@@ -1170,8 +1185,149 @@ public static class LevelConverter
             foreach (var col in trig.GetComponents<Collider>()) col.isTrigger = true;
             Object.DestroyImmediate(trig);
         }
-        foreach (var f in attaches.Keys.ToList()) Object.DestroyImmediate(f);
+        foreach (var f in attaches.Keys.Concat(chasers.Keys).ToList()) Object.DestroyImmediate(f);
         foreach (var p in root.GetComponentsInChildren<L.platform>(true)) Object.DestroyImmediate(p);
+    }
+
+    // Bad clouds: Chase (along a spline) and Chase2 (straight at the creature) become
+    // LevelObjectChaser, and SetChaseSpeed its speed zones. Speeds and distances are in original
+    // units; the catch-up is speed per distance, so it needs no scaling. Returns the spline
+    // followers that are chasers.
+    static Dictionary<L.SplineFollow, LevelObjectChaser> ConvertChasers(Transform root, Report report)
+    {
+        var followers = new Dictionary<L.SplineFollow, LevelObjectChaser>();
+        var chasers = new Dictionary<L.Chase, LevelObjectChaser>();
+        foreach (var c in root.GetComponentsInChildren<L.Chase>(true))
+        {
+            var f = c.GetComponent<L.SplineFollow>();
+            if (f == null || f.spline == null) { report.problems.Add("chaser " + c.name + " has no spline"); continue; }
+            UnpackPrefabInstance(f.gameObject);
+            UnpackPrefabInstance(f.spline.gameObject);
+            KSpline line = MakeKSpline(f.spline, report);
+            if (line == null) { report.problems.Add("chaser " + c.name + ": its spline has too few points"); continue; }
+            if (f.transform.IsChildOf(f.spline.transform)) f.transform.SetParent(f.spline.transform.parent, true);
+            var chaser = AddChaser(c.gameObject, c.defaultSpeed, c.speedComp, c.distanceThreshold);
+            chaser.line = line;
+            chaser.turnAlongLine = f.animateRotation;
+            // A bare marker that set off the speed zones (by its tag, monsta, which is not kept).
+            Transform point = c.transform.Find("Col");
+            if (point != null)
+            {
+                chaser.speedPoint = point;
+                foreach (var col in point.GetComponents<Collider>()) Object.DestroyImmediate(col);
+            }
+            followers[f] = chaser;
+            chasers[c] = chaser;
+        }
+        foreach (var z in root.GetComponentsInChildren<L.SetChaseSpeed>(true))
+        {
+            LevelObjectChaser chaser;
+            if (z.chase == null || !chasers.TryGetValue(z.chase, out chaser)) { report.notes.Add("chase speed zone " + z.name + " has no chaser"); continue; }
+            var zone = z.gameObject.AddComponent<LevelObjectChaseSpeed>();
+            zone.chaser = chaser;
+            zone.speed = z.newSpeed * Scale;
+            zone.catchUp = z.newSpeedComp;
+            foreach (var col in z.GetComponents<Collider>()) col.isTrigger = true;
+            Object.DestroyImmediate(z);
+        }
+        foreach (var c in chasers.Keys.ToList()) Object.DestroyImmediate(c);
+        int free = 0;
+        foreach (var c in root.GetComponentsInChildren<L.Chase2>(true))
+        {
+            UnpackPrefabInstance(c.gameObject);
+            AddChaser(c.gameObject, c.defaultSpeed, c.speedComp, c.distanceThreshold);
+            Object.DestroyImmediate(c);
+            free++;
+        }
+        if (chasers.Count > 0) report.notes.Add(chasers.Count + " bad cloud" + (chasers.Count > 1 ? "s" : "") + " chasing along a line");
+        if (free > 0) report.notes.Add(free + " bad cloud" + (free > 1 ? "s" : "") + " flying straight at the creature");
+        return followers;
+    }
+
+    static LevelObjectChaser AddChaser(GameObject go, float speed, float catchUp, float distance)
+    {
+        var chaser = go.AddComponent<LevelObjectChaser>();
+        chaser.speed = speed * Scale;
+        chaser.catchUp = catchUp;
+        chaser.catchUpDistance = distance * Scale;
+        chaser.stateMask = EGameState.Play;
+        var rb = go.GetComponent<Rigidbody>();
+        if (rb != null) { rb.isKinematic = true; rb.interpolation = RigidbodyInterpolation.Interpolate; }
+        // A rigidbody hears its children's triggers too, so a kill zone on the cloud itself would
+        // also kill in the camera interest zone it carries. It goes on a child with its trigger.
+        var kill = go.GetComponent<Killzone>();
+        if (kill != null)
+        {
+            var child = new GameObject("KillZone");
+            child.transform.SetParent(go.transform, false);
+            foreach (var sphere in go.GetComponents<SphereCollider>())
+            {
+                var copy = child.AddComponent<SphereCollider>();
+                copy.isTrigger = true;
+                copy.center = sphere.center;
+                copy.radius = sphere.radius;
+                Object.DestroyImmediate(sphere);
+            }
+            child.AddComponent<Killzone>().deathType = kill.deathType;
+            Object.DestroyImmediate(kill);
+        }
+        return chaser;
+    }
+
+    // ShatterBlast: floors the hammer smashes.
+    static void ConvertShatters(Transform root, Report report)
+    {
+        int n = 0;
+        foreach (var s in root.GetComponentsInChildren<L.ShatterBlast>(true))
+        {
+            UnpackPrefabInstance(s.gameObject);
+            var shatter = s.gameObject.AddComponent<LevelObjectShatter>();
+            shatter.whole = s.keyComponent;
+            shatter.delay = s.delay;
+            shatter.mainCollider = s.GetComponent<BoxCollider>();
+            shatter.stateMask = EGameState.Play;
+            if (s.keyComponent != null)
+                foreach (Transform child in s.transform)
+                {
+                    var r = child.GetComponent<Renderer>();
+                    if (r != null) r.enabled = child.gameObject == s.keyComponent;
+                }
+            // The prefab names its clip by an ID from Unity 4, which is lost: take it from the model.
+            var anim = s.GetComponent<Animation>();
+            if (anim != null && anim.clip == null)
+            {
+                AnimationClip clip = ShatterClip(s.transform);
+                if (clip == null) report.problems.Add("no falling animation for " + s.name);
+                else
+                {
+                    AnimationUtility.SetAnimationClips(anim, new[] { clip });
+                    anim.clip = clip;
+                    anim.playAutomatically = false;
+                }
+            }
+            Object.DestroyImmediate(s);
+            n++;
+        }
+        if (n > 0) report.notes.Add(n + " floor" + (n > 1 ? "s" : "") + " the hammer smashes");
+    }
+
+    const string ShatterModel = "Assets/Original/Local Assets/Models/World/H250.fbx";
+
+    // The model's falling clip, if it moves this floor's fragments, from where they are.
+    static AnimationClip ShatterClip(Transform floor)
+    {
+        foreach (var clip in AssetDatabase.LoadAllAssetsAtPath(ShatterModel).OfType<AnimationClip>().Where(c => c.legacy && !c.name.StartsWith("__preview__")))
+        {
+            var bindings = AnimationUtility.GetCurveBindings(clip).Where(b => b.type == typeof(Transform)).ToList();
+            int found = bindings.Select(b => b.path).Distinct().Count(path => path != "" && floor.Find(path) != null);
+            Debug.Log("LevelConverter: shatter clip " + clip.name + " " + clip.length + " s moves " + found + " of " + floor.childCount
+                + " parts; root curves " + bindings.Count(b => b.path == "") + "; "
+                + string.Join(", ", bindings.Where(b => b.path.EndsWith("frag_01") && b.propertyName.StartsWith("m_LocalPosition"))
+                    .Select(b => b.propertyName + " " + AnimationUtility.GetEditorCurve(clip, b).Evaluate(0f) + " to " + AnimationUtility.GetEditorCurve(clip, b).Evaluate(clip.length)))
+                + "; saved at " + (floor.Find("H250_Dml__Dml__frag_01") != null ? floor.Find("H250_Dml__Dml__frag_01").localPosition.ToString("F3") : "none"));
+            if (found > 0) return clip;
+        }
+        return null;
     }
 
     static void UnpackPrefabInstance(GameObject go)

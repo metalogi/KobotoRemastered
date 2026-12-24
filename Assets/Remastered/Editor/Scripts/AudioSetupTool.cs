@@ -191,7 +191,8 @@ public static class AudioSetupTool
                 if (s.resource.name == "button_01") s.playOnAwake = false;
                 changed = true;
             }
-            bool rides = s.GetComponent<LevelObjectLineAttach>() != null || s.GetComponent<LevelObjectBob>() != null;
+            bool rides = s.GetComponent<LevelObjectLineAttach>() != null || s.GetComponent<LevelObjectBob>() != null
+                         || s.GetComponent<LevelObjectChaser>() != null;
             if (rides && s.resource.name == "moving_platform_loop" && s.GetComponent<MovingSound>() == null)
             {
                 s.gameObject.AddComponent<MovingSound>();

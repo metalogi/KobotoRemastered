@@ -145,6 +145,8 @@ public class LevelVisualsTests
         var koboto = Level.GetSelectedKoboto();
         var zone = Object.FindObjectsByType<LevelZoneCameraModifier>(FindObjectsSortMode.None).First(z => z.setsOffset);
         zone.offset = new Vector3(6f, -8f, 3f); // not the level's own, which is there to be tuned
+        // The bad cloud would catch the creature while this waits.
+        foreach (var c in Object.FindObjectsByType<LevelObjectChaser>(FindObjectsSortMode.None)) c.gameObject.SetActive(false);
         foreach (var k in Object.FindObjectsByType<Koboto>(FindObjectsSortMode.None)) k.Body.isKinematic = true;
         Vector3 inside = zone.transform.position, outside = inside + (zone.extentVPos + 5f) * Vector3.up;
         inside.x = outside.x = koboto.transform.position.x;

@@ -61,6 +61,23 @@ public static class MapHouseTool {
         AddHouses(2);
     }
 
+    [MenuItem("Koboto/Map/Add World 3 houses for live levels")]
+    public static void AddWorld3HousesForLiveLevels() {
+        AddHouses(3);
+    }
+
+    // Every world's missing houses, each stood on its floor. The houses already there stay put.
+    //   -executeMethod MapHouseTool.AddAllHousesFromCommandLine
+    public static void AddAllHousesFromCommandLine() {
+        for (int world = 1; world <= 3; world++) {
+            var before = Houses(EditorSceneManager.OpenScene(MapScene(world))).Select(h => h.name).ToArray();
+            var added = LiveHouseNames(world).Except(before).ToArray();
+            if (added.Length == 0) continue;
+            AddHouses(world);
+            RestHouses(world, false, added);
+        }
+    }
+
     static void AddHouses(int world) {
         var scene = EditorSceneManager.OpenScene(MapScene(world));
         if (!AddHousesInScene(world, scene, null)) return;
@@ -226,7 +243,7 @@ public static class MapHouseTool {
     // hangs off its floor moves along the path (z) by the least that puts it all on floor, keeping
     // close to its height. A house that tilts (World 2's igloos) and stands on a connector leans with
     // its slope. Logs each move; with dryRun, changes nothing.
-    static void RestHouses(int world, bool dryRun) {
+    static void RestHouses(int world, bool dryRun, string[] only = null) {
         var scene = EditorSceneManager.OpenScene(MapScene(world));
         var floors = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<MeshFilter>(true))
             .Where(f => f.sharedMesh != null && f.GetComponent<Renderer>() != null && f.GetComponent<Renderer>().enabled
@@ -239,6 +256,7 @@ public static class MapHouseTool {
         int moved = 0;
         bool tilts = Tilts(world);
         foreach (LevelSelector house in Houses(scene)) {
+            if (only != null && !only.Contains(house.name)) continue;
             Bounds b;
             // Measure a tilting house upright, as its prefab has it.
             var model = (RectTransform)house.transform.Find("Selector");

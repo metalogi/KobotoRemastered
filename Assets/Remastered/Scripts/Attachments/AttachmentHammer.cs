@@ -68,9 +68,14 @@ public class AttachmentHammer : AttachmentBase, IBreaker {
         hammerJoint.targetRotation = Quaternion.Euler(-swing * 90 - leanAngle, 0, 0);
         breakTimer += Time.fixedDeltaTime;
 
+        bool alive = koboto != null && koboto.currentState == KobotoState.Alive;
+        if (alive && IBreakerActive()) {
+            BreakableNearby(true); // floors that shatter, as the hammer comes down on them
+        }
+
         if (cooldown > 0f) {
             cooldown -= Time.fixedDeltaTime;
-        } else if (koboto != null && koboto.currentState == KobotoState.Alive && BreakableNearby()) {
+        } else if (alive && BreakableNearby(false)) {
             Swing();
         }
     }
@@ -86,29 +91,36 @@ public class AttachmentHammer : AttachmentBase, IBreaker {
 
     // Looks the way the hammer faces and, like the original, the way the creature is moving. Only the
     // latter lost sight of the target between swings: each one knocks the creature back a little.
-    bool BreakableNearby() {
-        if (BreakableTowards(koboto.transform.forward)) {
+    // With strike, the first shattering floor found there is smashed.
+    bool BreakableNearby(bool strike) {
+        if (BreakableTowards(koboto.transform.forward, strike)) {
             return true;
         }
         return koboto.GetSpeed() > 0.1f
-            && BreakableTowards(Vector3.Dot(koboto.GetVelocity(), Vector3.forward) >= 0f ? Vector3.forward : Vector3.back);
+            && BreakableTowards(Vector3.Dot(koboto.GetVelocity(), Vector3.forward) >= 0f ? Vector3.forward : Vector3.back, strike);
     }
 
     // Looks ahead of the creature, down from a point ahead, and straight down, like the original.
-    bool BreakableTowards(Vector3 forward) {
+    bool BreakableTowards(Vector3 forward, bool strike) {
         Vector3 origin = koboto.transform.position;
-        return HitsBreakable(origin, forward, detectRange)
-            || HitsBreakable(origin + forward * detectRange, Vector3.down, detectRange)
-            || HitsBreakable(origin, Vector3.down, detectRange);
+        return HitsBreakable(origin, forward, detectRange, strike)
+            || HitsBreakable(origin + forward * detectRange, Vector3.down, detectRange, strike)
+            || HitsBreakable(origin, Vector3.down, detectRange, strike);
     }
 
-    static bool HitsBreakable(Vector3 origin, Vector3 direction, float distance) {
+    static bool HitsBreakable(Vector3 origin, Vector3 direction, float distance, bool strike) {
         foreach (RaycastHit hit in Physics.RaycastAll(origin, direction, distance, ~0, QueryTriggerInteraction.Collide)) {
             // Things already destroyed keep their colliders, as triggers, so they are still hit here.
             var piece = hit.collider.GetComponentInParent<LevelObjectBreakable>();
             if (piece != null) {
                 if (!piece.IsDestroyed) return true;
                 continue;
+            }
+            var shatter = hit.collider.GetComponentInParent<LevelObjectShatter>();
+            if (shatter != null) {
+                if (shatter.IsBroken) continue;
+                if (strike) shatter.Break();
+                return true;
             }
             var group = hit.collider.GetComponentInParent<LevelObjectBreakableGroup>();
             if (group != null && !group.IsBroken) return true;

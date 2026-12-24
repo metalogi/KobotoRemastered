@@ -1,10 +1,10 @@
 number: 53
 original: 3-Ed/W3_chase2
 scene: Assets/Remastered/Scenes/World3/Level13.unity
-status: needs mechanics
+status: ready
 creatures: TvBunnyBlue
 tools: Wheels, Jetpack x0, Hammer, Parachute
-needs: Chase, ShatterBlast
-presentation: butterfly, Interest, Tutorial2
+needs: 
+presentation: Tutorial2
 problems: 
-notes: house model nutHut_baked kept as scenery; 3 bonus tokens; 10 jetpack pickups; platform Monsta moved once in the original; it now goes back and forth; 2 objects with missing scripts
+notes: music Panic (from the original's PanicMusic); house model nutHut_baked kept as scenery; 3 bonus tokens; 10 jetpack pickups; 1 bad cloud chasing along a line; 1 floor the hammer smashes; 1 camera interest zones; 1 butterflies animated; 2 of 2 connectors rebuilt with 2x the points; 2 objects with missing scripts

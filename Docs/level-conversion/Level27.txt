@@ -1,10 +1,10 @@
 number: 27
 original: 3-Ed/jetPack_IceMonsta2
 scene: Assets/Remastered/Scenes/World2/Level07.unity
-status: needs mechanics
+status: ready
 creatures: TreeGuy
 tools: Wheels, Jetpack x99, Magnet
-needs: Chase2
-presentation: Cloud x5, Tutorial2
+needs: 
+presentation: Tutorial2
 problems: 
-notes: house model ig kept as scenery; 3 bonus tokens; camera block zone: check its direction; 1 objects with missing scripts
+notes: music Panic (from the original's PanicMusic); house model ig kept as scenery; 3 bonus tokens; camera block zone: check its direction; 1 bad cloud flying straight at the creature; 6 of 7 connectors rebuilt with 2x the points; 1 renderers without a material switched off; 1 objects with missing scripts

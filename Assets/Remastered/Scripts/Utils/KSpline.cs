@@ -145,6 +145,9 @@ public class KSpline : AbstractLine  {
         }
     }
 
+    // Length of the curve as drawn, in metres.
+    public float Length { get { return GetLength(); } }
+
     float GetLength()
     {
         float sLength = 0f;
