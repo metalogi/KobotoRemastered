@@ -22,6 +22,11 @@ public class LevelObjectBreakable : LevelObjectBase {
 
     public float colThreshold = 20f;
 
+    // Smashed to nothing: hidden until the level restarts.
+    public bool IsDestroyed {
+        get { return !GetComponent<Renderer>().enabled; }
+    }
+
     public void MakeBreakable(bool b) {
         breakable = b;
         rigidBody.isKinematic = !b;

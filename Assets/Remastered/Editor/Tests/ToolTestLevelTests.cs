@@ -175,6 +175,73 @@ public class ToolTestLevelTests
         yield return new ExitPlayMode();
     }
 
+    // Swing after swing while something breakable is near; none when nothing is, or it is destroyed.
+    [UnityTest]
+    public IEnumerator HammerKeepsSwingingWhileBreakablesAreNear()
+    {
+        OpenMain();
+        yield return new EnterPlayMode();
+        yield return StartLevel();
+        a.AddAttachment(EAttachmentType.Hammer);
+        var hammer = a.GetComponentInChildren<AttachmentHammer>();
+        // Attaching plays one swing.
+        yield return Wait(1.5f);
+        yield return CountStrikes(hammer, 2f);
+        int nothingNear = strikes;
+
+        // Something that is never used up, and that the hammer passes through.
+        var target = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        target.GetComponent<Collider>().isTrigger = true;
+        target.AddComponent<Rigidbody>().isKinematic = true;
+        target.AddComponent<LevelObjectBreakable>();
+        // As tall as a wall: each swing hits the floor too, and hops the creature about 0.6 m.
+        target.transform.localScale = new Vector3(1f, 6f, 1f);
+        target.transform.position = a.transform.position + a.transform.forward * 1.2f;
+        yield return CountStrikes(hammer, 4f);
+        int near = strikes;
+        float jump = biggestJump;
+
+        // As it is once smashed.
+        target.GetComponent<Renderer>().enabled = false;
+        yield return Wait(1f);
+        yield return CountStrikes(hammer, 2f);
+        Debug.Log("[ToolTest] Hammer strikes: nothing near " + nothingNear + " in 2 s, breakable near " + near
+            + " in 4 s (jump " + jump + "), destroyed " + strikes + " in 2 s");
+        Assert.AreEqual(0, nothingNear, "swung with nothing near");
+        Assert.That(near, Is.InRange(5, 7), "swings about every 0.65 s");
+        Assert.Less(jump, 0.05f, "swings join up without a jump");
+        Assert.AreEqual(0, strikes, "swung at something already destroyed");
+        yield return new ExitPlayMode();
+    }
+
+    int strikes;
+    float biggestJump;
+
+    IEnumerator CountStrikes(AttachmentHammer hammer, float seconds)
+    {
+        strikes = 0;
+        biggestJump = 0f;
+        // Counted by the hammer's own timer, which restarts with each swing: a slow frame can step
+        // right over the strike in the animation.
+        var timer = typeof(AttachmentHammer).GetField("breakTimer", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        float lastTimer = (float)timer.GetValue(hammer);
+        float last = hammer.swing, end = Time.time + seconds, longestFrame = 0f;
+        string starts = "";
+        while (Time.time < end)
+        {
+            yield return null;
+            float s = hammer.swing;
+            float t = (float)timer.GetValue(hammer);
+            if (t < lastTimer) { strikes++; starts += " " + Time.time.ToString("0.00") + " (z " + a.Body.position.z.ToString("0.00") + ")"; }
+            lastTimer = t;
+            longestFrame = Mathf.Max(longestFrame, Time.deltaTime);
+            // The strike itself moves up to about 15 per second; anything faster is a jump.
+            biggestJump = Mathf.Max(biggestJump, Mathf.Abs(s - last) - 16f * Time.deltaTime);
+            last = s;
+        }
+        Debug.Log("[ToolTest] Hammer swings started at" + starts + "; longest frame " + longestFrame);
+    }
+
     static void Place(Koboto k, Vector3 position)
     {
         k.Body.linearVelocity = Vector3.zero;

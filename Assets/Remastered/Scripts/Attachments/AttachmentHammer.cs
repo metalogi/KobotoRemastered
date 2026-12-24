@@ -2,9 +2,9 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// The hammer swings by itself whenever something breakable is in front of or below the creature,
-// then waits before it can swing again (original HammerMuscle.js: detect range 10 units ahead,
-// 1 s cooldown). It only breaks things during the active part of a swing.
+// The hammer swings by itself whenever something breakable is in front of or below the creature, and
+// keeps swinging, one swing after another, until nothing breakable is left there (the original
+// HammerMuscle.js waited 1 s between swings). It only breaks things during the active part of a swing.
 public class AttachmentHammer : AttachmentBase, IBreaker {
 
     // Driven by the HammerSwing animation.
@@ -17,8 +17,8 @@ public class AttachmentHammer : AttachmentBase, IBreaker {
 
     [Tooltip("How far ahead of the creature (and below the hammer) breakables are noticed, in metres.")]
     public float detectRange = 1.5f;
-    [Tooltip("Seconds after a swing before the hammer can swing again.")]
-    public float cooldownTime = 1f;
+    [Tooltip("Seconds the hammer rests after a swing before it can swing again (0: no rest).")]
+    public float cooldownTime = 0f;
     [Tooltip("Length of the swing animation, in seconds.")]
     public float swingTime = 0.65f;
 
@@ -84,14 +84,19 @@ public class AttachmentHammer : AttachmentBase, IBreaker {
         }
     }
 
-    // Looks ahead of the creature, down from a point ahead, and straight down, like the original.
+    // Looks the way the hammer faces and, like the original, the way the creature is moving. Only the
+    // latter lost sight of the target between swings: each one knocks the creature back a little.
     bool BreakableNearby() {
-        Transform k = koboto.transform;
-        Vector3 origin = k.position;
-        Vector3 forward = k.forward;
-        if (koboto.GetSpeed() > 0.1f) {
-            forward = Vector3.Dot(koboto.GetVelocity(), Vector3.forward) >= 0f ? Vector3.forward : Vector3.back;
+        if (BreakableTowards(koboto.transform.forward)) {
+            return true;
         }
+        return koboto.GetSpeed() > 0.1f
+            && BreakableTowards(Vector3.Dot(koboto.GetVelocity(), Vector3.forward) >= 0f ? Vector3.forward : Vector3.back);
+    }
+
+    // Looks ahead of the creature, down from a point ahead, and straight down, like the original.
+    bool BreakableTowards(Vector3 forward) {
+        Vector3 origin = koboto.transform.position;
         return HitsBreakable(origin, forward, detectRange)
             || HitsBreakable(origin + forward * detectRange, Vector3.down, detectRange)
             || HitsBreakable(origin, Vector3.down, detectRange);
@@ -99,10 +104,14 @@ public class AttachmentHammer : AttachmentBase, IBreaker {
 
     static bool HitsBreakable(Vector3 origin, Vector3 direction, float distance) {
         foreach (RaycastHit hit in Physics.RaycastAll(origin, direction, distance, ~0, QueryTriggerInteraction.Collide)) {
-            if (hit.collider.GetComponentInParent<LevelObjectBreakableGroup>() != null
-                || hit.collider.GetComponentInParent<LevelObjectBreakable>() != null) {
-                return true;
+            // Things already destroyed keep their colliders, as triggers, so they are still hit here.
+            var piece = hit.collider.GetComponentInParent<LevelObjectBreakable>();
+            if (piece != null) {
+                if (!piece.IsDestroyed) return true;
+                continue;
             }
+            var group = hit.collider.GetComponentInParent<LevelObjectBreakableGroup>();
+            if (group != null && !group.IsBroken) return true;
         }
         return false;
     }

@@ -170,7 +170,7 @@ MonoBehaviour:
   breakStart: 0.1
   breakEnd: 1
   detectRange: 1.5
-  cooldownTime: 1
+  cooldownTime: 0
   swingTime: 0.65
 --- !u!54 &54378741995704290
 Rigidbody:

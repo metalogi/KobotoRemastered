@@ -8,6 +8,11 @@ public class LevelObjectBreakableGroup : LevelObjectBase {
     AudioSource breakSound;
     bool broken;
 
+    // Its pieces have been knocked loose.
+    public bool IsBroken {
+        get { return broken; }
+    }
+
     public override void Awake()
     {
         base.Awake();
