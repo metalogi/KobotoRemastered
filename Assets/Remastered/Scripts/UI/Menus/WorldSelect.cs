@@ -56,7 +56,7 @@ public class WorldSelect : MonoBehaviour {
     Camera cam;
     RectTransform hud;
     Button leftArrow, rightArrow;
-    Text title, hint;
+    Text title;
 
     void Start() {
         cam = GetComponent<Camera>();
@@ -200,11 +200,9 @@ public class WorldSelect : MonoBehaviour {
         Image panel = MenuParts.AddImage(hud, "Title", HudShapes.Circle, MenuParts.PanelColor);
         panel.type = Image.Type.Sliced;
         panel.raycastTarget = false;
-        MenuParts.Place(panel.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, MenuParts.IconInset.y), new Vector2(900f, 170f));
+        MenuParts.Place(panel.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, MenuParts.IconInset.y), new Vector2(900f, 110f));
         title = MenuParts.AddText(panel.transform, "", 60, TextAnchor.MiddleCenter);
-        MenuParts.Place(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -10f), new Vector2(900f, 85f));
-        hint = MenuParts.AddText(panel.transform, "", 42, TextAnchor.MiddleCenter);
-        MenuParts.Place(hint.rectTransform, new Vector2(0.5f, 0f), new Vector2(0f, 14f), new Vector2(900f, 65f));
+        MenuParts.Place(title.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(900f, 85f));
         RefreshHud();
     }
 
@@ -223,6 +221,5 @@ public class WorldSelect : MonoBehaviour {
         rightArrow.gameObject.SetActive(index < worlds.Length - 1);
         WorldSlot w = worlds[index];
         title.text = "World " + w.worldNumber + ": " + ProgressManager.GetAnyWorldName(w.worldNumber);
-        hint.text = w.unlocked ? "Click the world or press Enter to play" : "Locked";
     }
 }

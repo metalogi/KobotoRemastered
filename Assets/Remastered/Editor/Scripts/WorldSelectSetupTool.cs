@@ -83,6 +83,13 @@ public static class WorldSelectSetupTool
             Slot(3, find("w2Placement"), animIn, find("Directional light2").GetComponent<Light>(), null, 0.9f,
                  find("w3Lock").GetComponent<Renderer>()),
         };
+        // The globe's own bounce shrinks it to a hundredth: its FBX conversion left the clip in other
+        // units than the mesh. World 1's is the same bounce at the right size.
+        var globe = ws.worlds[1].anim;
+        globe.RemoveClip(globe.clip);
+        globe.clip = ws.worlds[0].anim.clip;
+        globe.AddClip(globe.clip, globe.clip.name);
+
         ws.snapSpeed = 7f;
         ws.arrowSound = find("kobotosound").GetComponent<AudioSource>();
         ws.chooseSound = find("startSound").GetComponent<AudioSource>();
@@ -117,6 +124,7 @@ public static class WorldSelectSetupTool
         }
 
         AddFacesAndSnow(scene, ws);
+        PlaceLockedSigns(ws);
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
@@ -132,6 +140,46 @@ public static class WorldSelectSetupTool
         AddFacesAndSnow(scene, Object.FindAnyObjectByType<WorldSelect>());
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
+    }
+
+    // Redraws the scene's "LOCKED" signs, keeping any other changes made by hand.
+    [MenuItem("Koboto/World Select/Place Locked Signs")]
+    public static void PlaceLockedSignsInScene()
+    {
+        var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+        PlaceLockedSigns(Object.FindAnyObjectByType<WorldSelect>());
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+    }
+
+    // The original's signs were small text in Unity's default font, stretched until it blurred, and hung
+    // by their top left corners beside the worlds. These are in the game's font, drawn large, and
+    // centred on each world's dark shape, keeping the original's slant.
+    static void PlaceLockedSigns(WorldSelect ws)
+    {
+        PlaceLockedSign(ws.worlds.First(w => w.worldNumber == 2), new Vector3(0f, -4f, 250f), 105f);
+        PlaceLockedSign(ws.worlds.First(w => w.worldNumber == 3), new Vector3(0f, 27f, 503f), 80f);
+    }
+
+    static void PlaceLockedSign(WorldSelect.WorldSlot slot, Vector3 middle, float width)
+    {
+        var text = slot.lockSign.GetComponent<TextMesh>();
+        text.font = Resources.Load<Font>("Fonts/AristaLarge");
+        slot.lockSign.sharedMaterial = text.font.material;
+        slot.lockSign.sortingOrder = 1; // over the globe's glass
+        text.fontSize = 200;
+        text.characterSize = 1f;
+        text.anchor = TextAnchor.MiddleCenter;
+        text.alignment = TextAlignment.Center;
+
+        Transform t = slot.lockSign.transform;
+        Quaternion slant = t.rotation;
+        t.position = middle;
+        t.localScale = Vector3.one;
+        t.rotation = Quaternion.identity;
+        text.characterSize = width / slot.lockSign.bounds.size.x;
+        t.rotation = slant;
+        Debug.Log("WorldSelectSetup: sign " + slot.worldNumber + " character size " + text.characterSize + " bounds " + slot.lockSign.bounds);
     }
 
     static void AddFacesAndSnow(UnityEngine.SceneManagement.Scene scene, WorldSelect ws)

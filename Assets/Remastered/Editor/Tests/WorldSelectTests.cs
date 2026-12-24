@@ -55,6 +55,22 @@ public class WorldSelectTests
             if (!ProgressManager.instance.IsWorldUnlocked(w - 1))
                 Assert.IsFalse(ProgressManager.instance.IsWorldUnlocked(w), "World " + w + " is open but World " + (w - 1) + " is not");
 
+        // Each "LOCKED" sign is sharp, and lies across the middle of its world.
+        foreach (var w in ws.worlds.Where(w => w.lockSign != null))
+        {
+            var sign = w.lockSign.GetComponent<TextMesh>();
+            Assert.GreaterOrEqual(sign.fontSize, 128, "World " + w.worldNumber + "'s sign is low resolution");
+            Assert.AreSame(sign.font.material, w.lockSign.sharedMaterial, "World " + w.worldNumber + "'s sign is drawn with another font's letters");
+            Bounds at = w.lockSign.bounds;
+            Assert.AreEqual(w.placement.position.z, at.center.z, 8f, "World " + w.worldNumber + "'s sign is off to one side");
+            Assert.That(at.size.z, Is.InRange(50f, 110f), "width of world " + w.worldNumber + "'s sign");
+        }
+
+        // Below the world, only its number and name: nothing about mice or keys, which a phone lacks.
+        var hud = GameObject.Find("WorldSelectHud");
+        var words = hud.GetComponentsInChildren<UnityEngine.UI.Text>().Select(t => t.text).Where(t => t != "").ToArray();
+        CollectionAssert.AreEqual(new[] { "World 1: " + ProgressManager.GetAnyWorldName(1) }, words, "text on the screen");
+
         // With KUBRIK_SMOKE_SHOTS set (and graphics), save a picture of each world in turn.
         var move = typeof(WorldSelect).GetMethod("Move", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
         for (int i = 0; i < ws.worlds.Length; i++)
@@ -91,6 +107,22 @@ public class WorldSelectTests
         foreach (var f in flakes) Assert.Less(Vector3.Distance(f.position, middle), snow.glassRadius + 1f, "a flake is outside the glass");
         yield return RealWait(8f);
         Assert.Less(snow.AverageHeight(), resting + 5f, "the snow did not settle");
+
+        // The bounce of a chosen world keeps it about its own size (the globe's shrank it to nothing).
+        foreach (var w in ws.worlds)
+        {
+            var model = w.anim.GetComponentsInChildren<Renderer>().First(r => r is MeshRenderer || r is SkinnedMeshRenderer);
+            float size = model.bounds.size.magnitude;
+            Assert.Greater(size, 10f, "World " + w.worldNumber + "'s model");
+            w.anim.Play();
+            for (int i = 0; i < 10; i++)
+            {
+                yield return RealWait(0.1f);
+                Assert.That(model.bounds.size.magnitude / size, Is.InRange(0.75f, 1.25f), "World " + w.worldNumber + "'s size in its bounce");
+                if (w.worldNumber == 2 && (i == 2 || i == 9)) LevelSmokeTests.Capture("WorldSelect_Globe_bounce_" + i + ".png");
+            }
+            Assert.AreEqual(size, model.bounds.size.magnitude, 0.01f * size, "World " + w.worldNumber + "'s size after its bounce");
+        }
 
         // The worlds' faces blink.
         var faces = Object.FindObjectsByType<FaceBlink>(FindObjectsSortMode.None);
