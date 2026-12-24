@@ -1,11 +1,12 @@
 Shader "MetalRef" {
     Properties {
     	_Ambient ("Ambient", Color) = (0,0,0,1)
-    	_Color ("Main Color",2D) = "white" {}
+    	_Color ("Main Color", Color) = (1,1,1,1)
+    	_MainTex ("Base (RGBA)", 2D) = "white" {}
     	_Specular ("Specular", Color) = (1,1,1,1)
     	_Shininess ("Shininess", Range (0.01, 1)) = 0.7
     	
-    	_RefTex ("Base (RGBA)", 2D) = "white" {TexGen EyeLinear}
+    	_RefTex ("Base (RGBA)", 2D) = "white" {}
     }
     SubShader {
     	Lighting On
@@ -25,7 +26,7 @@ Shader "MetalRef" {
                 Specular[_Specular]
             }
             
-            SetTexture[_Color]
+            SetTexture[_MainTex]
             {
             	combine texture*primary QUAD
             }

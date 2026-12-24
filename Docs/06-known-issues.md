@@ -80,7 +80,7 @@ Severity: **A** blocks a playable device build or loses progress; **B** wrong be
 
 | # | Sev | Issue |
 |---|---|---|
-| V1 | B **(log)** | Shader `MetalRef` fails to compile (`tex2D` called with a bad argument type). Materials using it render with the error shader. |
+| V1 | B **(log)** | **Fixed 2026-12-24:** `_Color` was declared as a texture and used as a colour too; it is a colour now. Was: Shader `MetalRef` fails to compile (`tex2D` called with a bad argument type). Materials using it render with the error shader. |
 | V2 | B **(log)** | Fixed-function `TexGen` and texture-matrix warnings in `DiffuseAmbTransRef`, `DiffuseAmbTransRef2`, `ForegroundThing`, `trophyGlass`, `MetalRef`, `FX/Projector MultiplyFade`: reflection and projector-shadow effects silently do nothing. |
 | V3 | B | No shadows under creatures (blob/projector shadow scripts are dead), no per-world fog/background/ground colours (the globals the scenery shaders read are never set by remastered code). |
 | V4 | B | HUD canvas reference is 2208×1242 with width matching and no safe-area handling; buttons at screen edges will collide with the notch / Dynamic Island and home indicator on current phones. |

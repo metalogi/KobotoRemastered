@@ -52,11 +52,12 @@ public class GameCam : KCam {
     PStack posStack;
 
     // The offset camera zones gave (LevelZoneCameraModifier.setsOffset; the original's
-    // CameraManager.dragOffset), and the zones each creature is in.
+    // CameraManager.dragOffset), and the zones creatures are in, the last one entered at the end.
     Vector3 zoneOffset;
     Vector3 zoneOffsetTarget;
     float zoneOffsetSpeed;
-    readonly HashSet<(LevelZone, Koboto)> occupiedZones = new HashSet<(LevelZone, Koboto)>();
+    LevelZoneCameraModifier offsetZone;
+    readonly List<(LevelZoneCameraModifier zone, Koboto koboto)> occupiedZones = new List<(LevelZoneCameraModifier, Koboto)>();
 
     Vector3 startPos;
 
@@ -169,16 +170,17 @@ public class GameCam : KCam {
         triggerReset = true;
         framingAll = true;
         ClearZoneOffset();
-        occupiedZones.Clear();
     }
 
     void ClearZoneOffset()
     {
         zoneOffset = zoneOffsetTarget = Vector3.zero;
+        offsetZone = null;
+        occupiedZones.Clear();
     }
 
-    // As the original's CameraOffsetZone: a live creature coming into a zone sets the offset, which
-    // then stays until another zone sets it.
+    // The offset is that of the zone a live creature came into last. When the last creature leaves it,
+    // it goes back to a zone that still has one in it, or to none, unless the zone's offset stays.
     void UpdateZoneOffset()
     {
         Level level = GameManager.Instance != null ? GameManager.Instance.currentLevel : null;
@@ -193,14 +195,14 @@ public class GameCam : KCam {
                     if (k == null) continue;
                     bool inside = k.currentState == KobotoState.Alive && zone.Contains(k.transform.position);
                     if (!inside) occupiedZones.Remove((zone, k));
-                    else if (occupiedZones.Add((zone, k)))
-                    {
-                        zoneOffsetTarget = zone.offset;
-                        zoneOffsetSpeed = zone.speed;
-                    }
+                    else if (!occupiedZones.Contains((zone, k))) occupiedZones.Add((zone, k));
                 }
             }
         }
+        if (occupiedZones.Count > 0) offsetZone = occupiedZones[occupiedZones.Count - 1].zone;
+        else if (offsetZone != null && !offsetZone.staysAfterLeaving) offsetZone = null;
+        zoneOffsetTarget = offsetZone != null ? offsetZone.offset : Vector3.zero;
+        if (offsetZone != null) zoneOffsetSpeed = offsetZone.speed;
         zoneOffset = Vector3.Lerp(zoneOffset, zoneOffsetTarget, zoneOffsetSpeed * Time.fixedDeltaTime);
     }
 

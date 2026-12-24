@@ -126,8 +126,8 @@ public class LevelVisualsTests
         yield return new ExitPlayMode();
     }
 
-    // A camera zone moves the whole view by the original's offset, and it stays moved when the creature
-    // leaves, until the level restarts. World 2 level 7's zone pulls back; level 10's moves down only.
+    // A camera zone moves the whole view by its offset, and lets it go when the creature leaves, or, if
+    // it stays after leaving, when the level restarts. Level 10 has two creatures.
     [UnityTest]
     public IEnumerator CameraZonesMoveTheViewByTheirOffset([Values("World2/Level07", "World2/Level10")] string scene)
     {
@@ -144,23 +144,24 @@ public class LevelVisualsTests
         var cam = Object.FindAnyObjectByType<GameCam>();
         var koboto = Level.GetSelectedKoboto();
         var zone = Object.FindObjectsByType<LevelZoneCameraModifier>(FindObjectsSortMode.None).First(z => z.setsOffset);
-        Assert.Greater(zone.offset.magnitude, 1f, "offset");
+        zone.offset = new Vector3(6f, -8f, 3f); // not the level's own, which is there to be tuned
         foreach (var k in Object.FindObjectsByType<Koboto>(FindObjectsSortMode.None)) k.Body.isKinematic = true;
         Vector3 inside = zone.transform.position, outside = inside + (zone.extentVPos + 5f) * Vector3.up;
         inside.x = outside.x = koboto.transform.position.x;
 
         Vector3 before = Vector3.zero;
-        foreach (string step in new[] { "before", "inside", "after", "restarted" })
+        foreach (string step in new[] { "before", "inside", "left", "inside again", "stayed", "restarted" })
         {
+            if (step == "inside again") zone.staysAfterLeaving = true;
             if (step == "restarted") cam.Reset();
-            Vector3 at = step == "inside" ? inside : outside;
+            Vector3 at = step.StartsWith("inside") ? inside : outside;
             koboto.transform.position = at;
             koboto.Body.position = at;
             yield return Wait(7f);
             Vector3 view = cam.transform.position - at;
             Debug.Log("Camera zone " + step + ": " + view);
             if (step == "before") before = view;
-            else Assert.Less(Vector3.Distance(view - before, step == "restarted" ? Vector3.zero : zone.offset), 0.5f, step + " " + view + ", before " + before);
+            else Assert.Less(Vector3.Distance(view - before, step == "left" || step == "restarted" ? Vector3.zero : zone.offset), 0.5f, step + " " + view + ", before " + before);
         }
     }
 
