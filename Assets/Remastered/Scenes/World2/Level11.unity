@@ -3606,6 +3606,10 @@ MonoBehaviour:
   idleTime: 2
   downTime: 2.5
   upSpeed: 15
+  angryStompSpeed: 50
+  angryIdleTime: 2
+  angryDownTime: 2.5
+  angryUpSpeed: 15
   killColliders:
   - {fileID: 494}
   upSound: {fileID: 496}
@@ -3647,6 +3651,10 @@ MonoBehaviour:
   idleTime: 2
   downTime: 2.5
   upSpeed: 15
+  angryStompSpeed: 50
+  angryIdleTime: 2
+  angryDownTime: 2.5
+  angryUpSpeed: 15
   killColliders:
   - {fileID: 567}
   upSound: {fileID: 573}
@@ -4079,6 +4087,10 @@ MonoBehaviour:
   idleTime: 2
   downTime: 2.5
   upSpeed: 15
+  angryStompSpeed: 50
+  angryIdleTime: 2
+  angryDownTime: 2.5
+  angryUpSpeed: 15
   killColliders:
   - {fileID: 649}
   upSound: {fileID: 651}
@@ -4120,6 +4132,10 @@ MonoBehaviour:
   idleTime: 2
   downTime: 2.5
   upSpeed: 15
+  angryStompSpeed: 50
+  angryIdleTime: 2
+  angryDownTime: 2.5
+  angryUpSpeed: 15
   killColliders:
   - {fileID: 720}
   upSound: {fileID: 722}
@@ -4552,6 +4568,10 @@ MonoBehaviour:
   idleTime: 2
   downTime: 2.5
   upSpeed: 15
+  angryStompSpeed: 50
+  angryIdleTime: 2
+  angryDownTime: 2.5
+  angryUpSpeed: 15
   killColliders:
   - {fileID: 804}
   upSound: {fileID: 806}
@@ -4593,6 +4613,10 @@ MonoBehaviour:
   idleTime: 2
   downTime: 2.5
   upSpeed: 15
+  angryStompSpeed: 50
+  angryIdleTime: 2
+  angryDownTime: 2.5
+  angryUpSpeed: 15
   killColliders:
   - {fileID: 877}
   upSound: {fileID: 883}
@@ -5025,6 +5049,10 @@ MonoBehaviour:
   idleTime: 2
   downTime: 2.5
   upSpeed: 15
+  angryStompSpeed: 50
+  angryIdleTime: 2
+  angryDownTime: 2.5
+  angryUpSpeed: 15
   killColliders:
   - {fileID: 959}
   upSound: {fileID: 961}
@@ -5066,6 +5094,10 @@ MonoBehaviour:
   idleTime: 2
   downTime: 2.5
   upSpeed: 15
+  angryStompSpeed: 50
+  angryIdleTime: 2
+  angryDownTime: 2.5
+  angryUpSpeed: 15
   killColliders:
   - {fileID: 1030}
   upSound: {fileID: 1032}
@@ -7474,7 +7506,10 @@ MonoBehaviour:
   extentHNeg: 14.860235
   extentVPos: 14.860236
   extentVNeg: 14.860236
-  camDistance: 3
+  camDistance: 0
+  setsOffset: 1
+  offset: {x: 3, y: 0, z: 0}
+  speed: 1
 --- !u!43 &420364130
 Mesh:
   m_ObjectHideFlags: 0
@@ -9167,7 +9202,10 @@ MonoBehaviour:
   extentHNeg: 14.860237
   extentVPos: 1.025506
   extentVNeg: 1.025506
-  camDistance: 9.433982
+  camDistance: 0
+  setsOffset: 1
+  offset: {x: 8, y: -5, z: 0}
+  speed: 1
 --- !u!1 &757634198
 GameObject:
   m_ObjectHideFlags: 0

@@ -51,6 +51,13 @@ public class GameCam : KCam {
 
     PStack posStack;
 
+    // The offset camera zones gave (LevelZoneCameraModifier.setsOffset; the original's
+    // CameraManager.dragOffset), and the zones each creature is in.
+    Vector3 zoneOffset;
+    Vector3 zoneOffsetTarget;
+    float zoneOffsetSpeed;
+    readonly HashSet<(LevelZone, Koboto)> occupiedZones = new HashSet<(LevelZone, Koboto)>();
+
     Vector3 startPos;
 
 	// Not in Start, which waits until this camera is first switched on: that is as play begins, too
@@ -72,6 +79,8 @@ public class GameCam : KCam {
 
     void OnKobotoSelected(Koboto koboto) {
         // The camera already glides to the one still out there.
+        // As in the original, another creature chosen puts the camera back.
+        if (targetK != koboto && !framingSeveral) ClearZoneOffset();
         bool fromRescued = targetK != null && targetK.currentState == KobotoState.Rescued;
         targetK = koboto;
         target = koboto.transform;
@@ -90,6 +99,7 @@ public class GameCam : KCam {
         }
         if (target != null) {
 
+            UpdateZoneOffset();
           
             Vector3 targetPos;
             float pushOut = 0;
@@ -117,7 +127,8 @@ public class GameCam : KCam {
                 float targetSpeed = framingAll ? fastestSpeed : targetK.GetSpeed();
 
                 posStack.Record(targetPos + aimYOffset * Vector3.up);
-                Vector3 aimAt = posStack.Read();
+                // The whole view moves by the zones' offset: the camera and the point it looks at.
+                Vector3 aimAt = posStack.Read() + zoneOffset;
                 targetOutDist = Mathf.Min(maxOutDist, baseOutDist + spreadOutDistMultiplier * spread + targetSpeed * speedOutDistMultilpier) + pushOut;
                 targetOutDist = Mathf.Max(targetOutDist, interestOutDist);
 
@@ -157,6 +168,40 @@ public class GameCam : KCam {
     {
         triggerReset = true;
         framingAll = true;
+        ClearZoneOffset();
+        occupiedZones.Clear();
+    }
+
+    void ClearZoneOffset()
+    {
+        zoneOffset = zoneOffsetTarget = Vector3.zero;
+    }
+
+    // As the original's CameraOffsetZone: a live creature coming into a zone sets the offset, which
+    // then stays until another zone sets it.
+    void UpdateZoneOffset()
+    {
+        Level level = GameManager.Instance != null ? GameManager.Instance.currentLevel : null;
+        if (level != null && level.kobotos != null && level.levelZones != null)
+        {
+            foreach (LevelZone z in level.levelZones)
+            {
+                var zone = z as LevelZoneCameraModifier;
+                if (zone == null || !zone.setsOffset) continue;
+                foreach (Koboto k in level.kobotos)
+                {
+                    if (k == null) continue;
+                    bool inside = k.currentState == KobotoState.Alive && zone.Contains(k.transform.position);
+                    if (!inside) occupiedZones.Remove((zone, k));
+                    else if (occupiedZones.Add((zone, k)))
+                    {
+                        zoneOffsetTarget = zone.offset;
+                        zoneOffsetSpeed = zone.speed;
+                    }
+                }
+            }
+        }
+        zoneOffset = Vector3.Lerp(zoneOffset, zoneOffsetTarget, zoneOffsetSpeed * Time.fixedDeltaTime);
     }
 
     // An interest zone the creatures are in (LevelObjectInterest.Current).
@@ -175,13 +220,13 @@ public class GameCam : KCam {
         Vector3 point = interest.transform.position;
         if (interest.pullBackOnly)
         {
-            Vector3 aim = focus + aimYOffset * Vector3.up;
+            Vector3 aim = focus + aimYOffset * Vector3.up + zoneOffset;
             Camera cam = camera;
             float halfHeight = Mathf.Tan(0.5f * Mathf.Deg2Rad * (cam != null ? cam.fieldOfView : 60f));
             float halfWidth = halfHeight * (cam != null ? cam.aspect : 16f / 9f);
             float along = Mathf.Abs(point.z - aim.z) / (interestFrameMargin * halfWidth);
             float upDown = Mathf.Abs(point.y - aim.y) / (interestFrameMargin * halfHeight);
-            outDist = Mathf.Min(maxInterestOutDist, Mathf.Max(along, upDown));
+            outDist = Mathf.Min(maxInterestOutDist, Mathf.Max(along, upDown) - zoneOffset.x);
             return;
         }
         if (framingSeveral)

@@ -126,6 +126,44 @@ public class LevelVisualsTests
         yield return new ExitPlayMode();
     }
 
+    // A camera zone moves the whole view by the original's offset, and it stays moved when the creature
+    // leaves, until the level restarts. World 2 level 7's zone pulls back; level 10's moves down only.
+    [UnityTest]
+    public IEnumerator CameraZonesMoveTheViewByTheirOffset([Values("World2/Level07", "World2/Level10")] string scene)
+    {
+        EditorSceneManager.OpenScene(MainScene);
+        yield return new EnterPlayMode();
+        yield return StartGame();
+        yield return Play(scene);
+        yield return CrossCameraZone(); // on its own, as it uses a lambda
+        yield return new ExitPlayMode();
+    }
+
+    static IEnumerator CrossCameraZone()
+    {
+        var cam = Object.FindAnyObjectByType<GameCam>();
+        var koboto = Level.GetSelectedKoboto();
+        var zone = Object.FindObjectsByType<LevelZoneCameraModifier>(FindObjectsSortMode.None).First(z => z.setsOffset);
+        Assert.Greater(zone.offset.magnitude, 1f, "offset");
+        foreach (var k in Object.FindObjectsByType<Koboto>(FindObjectsSortMode.None)) k.Body.isKinematic = true;
+        Vector3 inside = zone.transform.position, outside = inside + (zone.extentVPos + 5f) * Vector3.up;
+        inside.x = outside.x = koboto.transform.position.x;
+
+        Vector3 before = Vector3.zero;
+        foreach (string step in new[] { "before", "inside", "after", "restarted" })
+        {
+            if (step == "restarted") cam.Reset();
+            Vector3 at = step == "inside" ? inside : outside;
+            koboto.transform.position = at;
+            koboto.Body.position = at;
+            yield return Wait(7f);
+            Vector3 view = cam.transform.position - at;
+            Debug.Log("Camera zone " + step + ": " + view);
+            if (step == "before") before = view;
+            else Assert.Less(Vector3.Distance(view - before, step == "restarted" ? Vector3.zero : zone.offset), 0.5f, step + " " + view + ", before " + before);
+        }
+    }
+
     // The jet streams blow steam from their base, and lift a creature with no tools at all.
     [UnityTest]
     public IEnumerator JetStreamsLift()

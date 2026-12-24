@@ -13421,6 +13421,9 @@ MonoBehaviour:
   extentVPos: 4.782916
   extentVNeg: 4.782916
   camDistance: 0
+  setsOffset: 1
+  offset: {x: 0, y: 0, z: 0}
+  speed: 1
 --- !u!1001 &171438202
 PrefabInstance:
   m_ObjectHideFlags: 0

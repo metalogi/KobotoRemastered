@@ -984,8 +984,7 @@ public static class LevelConverter
         {
             var zone = ZoneFromCollider<LevelZoneCameraModifier>(z.gameObject, "CamZone", Quaternion.identity);
             if (zone == null) { report.notes.Add("camera offset zone without a collider skipped"); continue; }
-            // The original offset is in original units; it pushes the camera out by about its length.
-            zone.camDistance = z.offset.magnitude * Scale;
+            CopyOffset(z, zone);
         }
         foreach (var z in root.GetComponentsInChildren<L.ForbiddenZone>(true))
         {
@@ -1000,6 +999,93 @@ public static class LevelConverter
                 report.notes.Add("camera block without a collider skipped");
             else
                 report.notes.Add("camera block zone: check its direction");
+        }
+    }
+
+    static void CopyOffset(L.CameraOffsetZone from, LevelZoneCameraModifier to)
+    {
+        to.setsOffset = true;
+        to.offset = from.offset * Scale;
+        to.speed = from.speed;
+        to.camDistance = 0f;
+    }
+
+    // Gives the camera zones of levels already converted the original zones' offset and speed, and
+    // adds the zones the hand-ported levels 1-9 lack (not 10, which has its own).
+    // Zones are matched by the name and place of the object they are on, or else by the nearest left.
+    public static void CameraOffsetZonesFromCommandLine()
+    {
+        foreach (var spec in Levels)
+        {
+            if (spec.number == 10 || !File.Exists(spec.ScenePath)) continue;
+            var scene = EditorSceneManager.OpenScene(spec.ScenePath);
+            var roots = scene.GetRootGameObjects();
+            var left = roots.SelectMany(g => g.GetComponentsInChildren<LevelZoneCameraModifier>(true)).ToList();
+            var source = EditorSceneManager.OpenScene(spec.OriginalPath, OpenSceneMode.Additive);
+            int set = 0, added = 0;
+            try
+            {
+                var olds = source.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<L.CameraOffsetZone>(true))
+                    .Where(z => z.GetComponent<Collider>() != null).ToList();
+                var pairs = new Dictionary<L.CameraOffsetZone, LevelZoneCameraModifier>();
+                foreach (var old in olds)
+                {
+                    var zone = left.FirstOrDefault(z => z.transform.parent != null && Same(z.transform.parent, old.transform));
+                    if (zone != null) { pairs[old] = zone; left.Remove(zone); }
+                }
+                foreach (var old in olds.Where(o => !pairs.ContainsKey(o)))
+                {
+                    Bounds b = WorldBounds(old.GetComponent<Collider>());
+                    Vector3 at = b.center * Scale;
+                    var zone = left.OrderBy(z => Vector3.Distance(z.transform.position, at)).FirstOrDefault();
+                    if (zone != null)
+                    {
+                        left.Remove(zone);
+                        Debug.Log("Camera zones: " + spec.ScenePath + ": the zone at " + zone.transform.position + " taken for the original at " + at);
+                    }
+                    else if (spec.HandPorted)
+                    {
+                        var go = new GameObject("CamZone");
+                        SceneManager.MoveGameObjectToScene(go, scene);
+                        go.transform.SetParent(roots.Select(r => r.GetComponentInChildren<Level>(true)).First(l => l != null).transform, false);
+                        go.transform.position = at;
+                        go.transform.rotation = Quaternion.identity;
+                        zone = go.AddComponent<LevelZoneCameraModifier>();
+                        zone.extentHPos = zone.extentHNeg = b.extents.z * Scale;
+                        zone.extentVPos = zone.extentVNeg = b.extents.y * Scale;
+                        added++;
+                    }
+                    else { Debug.LogWarning("Camera zones: " + spec.ScenePath + ": none for the original at " + at); continue; }
+                    pairs[old] = zone;
+                }
+                foreach (var pair in pairs)
+                {
+                    float before = pair.Value.camDistance;
+                    if (!spec.HandPorted && !pair.Value.setsOffset && Mathf.Abs(before - pair.Key.offset.magnitude * Scale) > 0.01f)
+                        Debug.LogWarning("Camera zones: " + spec.ScenePath + ": pull-back had been changed by hand to " + before);
+                    CopyOffset(pair.Key, pair.Value);
+                    EditorUtility.SetDirty(pair.Value);
+                    set++;
+                    Debug.Log("Camera zones: " + spec.ScenePath + " " + pair.Value.transform.position + " offset " + pair.Value.offset + " speed " + pair.Value.speed + " active " + pair.Value.gameObject.activeInHierarchy);
+                }
+                // Copies made by hand of a converted zone.
+                foreach (var z in left.ToList())
+                {
+                    var old = olds.FirstOrDefault(o => !z.setsOffset && z.camDistance > 0f && Mathf.Abs(z.camDistance - o.offset.magnitude * Scale) < 0.01f);
+                    if (old == null) continue;
+                    CopyOffset(old, z);
+                    EditorUtility.SetDirty(z);
+                    left.Remove(z);
+                    set++;
+                    Debug.Log("Camera zones: " + spec.ScenePath + ": copy at " + z.transform.position + " offset " + z.offset);
+                }
+            }
+            finally { EditorSceneManager.CloseScene(source, true); }
+            foreach (var z in left) Debug.LogWarning("Camera zones: " + spec.ScenePath + ": no original for the zone at " + z.transform.position);
+            if (set == 0) continue;
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            Debug.Log("Camera zones: " + spec.ScenePath + " saved: " + set + " set, " + added + " of them new");
         }
     }
 

@@ -13532,6 +13532,7 @@ MonoBehaviour:
   activeInEndgame: 0
   enter: 1
   exit: 1
+  pullBackOnly: 1
   weight: 0.5
 --- !u!135 &13499714
 SphereCollider:
@@ -13572,6 +13573,7 @@ MonoBehaviour:
   activeInEndgame: 0
   enter: 1
   exit: 1
+  pullBackOnly: 1
   weight: 0.5
 --- !u!135 &13500022
 SphereCollider:
@@ -13612,6 +13614,7 @@ MonoBehaviour:
   activeInEndgame: 0
   enter: 1
   exit: 1
+  pullBackOnly: 1
   weight: 0.5
 --- !u!1 &43098985
 GameObject:
@@ -14583,7 +14586,10 @@ MonoBehaviour:
   extentHNeg: 7.077183
   extentVPos: 4.52095
   extentVNeg: 4.52095
-  camDistance: 15.132746
+  camDistance: 0
+  setsOffset: 1
+  offset: {x: 15, y: -2, z: 0}
+  speed: 1
 --- !u!43 &180825455
 Mesh:
   m_ObjectHideFlags: 0

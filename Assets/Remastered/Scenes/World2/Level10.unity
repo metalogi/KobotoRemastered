@@ -4356,7 +4356,10 @@ MonoBehaviour:
   extentHNeg: 15.067188
   extentVPos: 11.503025
   extentVNeg: 11.503025
-  camDistance: 10
+  camDistance: 0
+  setsOffset: 1
+  offset: {x: 0, y: -10, z: 0}
+  speed: 1
 --- !u!43 &534023440
 Mesh:
   m_ObjectHideFlags: 0

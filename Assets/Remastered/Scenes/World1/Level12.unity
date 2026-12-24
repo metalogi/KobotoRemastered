@@ -6235,6 +6235,10 @@ MonoBehaviour:
   idleTime: 2
   downTime: 2.5
   upSpeed: 15
+  angryStompSpeed: 50
+  angryIdleTime: 2
+  angryDownTime: 2.5
+  angryUpSpeed: 15
   killColliders:
   - {fileID: 315}
   upSound: {fileID: 335}
@@ -6270,6 +6274,10 @@ MonoBehaviour:
   idleTime: 2
   downTime: 2.5
   upSpeed: 15
+  angryStompSpeed: 50
+  angryIdleTime: 2
+  angryDownTime: 2.5
+  angryUpSpeed: 15
   killColliders:
   - {fileID: 325}
   upSound: {fileID: 338}
@@ -8415,7 +8423,10 @@ MonoBehaviour:
   extentHNeg: 14.860237
   extentVPos: 14.860237
   extentVNeg: 14.860237
-  camDistance: 8.774964
+  camDistance: 0
+  setsOffset: 1
+  offset: {x: 8, y: -3, z: 2}
+  speed: 1
 --- !u!1001 &389959779
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -9595,7 +9606,10 @@ MonoBehaviour:
   extentHNeg: 14.860237
   extentVPos: 14.860237
   extentVNeg: 14.860237
-  camDistance: 8.774964
+  camDistance: 0
+  setsOffset: 1
+  offset: {x: 8, y: -3, z: 2}
+  speed: 1
 --- !u!65 &5905166837750715674
 BoxCollider:
   m_ObjectHideFlags: 0

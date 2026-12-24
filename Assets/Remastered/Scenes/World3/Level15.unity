@@ -15229,7 +15229,10 @@ MonoBehaviour:
   extentHNeg: 14.860237
   extentVPos: 45.679905
   extentVNeg: 45.679905
-  camDistance: 8.077747
+  camDistance: 0
+  setsOffset: 1
+  offset: {x: 7.5, y: -3, z: 0}
+  speed: 1
 --- !u!1 &1511470456
 GameObject:
   m_ObjectHideFlags: 0

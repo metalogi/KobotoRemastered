@@ -118,7 +118,7 @@ How many of the 60 level scenes use each original script, and what exists for it
 | Original | Scenes | What it is | Remastered | Status |
 |---|---|---|---|---|
 | `DeathZone` | 39 | Kills on touch (spikes etc.) | `Killzone` | Done (impale, drown). `Squashed` and `Lost` have no reaction |
-| `CameraOffsetZone` | 33 | Camera pull-back / offset | `LevelZoneCameraModifier` | Distance only |
+| `CameraOffsetZone` | 33 | Camera pull-back / offset | `LevelZoneCameraModifier` (`setsOffset`), `GameCam` | Done, offset and speed. World 1 level 10 keeps its own hand-made pull-back zone |
 | `Interest`, `InterestingObject` | 30, 1 | Camera looks toward a point of interest | — | Missing |
 | `Spline`, `SplineFollow`, `platform`, `TriggerSpline` | 26, 23, 9, 8 | Moving platforms and anything on rails, optionally trigger-started | `KSpline`, `LevelObjectLineAttach`, `LineAttachTrigger` | Done for platforms; verify trigger and carry-the-creature behaviour |
 | `RigLocker`, `PhysicsBlock`, `ArtificalGravity`, `Physics_LockPosition`, `PhysicsEnabler`, `Physics_return`, `position/rotationConstraint` | 20, 15, 16, 4, 1, 1, 4 | Loose physics props constrained to the play plane, with custom gravity | — | Missing as a general system; `LevelObjectBreakable` covers the Level06 case |

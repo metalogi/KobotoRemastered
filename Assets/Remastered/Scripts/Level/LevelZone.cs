@@ -11,6 +11,12 @@ public class LevelZone : KobotoMono {
 
     bool didTestTrue;
 
+    public bool Contains(Vector3 point)
+    {
+        Vector2 relative = Vector2.zero;
+        return Test(point, ref relative);
+    }
+
     protected bool Test(Vector3 point, ref Vector2 relativePosition)
     {
         // Vector3 localPoint = transform.InverseTransformPoint(point);

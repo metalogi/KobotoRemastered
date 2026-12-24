@@ -14627,7 +14627,8 @@ MonoBehaviour:
   extentVPos: 15.950001
   extentVNeg: 15.950001
   lift: 3.07692
-  steamPrefab: {fileID: 7404004355655500454, guid: e3a2b676b38413f43af5716b6d9c5880, type: 3}
+  steamPrefab: {fileID: 7404004355655500454, guid: e3a2b676b38413f43af5716b6d9c5880,
+    type: 3}
 --- !u!1001 &420427134
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -15221,7 +15222,10 @@ MonoBehaviour:
   extentHNeg: 14.8602295
   extentVPos: 14.860237
   extentVNeg: 14.860237
-  camDistance: 10
+  camDistance: 0
+  setsOffset: 1
+  offset: {x: 10, y: 0, z: 0}
+  speed: 1
 --- !u!43 &657007820
 Mesh:
   m_ObjectHideFlags: 0
