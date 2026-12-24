@@ -64,6 +64,17 @@ public class AirControlTests
             Assert.IsTrue(k.HasTool(EAttachmentType.Magnet), "magnet attached");
         }
 
+        // The input fades over the bounce: full at the launch speed (0.8 x 18 m/s for the first
+        // bounce), then the prefab's values at the top and when falling at that speed.
+        var spring = k.GetComponentInChildren<AttachmentSpring>();
+        float launch = spring.preferredBounceSpeed * spring.firstBounceFactor;
+        Assert.AreEqual(1f, spring.InputMultiplier(launch + 5f), 0.01f, "input above launch speed");
+        Assert.AreEqual(1f, spring.InputMultiplier(launch), 0.01f, "input at launch speed");
+        Assert.AreEqual((1f + spring.apexSpeedMultiplier) / 2f, spring.InputMultiplier(launch / 2f), 0.01f, "input half way up");
+        Assert.AreEqual(spring.apexSpeedMultiplier, spring.InputMultiplier(0f), 0.01f, "input at the top");
+        Assert.AreEqual(spring.fallSpeedMultiplier, spring.InputMultiplier(-launch), 0.01f, "input falling at launch speed");
+        Assert.AreEqual(spring.fallSpeedMultiplier, spring.InputMultiplier(-launch - 5f), 0.01f, "input falling faster");
+
         float before = k.transform.position.z;
         InputManager.Instance.simulatedMove = direction;
         var path = new System.Text.StringBuilder();
@@ -73,8 +84,9 @@ public class AirControlTests
             if (EditorApplication.timeSinceStartup >= nextLog)
             {
                 nextLog += 0.1;
-                path.AppendFormat("  t={0:0.0} z={1:0.00} y={2:0.00} vz={3:0.0}\n", EditorApplication.timeSinceStartup - holdStart,
-                    k.transform.position.z, k.transform.position.y, k.Body.linearVelocity.z);
+                path.AppendFormat("  t={0:0.0} z={1:0.00} y={2:0.00} vz={3:0.0} vy={4:0.0} input x{5:0.00}\n", EditorApplication.timeSinceStartup - holdStart,
+                    k.transform.position.z, k.transform.position.y, k.Body.linearVelocity.z,
+                    k.Body.linearVelocity.y, spring.InputMultiplier(k.Body.linearVelocity.y));
             }
             yield return null;
         }

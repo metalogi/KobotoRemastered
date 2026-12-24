@@ -209,3 +209,5 @@ MonoBehaviour:
   keepForwardSpeed: 0.35
   pushFactor: 0.5
   onGroundTime: 0.1
+  apexSpeedMultiplier: 0.6
+  fallSpeedMultiplier: 0.1

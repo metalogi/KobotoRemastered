@@ -37,6 +37,16 @@ public class AttachmentSpring : AttachmentBase {
 
     [Tooltip("Seconds on the ground before the spring releases.")]
     public float onGroundTime = 0.5f;
+
+    [Header("Air control")]
+    [Tooltip("Strength of the move input at the top of a bounce (vertical speed 0). It is 1 while rising at the launch speed or faster, and fades between.")]
+    public float apexSpeedMultiplier = 0.6f;
+    [Tooltip("Strength of the move input once falling as fast as the bounce launched, or faster.")]
+    public float fallSpeedMultiplier = 0.1f;
+
+    // Upward speed of the latest bounce launch; 0 before the first bounce.
+    float launchSpeed;
+
     bool firstBounce;
     bool charging;
 
@@ -142,6 +152,18 @@ public class AttachmentSpring : AttachmentBase {
     }
 
 
+    // How strongly the move input pushes the creature at this vertical speed. The input is at full
+    // strength until the first bounce.
+    public float InputMultiplier(float verticalSpeed) {
+        if (launchSpeed <= 0.01f) {
+            return 1f;
+        }
+        float t = Mathf.Clamp(verticalSpeed / launchSpeed, -1f, 1f);
+        return t >= 0f
+            ? Mathf.Lerp(apexSpeedMultiplier, 1f, t)
+            : Mathf.Lerp(apexSpeedMultiplier, fallSpeedMultiplier, -t);
+    }
+
     void PushLoosePhysicsObject(KobotoSensor sensors, Vector3 incoming) {
         Collider ground = sensors.localAboveGroundCollider;
         Rigidbody body = ground != null ? ground.attachedRigidbody : null;
@@ -201,6 +223,7 @@ public class AttachmentSpring : AttachmentBase {
 
                 moveForce.airMove = sensors.upVector * bounceVelNormal + sensors.groundForward * bounceVelTangent;
                 moveForce.forceMode = ForceMode.VelocityChange;
+                launchSpeed = moveForce.airMove.y;
 
             } else {
                 moveForce.dynamicFriction = 1f;
@@ -212,7 +235,7 @@ public class AttachmentSpring : AttachmentBase {
             }
         } else {
             Release(false);
-            moveForce.airMoveResponse = 1.5f;
+            moveForce.airMoveResponse = 1.5f * InputMultiplier(sensors.velocity.y);
 
             moveForce.airTiltResponse = 0.8f;
           
