@@ -4,13 +4,13 @@ using UnityEngine.UI;
 
 // Holding a side pulls the creatures towards a magnet there. Both magnets are faint and grey, prongs
 // facing inwards; the held one turns solid and slides to the height of one creature (the right one no
-// higher than just below the tool buttons), and wavy lines run to it from that creature: the one nearest
+// higher than the bottom of the tool buttons), and wavy lines run to it from that creature: the one nearest
 // that side of those on the screen. The others are pulled too, but more lines would be confusing.
 public class MagnetControls : SideControls {
 
     // HUD units (the canvas is 2208 wide).
     static readonly Vector2 magnetSize = new Vector2(180f, 160f);
-    static readonly Vector2 home = new Vector2(174f, 270f); // from the bottom corner on its side
+    static readonly Vector2 home = new Vector2(174f, 230f); // from the bottom corner on its side
     const float heldScale = 1.2f;
     const float idleAlpha = 0.5f;
     const float otherAlpha = 0.3f;
@@ -147,7 +147,7 @@ public class MagnetControls : SideControls {
             float limit = half - magnetSize.y * 0.5f * heldScale; // stays on the screen
             float highest = limit;
             if (magnet.side > 0f && hud != null) {
-                highest = Mathf.Clamp(hud.ToolsBottom - magnetSize.y * 0.5f * heldScale - half, to, limit);
+                highest = Mathf.Clamp(hud.MagnetLimit - magnetSize.y * 0.5f * heldScale - half, to, limit);
             }
             to = Mathf.Clamp(creatureHeight, -limit, highest);
         }

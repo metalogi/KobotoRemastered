@@ -12,11 +12,17 @@ public class UIGame : KobotoMono {
 
 
     // The tool buttons, in HUD units (the canvas is 2208 wide): a column in the top right corner that
-    // ends above the right magnet. They shrink only when a level's tools would not fit there (four
-    // tools on a phone with the browser's bars showing).
+    // ends above the right magnet in its corner. Up to three are large, to be easy to press; the few
+    // levels with four have smaller ones. They shrink when they would not fit (on a phone with the
+    // browser's bars showing).
+    const int fewTools = 3;
+    const float fewToolSize = 210f;
     const float toolSize = 150f;
-    const float toolGap = 16f; // above the magnet
-    static readonly Vector2 toolInset = new Vector2(64f, 40f); // from the right and the top
+    const float fewToolsTop = 24f; // from the top of the screen
+    const float toolsTop = 40f;
+    const float toolsRight = 64f; // from the right of the screen
+    const float toolGap = 16f; // between four tools and the magnet
+    const float magnetOverlap = 40f; // how far the held magnet may go behind the last of a few tools
 
     GameManager game;
     Dictionary<EAttachmentType, UIAttachmentButton> attachmentButtons;
@@ -132,8 +138,15 @@ public class UIGame : KobotoMono {
         FitAttachmentButtons();
     }
 
-    // The bottom of the lowest tool button, from the bottom of the screen.
-    public float ToolsBottom { get; private set; }
+    // How high the top of the held right magnet may go, from the bottom of the screen.
+    public float MagnetLimit { get; private set; }
+
+    // How large that many tool buttons are on a HUD of that height.
+    public static float ToolSize(int shown, float hudHeight) {
+        bool few = shown <= fewTools;
+        float room = hudHeight - (few ? fewToolsTop : toolsTop + toolGap) - MagnetControls.RestingTop;
+        return Mathf.Clamp(room / Mathf.Max(1, shown), 0f, few ? fewToolSize : toolSize);
+    }
 
     void FitAttachmentButtons() {
         if (attachmentButtons == null) return;
@@ -141,12 +154,13 @@ public class UIGame : KobotoMono {
         foreach (var button in attachmentButtons.Values) {
             if (button.gameObject.activeSelf) shown++;
         }
-        float below = MagnetControls.RestingTop + toolGap;
-        float room = root.rect.height - toolInset.y - below;
-        float size = Mathf.Max(0f, Mathf.Min(toolSize, room / Mathf.Max(1, shown)));
-        ToolsBottom = root.rect.height - toolInset.y - size * shown;
-        attachmentButtonParent.anchoredPosition = -toolInset;
-        attachmentButtonParent.sizeDelta = new Vector2(size, -toolInset.y - below);
+        bool few = shown <= fewTools;
+        float top = few ? fewToolsTop : toolsTop;
+        float size = ToolSize(shown, root.rect.height);
+        float bottom = root.rect.height - top - size * shown;
+        MagnetLimit = bottom + (few ? magnetOverlap : 0f);
+        attachmentButtonParent.anchoredPosition = new Vector2(-toolsRight, -top);
+        attachmentButtonParent.sizeDelta = new Vector2(size, -top - bottom);
         foreach (var button in attachmentButtons.Values) {
             var layout = button.GetComponent<LayoutElement>();
             layout.preferredWidth = layout.preferredHeight = size;

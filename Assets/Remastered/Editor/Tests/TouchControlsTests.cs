@@ -159,7 +159,7 @@ public class TouchControlsTests
         kobotos[0].AddAttachment(EAttachmentType.Wheels);
         yield return Wait(0.5f);
         Assert.IsNull(magnets.Target, "No lines until a side is held");
-        ToolsAreAboveTheMagnet("at rest");
+        ToolsAreAboveTheMagnet("at rest", 0f);
 
         // The middle third, around the creature, does not steer.
         foreach (float x in new[] { 0.35f, 0.5f, 0.65f })
@@ -188,7 +188,7 @@ public class TouchControlsTests
             Assert.AreEqual(nearest, magnets.Target, "Lines from the creature nearest the magnet");
             if (side < 0f) Assert.AreEqual(0f, magnets.HeightError, 60f, "The magnet lines up with the creature");
             else Assert.Less(magnets.HeightError, 60f, "The magnet is not above the creature");
-            ToolsAreAboveTheMagnet("held on side " + side);
+            ToolsAreAboveTheMagnet("held on side " + side, side > 0f ? 40f : 0f);
             float moved = (kobotos[0].transform.position.z - startZ) * side;
             Debug.Log("[MagnetControls] moved " + moved + " towards the magnet on side " + side);
             Assert.Greater(moved, 0f, "The creature moved towards the magnet");
@@ -296,14 +296,29 @@ public class TouchControlsTests
         return finger;
     }
 
-    // The tool buttons end above the right magnet, whichever tools the level has.
-    static void ToolsAreAboveTheMagnet(string when)
+    // Up to three tools have large buttons, and four have smaller ones, on any screen.
+    [Test]
+    public void FewToolsAreLarger([Values(870f, 890f, 1020f, 1242f, 1656f)] float hudHeight)
+    {
+        float four = UIGame.ToolSize(4, hudHeight);
+        Assert.That(four, Is.InRange(100f, 150f), "four tools");
+        for (int tools = 1; tools <= 3; tools++)
+        {
+            float size = UIGame.ToolSize(tools, hudHeight);
+            Assert.That(size, Is.InRange(175f, 210f), tools + " tools");
+            Assert.LessOrEqual(size * tools + MagnetControls.RestingTop, hudHeight, tools + " tools end above the resting magnet");
+        }
+    }
+
+    // The tool buttons end above the right magnet, whichever tools the level has; when held it may go
+    // a little way behind the last (overlap, in HUD units).
+    static void ToolsAreAboveTheMagnet(string when, float overlap)
     {
         var corners = new Vector3[4];
         var magnet = Object.FindAnyObjectByType<MagnetControls>().GetComponentsInChildren<RectTransform>()
             .Where(x => x.name == "Magnet").OrderBy(x => x.position.x).Last();
         magnet.GetWorldCorners(corners);
-        float top = corners.Max(x => x.y);
+        float top = corners.Max(x => x.y) - overlap * magnet.GetComponentInParent<Canvas>().rootCanvas.scaleFactor;
         var buttons = Object.FindObjectsByType<UIAttachmentButton>(FindObjectsSortMode.None);
         Assert.Greater(buttons.Length, 0, "Tools shown");
         foreach (var button in buttons)
