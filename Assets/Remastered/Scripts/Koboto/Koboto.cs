@@ -781,6 +781,10 @@ public class Koboto : KobotoMonoRigidbody {
         if (!moveForce.alignToLanding || sensors.onGround || sensors.onCeiling) {
             return;
         }
+        // A spring worn with the wheels lands on its coil and bounces, so it keeps the input's tilt.
+        if (HasTool(EAttachmentType.Spring)) {
+            return;
+        }
         // Tools that fly by tilting keep their tilt, except a jetpack, which can land on wheels.
         if (moveForce.airForcesSet && (!HasTool(EAttachmentType.Jetpack) || HasTool(EAttachmentType.Propellor))) {
             return;

@@ -164,6 +164,49 @@ public class LandingTests
         yield return new ExitPlayMode();
     }
 
+    // The wheels' landing correction is not for the spring: worn together, the spring keeps its tilt.
+    [UnityTest]
+    public IEnumerator SpringIsNotTurnedToTheLanding([Values(EAttachmentType.Wheels, EAttachmentType.DoubleWheels)] EAttachmentType wheels)
+    {
+        EditorSceneManager.OpenScene(MainScene);
+        yield return new EnterPlayMode();
+        yield return StartPlay(() => AppController.Instance.PlayToolTestLevel());
+        Koboto k = GameManager.Instance.currentLevel.kobotos[0];
+        yield return Wait(1f);
+        k.AddAttachment(wheels);
+        Vector3 origin = k.transform.position + new Vector3(0f, 20f, 60f);
+        GameObject slab = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        slab.transform.localScale = new Vector3(6f, 1f, 50f);
+        slab.transform.position = origin - 0.5f * Vector3.up;
+
+        // The same drop without the spring (corrected, so the check can see it) and then with it.
+        var corrected = new int[2];
+        for (int spring = 0; spring < 2; spring++)
+        {
+            if (spring == 1) k.AddAttachment(EAttachmentType.Spring);
+            Assert.IsTrue(k.HasTool(wheels), "wheels still on");
+            Quaternion lean = Quaternion.AngleAxis(40f, Vector3.right);
+            Vector3 position = origin + 5f * Vector3.up;
+            k.Body.position = position;
+            k.Body.rotation = lean;
+            k.transform.SetPositionAndRotation(position, lean);
+            k.Body.linearVelocity = new Vector3(0f, 0f, 5f);
+            k.Body.angularVelocity = Vector3.zero;
+            InputManager.Instance.simulatedMove = 1f;
+            float end = Time.fixedTime + 2f;
+            while (Time.fixedTime < end)
+            {
+                yield return null;
+                if (((KobotoMoveForce)Private(k, "moveForce")).tiltResponse > 4.5f) corrected[spring]++;
+            }
+            InputManager.Instance.simulatedMove = 0f;
+        }
+        Debug.Log("LandingTests " + wheels + ": corrected frames without spring " + corrected[0] + ", with spring " + corrected[1]);
+        Assert.Greater(corrected[0], 0, "wheels alone should be turned to the landing");
+        Assert.AreEqual(0, corrected[1], "the spring was turned to the landing");
+        yield return new ExitPlayMode();
+    }
+
     // Distance from the creature's collider to the surface.
     static float Gap(Koboto k, Vector3 point, Vector3 normal)
     {
