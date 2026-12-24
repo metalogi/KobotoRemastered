@@ -13309,7 +13309,7 @@ LineRenderer:
   - {x: 0, y: 189.57474, z: 108.08071}
   m_Parameters:
     serializedVersion: 3
-    widthMultiplier: 5
+    widthMultiplier: 0.5
     widthCurve:
       serializedVersion: 2
       m_Curve:

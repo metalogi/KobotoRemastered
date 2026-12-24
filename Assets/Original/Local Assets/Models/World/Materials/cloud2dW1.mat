@@ -7,7 +7,7 @@ Material:
   m_PrefabParentObject: {fileID: 0}
   m_PrefabInternal: {fileID: 0}
   m_Name: cloud2dW1
-  m_Shader: {fileID: 4800000, guid: 500adf6f6b29d4b289f9b7b61778f452, type: 3}
+  m_Shader: {fileID: 4800000, guid: 5b0c1f7ad34e4d0f9a8e6c27b1d95e43, type: 3}
   m_ShaderKeywords: 
   m_LightmapFlags: 5
   m_CustomRenderQueue: -1

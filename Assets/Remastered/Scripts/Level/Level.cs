@@ -74,7 +74,18 @@ public class Level : KobotoMono {
         cameraController.RegisterCamera("Map", mapCam);
         cameraController.RegisterCamera ("Intro", introCam);
         cameraController.RegisterCamera ("Win", winCam);
-        cameraController.SwitchToCamera("Game");
+        // The level is on screen for some frames before the intro begins, longer on a phone: show the
+        // intro's first view from the start.
+        ShowIntroStart();
+    }
+
+    void ShowIntroStart() {
+        if (introCam == null) {
+            cameraController.SwitchToCamera("Game");
+            return;
+        }
+        introCam.MoveToStart();
+        cameraController.SwitchToCamera("Intro");
     }
 
     public void Update()
@@ -289,7 +300,7 @@ public class Level : KobotoMono {
         switch (gameState) {
 
         case EGameState.Intro:
-            cameraController.SwitchToCamera("Intro");
+            ShowIntroStart();
             MusicPlayer.Instance.PlayTrack (musicTrack, true);
             break;
 

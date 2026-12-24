@@ -15327,14 +15327,15 @@ MonoBehaviour:
   m_GameObject: {fileID: 649774783}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 05b48969f70e6174fb5816284f5c42c8, type: 3}
+  m_Script: {fileID: 11500000, guid: 0d6a3f52c1b84e7f8e2b9a4d7c5f1e60, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LevelZoneWind
+  m_EditorClassIdentifier: Assembly-CSharp::LevelZoneJetStream
   extentHPos: 10
   extentHNeg: 0
   extentVPos: 6
   extentVNeg: 6
-  windSpeed: 2
+  lift: 4.61538
+  steamPrefab: {fileID: 7404004355655500454, guid: e3a2b676b38413f43af5716b6d9c5880, type: 3}
 --- !u!43 &664841422
 Mesh:
   m_ObjectHideFlags: 0

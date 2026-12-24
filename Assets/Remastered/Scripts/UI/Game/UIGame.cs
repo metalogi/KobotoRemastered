@@ -182,6 +182,22 @@ public class UIGame : KobotoMono {
         attachmentButtonGroup.blocksRaycasts = true;
     }
 
+    // Where a tool's button is and how tall, in pixels. False if it is not showing.
+    public bool LocateButton(EAttachmentType type, out Vector2 centre, out float size) {
+        centre = Vector2.zero;
+        size = 0f;
+        UIAttachmentButton button;
+        if (attachmentButtons == null || !attachmentButtons.TryGetValue(type, out button) || !button.gameObject.activeInHierarchy) {
+            return false;
+        }
+        // The HUD is a screen overlay, so its world positions are pixels.
+        var corners = new Vector3[4];
+        ((RectTransform)button.transform).GetWorldCorners(corners);
+        centre = 0.5f * (corners[0] + corners[2]);
+        size = corners[2].y - corners[0].y;
+        return true;
+    }
+
     // The button for wheels that the level has and has not run out of, or null.
     public UIAttachmentButton WheelsButton() {
         foreach (var type in new[] { EAttachmentType.Wheels, EAttachmentType.DoubleWheels }) {

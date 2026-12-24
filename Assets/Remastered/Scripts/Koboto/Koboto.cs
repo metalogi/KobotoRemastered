@@ -656,6 +656,7 @@ public class Koboto : KobotoMonoRigidbody {
 
 
         rb.AddForce(moveForce.TotalForce(), moveForce.forceMode);
+        rb.AddForce(sensors.jetLift * Physics.gravity.magnitude, ForceMode.Acceleration);
         
 
         upRotation = Quaternion.Lerp(upRotation, moveForce.upRotation, 0.5f);

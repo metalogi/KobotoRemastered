@@ -9956,7 +9956,7 @@ LineRenderer:
   - {x: 0, y: 26.525007, z: 27.095045}
   m_Parameters:
     serializedVersion: 3
-    widthMultiplier: 1
+    widthMultiplier: 0.1
     widthCurve:
       serializedVersion: 2
       m_Curve:
@@ -10123,7 +10123,7 @@ LineRenderer:
   - {x: 0, y: -24.64636, z: 49.091072}
   m_Parameters:
     serializedVersion: 3
-    widthMultiplier: 1
+    widthMultiplier: 0.1
     widthCurve:
       serializedVersion: 2
       m_Curve:
@@ -10290,7 +10290,7 @@ LineRenderer:
   - {x: 0, y: 66.92621, z: -6.627979}
   m_Parameters:
     serializedVersion: 3
-    widthMultiplier: 1
+    widthMultiplier: 0.1
     widthCurve:
       serializedVersion: 2
       m_Curve:
@@ -10809,14 +10809,15 @@ MonoBehaviour:
   m_GameObject: {fileID: 544022568}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 05b48969f70e6174fb5816284f5c42c8, type: 3}
+  m_Script: {fileID: 11500000, guid: 0d6a3f52c1b84e7f8e2b9a4d7c5f1e60, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LevelZoneWind
-  extentHPos: 14.040001
+  m_EditorClassIdentifier: Assembly-CSharp::LevelZoneJetStream
+  extentHPos: 12.5
   extentHNeg: 0
-  extentVPos: 5.616
-  extentVNeg: 5.616
-  windSpeed: 2
+  extentVPos: 5
+  extentVNeg: 5
+  lift: 4.30769
+  steamPrefab: {fileID: 7404004355655500454, guid: e3a2b676b38413f43af5716b6d9c5880, type: 3}
 --- !u!1001 &562365394
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -11116,14 +11117,15 @@ MonoBehaviour:
   m_GameObject: {fileID: 893389555}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 05b48969f70e6174fb5816284f5c42c8, type: 3}
+  m_Script: {fileID: 11500000, guid: 0d6a3f52c1b84e7f8e2b9a4d7c5f1e60, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LevelZoneWind
-  extentHPos: 6.25
+  m_EditorClassIdentifier: Assembly-CSharp::LevelZoneJetStream
+  extentHPos: 12.5
   extentHNeg: 0
-  extentVPos: 2.5
-  extentVNeg: 2.5
-  windSpeed: 2
+  extentVPos: 5
+  extentVNeg: 5
+  lift: 4.30769
+  steamPrefab: {fileID: 7404004355655500454, guid: e3a2b676b38413f43af5716b6d9c5880, type: 3}
 --- !u!1001 &953549723
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -11237,14 +11239,15 @@ MonoBehaviour:
   m_GameObject: {fileID: 1023544603}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 05b48969f70e6174fb5816284f5c42c8, type: 3}
+  m_Script: {fileID: 11500000, guid: 0d6a3f52c1b84e7f8e2b9a4d7c5f1e60, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LevelZoneWind
-  extentHPos: 6.375
+  m_EditorClassIdentifier: Assembly-CSharp::LevelZoneJetStream
+  extentHPos: 12.5
   extentHNeg: 0
-  extentVPos: 2.55
-  extentVNeg: 2.55
-  windSpeed: 2
+  extentVPos: 5
+  extentVNeg: 5
+  lift: 4.30769
+  steamPrefab: {fileID: 7404004355655500454, guid: e3a2b676b38413f43af5716b6d9c5880, type: 3}
 --- !u!1001 &1120680719
 PrefabInstance:
   m_ObjectHideFlags: 0

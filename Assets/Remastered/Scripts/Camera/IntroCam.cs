@@ -18,6 +18,12 @@ public class IntroCam : KCam {
         }
     }
 
+    public void MoveToStart() {
+        if (splineAttach != null && splineAttach.line != null) {
+            splineAttach.MoveToStart();
+        }
+    }
+
     public bool IntroFinished() {
         if (splineAttach != null) {
             return splineAttach.t >= 0.99f;

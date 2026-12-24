@@ -4,7 +4,7 @@ Shader "DiffuseBG" {
     	_MainTex ("Base (RGBA)", 2D) = "white" { }
     }
     SubShader {
-    	Tags { "Queue" = "Background+20" }
+    	Tags { "Queue" = "Background+40" }
     	
         Pass {
         	

@@ -19,7 +19,7 @@ using L = Kubrik.Legacy;
 //   - spawn points and creature types (SpawnPoint), tools and jetpack count (UIEditor),
 //   - the house (EndGate), bonus tokens, jetpack pickups (replaced by the remastered prefabs),
 //   - death zones, camera offset zones, forbidden zones, rotators, spline platforms and their
-//     triggers, wind streams (Jetstream), and the world bounds,
+//     triggers, jet streams (Jetstream), and the world bounds,
 // and writes a report: the original components it did not convert, and a status (ready / needs X).
 // The combined table is Docs/10-level-conversion.md.
 //
@@ -69,6 +69,7 @@ public static class LevelConverter
     const string WindmillPrefab = "Assets/Original/Prefabs/LevelObject/Windmill.prefab";
     // Wind zone and its particles, copied from the hand-built windmills of World 1 level 10.
     const string WindmillWindPrefab = "Assets/Remastered/Prefabs/WindmillWind.prefab";
+    const string JetStreamSteamPrefab = "Assets/Remastered/Prefabs/JetStreamSteam.prefab";
     // Where level 1 (hand-ported) has its fireworks: the prefab's root, from the house, in world units.
     static readonly Vector3 FireworksFromHouse = new Vector3(0f, 13.66f, -279.05f);
     const string TokenPrefab = "Assets/Original/Prefabs/LevelObject/BonusToken.prefab";
@@ -281,6 +282,7 @@ public static class LevelConverter
         ConvertRotators(root, report);
         ConvertSplines(root, report);
         ConvertJetstreams(root, report);
+        ScaleLines(root);
         AddWindmillWind(root, report);
         ConvertInterest(root, report);
         ConvertBobbers(root, report);
@@ -1082,7 +1084,8 @@ public static class LevelConverter
         return len;
     }
 
-    // Wind streams: the original pushed along its up axis over lngth, wdth to each side.
+    // Jet streams: the original pushed along its up axis over lngth, wdth to each side, in its own
+    // units whatever the object's scale (some sit under a platform's scaled cube).
     static void ConvertJetstreams(Transform root, Report report)
     {
         foreach (var j in root.GetComponentsInChildren<L.Jetstream>(true))
@@ -1092,16 +1095,78 @@ public static class LevelConverter
             Vector3 dir = j.transform.up;
             Vector3 side = Vector3.Cross(Vector3.right, dir).sqrMagnitude > 0.01f ? Vector3.Cross(Vector3.right, dir) : Vector3.up;
             go.transform.rotation = Quaternion.LookRotation(dir, side);
-            var wind = go.AddComponent<LevelZoneWind>();
-            float worldScale = j.transform.lossyScale.y;
-            wind.extentHPos = j.lngth * worldScale;
-            wind.extentHNeg = 0f;
-            wind.extentVPos = wind.extentVNeg = j.wdth * worldScale;
-            wind.windSpeed = Mathf.Max(1f, j.maxSpeed * Scale);
-            if (!j.on) report.notes.Add("wind " + j.name + " starts off in the original (switched by a button); it is always on");
+            var stream = go.AddComponent<LevelZoneJetStream>();
+            stream.extentHPos = j.lngth * Scale;
+            stream.extentHNeg = 0f;
+            stream.extentVPos = stream.extentVNeg = j.wdth * Scale;
+            stream.lift = j.JetForce / LevelZoneJetStream.OriginalWeight;
+            stream.steamPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(JetStreamSteamPrefab);
+            // The original's 'on' was only its live state: a stream without buttons was always on.
             if (j.buttons != null && j.buttons.Any(b => b != null)) report.needs["Button (switches wind)"] = Get(report.needs, "Button (switches wind)") + 1;
             Object.DestroyImmediate(j);
         }
+    }
+
+    // Line widths are in world units, so the level's 0.1 scale did not shrink them.
+    static void ScaleLines(Transform root)
+    {
+        foreach (var line in root.GetComponentsInChildren<LineRenderer>(true)) line.widthMultiplier *= Scale;
+    }
+
+    // Builds the jet streams' steam from the original JetStream prefab's particle emitter (removed
+    // from Unity in 2018.3; the values are from the 2019 baseline), at a tenth of its size.
+    //   -executeMethod LevelConverter.MakeJetStreamSteamPrefabFromCommandLine
+    public static void MakeJetStreamSteamPrefabFromCommandLine()
+    {
+        var go = new GameObject("JetStreamSteam");
+        var steam = go.AddComponent<ParticleSystem>();
+        var main = steam.main;
+        main.loop = true;
+        main.prewarm = true;
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        main.startLifetime = new ParticleSystem.MinMaxCurve(0.5f, 0.7f);
+        main.startSpeed = 0f; // given below, with its random part
+        main.startSize = 25f * Scale;
+        main.startColor = Color.white;
+        main.gravityModifier = 0f;
+        main.maxParticles = 100;
+
+        var emission = steam.emission;
+        emission.rateOverTime = 100f;
+
+        var shape = steam.shape;
+        shape.shapeType = ParticleSystemShapeType.Circle; // flat across the stream, which blows along z
+        shape.radius = 10f * Scale;
+        shape.radiusThickness = 1f;
+
+        var velocity = steam.velocityOverLifetime;
+        velocity.enabled = true;
+        velocity.space = ParticleSystemSimulationSpace.Local;
+        float spread = 25f * Scale, speed = 250f * Scale;
+        velocity.x = new ParticleSystem.MinMaxCurve(-spread, spread);
+        velocity.y = new ParticleSystem.MinMaxCurve(-spread, spread);
+        velocity.z = new ParticleSystem.MinMaxCurve(speed - spread, speed + spread);
+
+        var colour = steam.colorOverLifetime;
+        colour.enabled = true;
+        var gradient = new Gradient();
+        gradient.SetKeys(
+            new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+            new[] {
+                new GradientAlphaKey(0f, 0f), new GradientAlphaKey(0x85 / 255f, 0.25f), new GradientAlphaKey(0x5E / 255f, 0.5f),
+                new GradientAlphaKey(0x17 / 255f, 0.75f), new GradientAlphaKey(0f, 1f)
+            });
+        colour.color = gradient;
+
+        var renderer = go.GetComponent<ParticleSystemRenderer>();
+        renderer.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/Original/Local Assets/Materials/jet.mat");
+        renderer.maxParticleSize = 0.25f;
+        renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        renderer.receiveShadows = false;
+
+        PrefabUtility.SaveAsPrefabAsset(go, JetStreamSteamPrefab);
+        Object.DestroyImmediate(go);
+        Debug.Log("Made " + JetStreamSteamPrefab);
     }
 
     // Windmills. The original's Windmill script (taken off the prefab in 2018, when the blades got a

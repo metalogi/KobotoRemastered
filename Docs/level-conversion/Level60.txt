@@ -7,4 +7,4 @@ tools: Wheels, Propellor, Parachute
 needs: ArtificalGravity, BreakableWall x2, Button x3, NoWorldCollision, PhysicsBlock x8, RigLocker x9, rollingShell, Switch x3
 presentation: butterfly x4, Interest x2, Tutorial2
 problems: 
-notes: house model nutHut_baked kept as scenery; 3 bonus tokens; wind JetStream starts off in the original (switched by a button); it is always on; 1 objects with missing scripts
+notes: house model nutHut_baked kept as scenery; 3 bonus tokens; jet stream (always on); 1 objects with missing scripts

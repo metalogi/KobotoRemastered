@@ -9,7 +9,7 @@ Shader "w3_3"
      
     }
     SubShader
-     { Tags { "Queue" = "Background+3" }
+     { Tags { "Queue" = "Background+23" }
 
         Pass {
 

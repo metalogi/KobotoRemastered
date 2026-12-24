@@ -76,6 +76,8 @@ public class KobotoSensor {
     public List<Vector3> positionTrail = new List<Vector3>();
 
     public Vector3 windSpeed;
+    // Push of the jet streams it is in, in multiples of gravity.
+    public Vector3 jetLift;
     public float cameraPushOut;
 
     const float onGroundTestDist = 0.3f;
@@ -212,6 +214,7 @@ public class KobotoSensor {
         launchedThisFrame = false;
         cameraPushOut = 0f;
         windSpeed = Vector3.zero;
+        jetLift = Vector3.zero;
     }
 
 

@@ -10067,7 +10067,7 @@ LineRenderer:
   - {x: 24.134827, y: 29.607895, z: 1563.6328}
   m_Parameters:
     serializedVersion: 3
-    widthMultiplier: 5
+    widthMultiplier: 0.5
     widthCurve:
       serializedVersion: 2
       m_Curve:
@@ -10186,7 +10186,7 @@ LineRenderer:
   - {x: 24.134827, y: 29.607895, z: 1428.1956}
   m_Parameters:
     serializedVersion: 3
-    widthMultiplier: 5
+    widthMultiplier: 0.5
     widthCurve:
       serializedVersion: 2
       m_Curve:
@@ -10305,7 +10305,7 @@ LineRenderer:
   - {x: -27.889923, y: 29.607895, z: 1428.1956}
   m_Parameters:
     serializedVersion: 3
-    widthMultiplier: 5
+    widthMultiplier: 0.5
     widthCurve:
       serializedVersion: 2
       m_Curve:
@@ -10424,7 +10424,7 @@ LineRenderer:
   - {x: -30.122711, y: 29.607895, z: 1563.6328}
   m_Parameters:
     serializedVersion: 3
-    widthMultiplier: 5
+    widthMultiplier: 0.5
     widthCurve:
       serializedVersion: 2
       m_Curve:
@@ -10543,7 +10543,7 @@ LineRenderer:
   - {x: -30.122711, y: 283.4989, z: 908.2461}
   m_Parameters:
     serializedVersion: 3
-    widthMultiplier: 5
+    widthMultiplier: 0.5
     widthCurve:
       serializedVersion: 2
       m_Curve:
@@ -10662,7 +10662,7 @@ LineRenderer:
   - {x: 24.134827, y: 283.4989, z: 908.2461}
   m_Parameters:
     serializedVersion: 3
-    widthMultiplier: 5
+    widthMultiplier: 0.5
     widthCurve:
       serializedVersion: 2
       m_Curve:
@@ -10781,7 +10781,7 @@ LineRenderer:
   - {x: 24.134827, y: 283.4989, z: 772.8089}
   m_Parameters:
     serializedVersion: 3
-    widthMultiplier: 5
+    widthMultiplier: 0.5
     widthCurve:
       serializedVersion: 2
       m_Curve:
@@ -10900,7 +10900,7 @@ LineRenderer:
   - {x: -27.889923, y: 283.4989, z: 772.8089}
   m_Parameters:
     serializedVersion: 3
-    widthMultiplier: 5
+    widthMultiplier: 0.5
     widthCurve:
       serializedVersion: 2
       m_Curve:
@@ -14870,6 +14870,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 306}
     m_Modifications:
+    - target: {fileID: 12000000, guid: 588905c20cb0a452a9ced543ce7ae414, type: 3}
+      propertyPath: m_Parameters.widthMultiplier
+      value: 0.5
+      objectReference: {fileID: 0}
     - target: {fileID: 100004, guid: 588905c20cb0a452a9ced543ce7ae414, type: 3}
       propertyPath: m_Name
       value: CableMovable
@@ -14959,6 +14963,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 306}
     m_Modifications:
+    - target: {fileID: 12000000, guid: 588905c20cb0a452a9ced543ce7ae414, type: 3}
+      propertyPath: m_Parameters.widthMultiplier
+      value: 0.5
+      objectReference: {fileID: 0}
     - target: {fileID: 100004, guid: 588905c20cb0a452a9ced543ce7ae414, type: 3}
       propertyPath: m_Name
       value: CableMovable
@@ -15048,6 +15056,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 306}
     m_Modifications:
+    - target: {fileID: 12000000, guid: 588905c20cb0a452a9ced543ce7ae414, type: 3}
+      propertyPath: m_Parameters.widthMultiplier
+      value: 0.5
+      objectReference: {fileID: 0}
     - target: {fileID: 100004, guid: 588905c20cb0a452a9ced543ce7ae414, type: 3}
       propertyPath: m_Name
       value: CableMovable
@@ -15137,6 +15149,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 306}
     m_Modifications:
+    - target: {fileID: 12000000, guid: 588905c20cb0a452a9ced543ce7ae414, type: 3}
+      propertyPath: m_Parameters.widthMultiplier
+      value: 0.5
+      objectReference: {fileID: 0}
     - target: {fileID: 100004, guid: 588905c20cb0a452a9ced543ce7ae414, type: 3}
       propertyPath: m_Name
       value: CableMovable

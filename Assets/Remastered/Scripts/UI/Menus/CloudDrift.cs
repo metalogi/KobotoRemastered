@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using L = Kubrik.Legacy;
@@ -16,6 +17,7 @@ public class CloudDrift : MonoBehaviour {
     // drift past an area running from minZ to maxZ and wrap well outside it. scale is the scene's
     // size against the original's (levels 0.1, maps 1).
     public static void StartClouds(Scene scene, float minZ, float maxZ, float scale) {
+        var background = new List<Transform>();
         foreach (GameObject root in scene.GetRootGameObjects()) {
             foreach (var cloud in root.GetComponentsInChildren<L.Cloud>(true)) {
                 if (cloud.GetComponent<CloudDrift>() != null) continue;
@@ -26,6 +28,7 @@ public class CloudDrift : MonoBehaviour {
                 Vector3 size = t.localScale;
                 size.z = size.x;
                 t.localScale = size;
+                background.Add(t);
 
                 // The further back a cloud is, the wider the view of it.
                 float beyond = 120f * scale - 2f * t.position.x;
@@ -43,6 +46,8 @@ public class CloudDrift : MonoBehaviour {
                 drift.max = cloud.max;
             }
         }
+        // The Cloud.js ones face x, and the cameras of the levels and maps look along -x.
+        CloudLayers.Layer(background, Vector3.left, 10f * scale);
     }
 
     // Kept here, as reading it back each frame would add up rounding errors far from the origin.

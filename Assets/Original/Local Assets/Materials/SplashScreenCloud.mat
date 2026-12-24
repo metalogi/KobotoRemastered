@@ -7,11 +7,11 @@ Material:
   m_PrefabParentObject: {fileID: 0}
   m_PrefabInternal: {fileID: 0}
   m_Name: SplashScreenCloud
-  m_Shader: {fileID: 4800000, guid: 3c17987f9483248f0a07ae6b2557940d, type: 3}
+  m_Shader: {fileID: 4800000, guid: 5b0c1f7ad34e4d0f9a8e6c27b1d95e43, type: 3}
   m_ShaderKeywords: 
   m_LightmapFlags: 5
   m_EnableInstancingVariants: 0
-  m_CustomRenderQueue: -1
+  m_CustomRenderQueue: 3000
   stringTagMap: {}
   disabledShaderPasses: []
   m_SavedProperties:

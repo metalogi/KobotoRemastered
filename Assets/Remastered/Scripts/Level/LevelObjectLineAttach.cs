@@ -49,6 +49,12 @@ public class LevelObjectLineAttach : LevelObjectBase {
 
     }
 
+    // Puts it at the start of its line now, rather than at the first physics step it moves in.
+    public void MoveToStart() {
+        t = startT;
+        transform.position = line.ReadPoint(smooth ? KSpline.SmoothT(t) : t);
+    }
+
     public void Freeze(bool freeze) {
         frozen = freeze;
 

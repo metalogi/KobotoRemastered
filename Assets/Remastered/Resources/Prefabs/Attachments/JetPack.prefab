@@ -481,6 +481,8 @@ MonoBehaviour:
   maxThrust: 365
   airControl: 120
   airTilt: 25
+  packModel: {fileID: 23863017993622622}
+  spentPrefab: {fileID: 114018707525537314, guid: 60a292189349d1c46b057b49a131cec1, type: 3}
 --- !u!95 &95155085147140442
 Animator:
   serializedVersion: 7

@@ -18,6 +18,11 @@ public class AttachmentJetpack : AttachmentBase {
     [Tooltip("Lean angle from tilting during a burn, in degrees.")]
     public float airTilt = 25f;
 
+    [Tooltip("The pack itself: shown only while it burns, as each one is used once.")]
+    public MeshRenderer packModel;
+    [Tooltip("Falls away from the creature when a burn ends.")]
+    public SpentJetpack spentPrefab;
+
     Animator animator;
     AudioSource burnSound;
 
@@ -32,12 +37,32 @@ public class AttachmentJetpack : AttachmentBase {
             Debug.Log("Firing jetpack");
             animator.Play("Fire");
             burnSound.Play();
+            ShowNewPack();
             Koboto.Events.Trigger(KEventEnum.FiredJetpack, koboto);
         }
         else if (count <= 0)
         {
             Sfx.Play(ESound.Error);
         }
+    }
+
+    void ShowNewPack()
+    {
+        packModel.enabled = true;
+        Vector2 button;
+        float buttonSize;
+        GameManager game = GameManager.Instance;
+        if (game != null && game.currentLevel != null && game.gameUI.LocateButton(attachmentType, out button, out buttonSize))
+        {
+            ToolFlight.Launch(packModel, game.currentLevel.cameraController.mainCamera, button, buttonSize);
+        }
+    }
+
+    void DropSpentPack()
+    {
+        packModel.enabled = false;
+        Transform pack = packModel.transform;
+        Instantiate(spentPrefab, pack.position, pack.rotation).Throw(koboto.Body.linearVelocity);
     }
 
     public void PickupFuel()
@@ -52,6 +77,7 @@ public class AttachmentJetpack : AttachmentBase {
         this.koboto = koboto;
         animator = GetComponent<Animator>();
         burnSound = GetComponent<AudioSource>();
+        packModel.enabled = false;
     }
 
     public override void ModifyMoveForce(KobotoMoveForce moveForce, InputData input, KobotoSensor sensors, KobotoParameters parameters)
@@ -86,6 +112,7 @@ public class AttachmentJetpack : AttachmentBase {
         {
             burnTimeLeft = 0f;
             Debug.Log("Jetpack done");
+            DropSpentPack();
         }
     }
 

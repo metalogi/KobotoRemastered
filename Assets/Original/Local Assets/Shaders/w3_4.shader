@@ -11,7 +11,7 @@ Shader "w3_4"
     }
     SubShader
     {
-        Tags { "Queue" = "Background+4" }
+        Tags { "Queue" = "Background+24" }
         Pass
         {
             Blend SrcAlpha OneMinusSrcAlpha

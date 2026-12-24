@@ -9,7 +9,7 @@ Shader "Sceneryisland"
      
     }
     SubShader
-     { Tags { "Queue" = "Background+5" }
+     { Tags { "Queue" = "Background+25" }
 
         Pass {
 			AlphaTest Greater [_alphTest]
