@@ -67,6 +67,7 @@ GameObject:
   - component: {fileID: 33406314006392600}
   - component: {fileID: 23317593563436616}
   - component: {fileID: 111575195909608494}
+  - component: {fileID: 5749817171696632343}
   m_Layer: 9
   m_Name: fire
   m_TagString: Untagged
@@ -162,6 +163,25 @@ Animation:
   m_AnimatePhysics: 0
   m_UpdateMode: 0
   m_CullingType: 0
+--- !u!114 &5749817171696632343
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1524924015650386}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e0acf923469a09428be4d678c2fe652, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FaceBlink
+  materialIndex: 0
+  framesAcross: 2
+  framesDown: 1
+  framesPerSecond: 10
+  idleTime: 0
+  offsetTime: 0
+  scaleToFrame: 0
 --- !u!1 &1579708054063678
 GameObject:
   m_ObjectHideFlags: 0
@@ -482,7 +502,8 @@ MonoBehaviour:
   airControl: 120
   airTilt: 25
   packModel: {fileID: 23863017993622622}
-  spentPrefab: {fileID: 114018707525537314, guid: 60a292189349d1c46b057b49a131cec1, type: 3}
+  spentPrefab: {fileID: 114018707525537314, guid: 60a292189349d1c46b057b49a131cec1,
+    type: 3}
 --- !u!95 &95155085147140442
 Animator:
   serializedVersion: 7

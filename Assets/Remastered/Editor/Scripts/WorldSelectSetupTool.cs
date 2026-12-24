@@ -4,6 +4,7 @@ using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using L = Kubrik.Legacy;
 
 // Builds Scenes/WorldSelect.unity from the original world select screen (Original/Scenes/3-Ed/
 // worldSelectScreen.unity), never touching the original:
@@ -14,13 +15,15 @@ using UnityEngine;
 //      disabled tap planes and the legacy snow-globe emitter;
 //   3. adds WorldSelect to the camera and CloudDrift to the clouds, filled in from the original
 //      WorldLoader / WorldSelectScreen / CloudSplashScreen values;
-//   4. adds the scene to the build list after Main.
+//   4. makes the worlds' faces blink (FaceBlink) and puts the snow back in the globe (SnowGlobe);
+//   5. adds the scene to the build list after Main.
 // Re-running starts again from the original.
 // Batch: Unity.exe -batchmode -quit -projectPath . -executeMethod WorldSelectSetupTool.SetUp
 public static class WorldSelectSetupTool
 {
     const string SourcePath = "Assets/Original/Scenes/3-Ed/worldSelectScreen.unity";
     const string ScenePath = "Assets/Remastered/Scenes/WorldSelect.unity";
+    const string SnowMaterialPath = "Assets/Remastered/Materials/SnowGlobeFlakes.mat";
     const string MainScenePath = "Assets/Remastered/Scenes/Main.unity";
 
     // world3.mb (snow globe) -> world3_fbx.fbx: mesh "world3" 4300044 -> 4300000, clip 7400000.
@@ -31,7 +34,7 @@ public static class WorldSelectSetupTool
         "Plane1", "Plane2", "Plane3",   // disabled tap targets (WorldLoader copies)
         "trophyPlacement", "Cube",      // trophy room stop (never finished; TrophyLoader)
         "Directional light5",           // trophy room light
-        "GameObject",                   // legacy particle snow (SnowGlobe), removed in Unity 2018.3
+        "GameObject",                   // legacy particle snow, removed in Unity 2018.3 (see AddSnow)
     };
 
     [MenuItem("Koboto/World Select/Set Up World Select Scene")]
@@ -50,6 +53,9 @@ public static class WorldSelectSetupTool
             foreach (var t in root.GetComponentsInChildren<Transform>(true))
             {
                 GameObjectUtility.RemoveMonoBehavioursWithMissingScript(t.gameObject);
+                // The original scripts, which load as classes that only hold their data.
+                foreach (var old in t.GetComponents<MonoBehaviour>())
+                    if (old != null && old.GetType().Namespace == "Kubrik.Legacy") Object.DestroyImmediate(old);
             }
         }
 
@@ -110,10 +116,88 @@ public static class WorldSelectSetupTool
             backdrop.localScale = s;
         }
 
+        AddFacesAndSnow(scene, ws);
+
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene);
         AddToBuild();
         Debug.Log("WorldSelectSetup: wrote " + ScenePath);
+    }
+
+    // Gives the scene as it is now its blinking faces and snow, keeping any changes made by hand.
+    [MenuItem("Koboto/World Select/Add Blinking Faces And Snow")]
+    public static void AddFacesAndSnowToScene()
+    {
+        var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+        AddFacesAndSnow(scene, Object.FindAnyObjectByType<WorldSelect>());
+        EditorSceneManager.MarkSceneDirty(scene);
+        EditorSceneManager.SaveScene(scene);
+    }
+
+    static void AddFacesAndSnow(UnityEngine.SceneManagement.Scene scene, WorldSelect ws)
+    {
+        var renderers = scene.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<Renderer>(true)).ToList();
+        foreach (var r in renderers)
+            foreach (var old in r.GetComponents<FaceBlink>()) Object.DestroyImmediate(old);
+
+        var source = EditorSceneManager.OpenScene(SourcePath, OpenSceneMode.Additive);
+        try
+        {
+            foreach (var face in source.GetRootGameObjects().SelectMany(r => r.GetComponentsInChildren<L.Anibox>(true)))
+            {
+                var at = renderers.FirstOrDefault(r => PathOf(r.transform) == PathOf(face.transform));
+                var blink = at != null ? FaceBlink.Add(at.gameObject, face.faceimation) : null;
+                Debug.Log("WorldSelectSetup: face " + PathOf(face.transform) + " material " + face.faceimation.materialId
+                          + (blink != null ? " blinks" : " NOT ADDED"));
+            }
+        }
+        finally { EditorSceneManager.CloseScene(source, true); }
+
+        AddSnow(ws.worlds.First(w => w.worldNumber == 2));
+    }
+
+    static string PathOf(Transform t)
+    {
+        return t.parent == null ? t.name : PathOf(t.parent) + "/" + t.name;
+    }
+
+    // The globe's flakes. The particle system only draws them: SnowGlobe moves them.
+    static void AddSnow(WorldSelect.WorldSlot slot)
+    {
+        if (slot.snow != null) Object.DestroyImmediate(slot.snow.gameObject);
+        var go = new GameObject("Snow");
+        UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(go, slot.placement.gameObject.scene);
+        go.transform.position = slot.placement.position;
+
+        var system = go.AddComponent<ParticleSystem>();
+        var main = system.main;
+        main.playOnAwake = false;
+        main.loop = false;
+        main.simulationSpace = ParticleSystemSimulationSpace.World;
+        main.startSpeed = 0f;
+        main.maxParticles = 1000;
+        var emission = system.emission;
+        emission.enabled = false;
+        var shape = system.shape;
+        shape.enabled = false;
+
+        var draw = go.GetComponent<ParticleSystemRenderer>();
+        draw.sharedMaterial = SnowMaterial();
+        draw.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        draw.receiveShadows = false;
+        draw.maxParticleSize = 0.25f;
+
+        slot.snow = go.AddComponent<SnowGlobe>();
+    }
+
+    static Material SnowMaterial()
+    {
+        var mat = AssetDatabase.LoadAssetAtPath<Material>(SnowMaterialPath);
+        if (mat != null) return mat;
+        var original = AssetDatabase.LoadAssetAtPath<Material>("Assets/Original/Local Assets/Materials/snowFlake.mat");
+        mat = new Material(Shader.Find("Koboto/SnowGlobeFlakes")) { mainTexture = original.mainTexture };
+        AssetDatabase.CreateAsset(mat, SnowMaterialPath);
+        return mat;
     }
 
     static WorldSelect.WorldSlot Slot(int number, Transform placement, System.Func<Transform, Animation> animIn,

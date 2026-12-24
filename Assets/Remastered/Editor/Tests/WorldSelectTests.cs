@@ -66,6 +66,39 @@ public class WorldSelectTests
         move.Invoke(ws, new object[] { -ws.worlds.Length });
         yield return RealWait(1.5f);
 
+        // The snow globe: shaken, its flakes fly up, stay inside the glass and come down again.
+        var snow = ws.worlds.First(w => w.worldNumber == 2).snow;
+        Assert.IsNotNull(snow, "World 2 has no snow");
+        Assert.AreEqual(ProgressManager.instance.IsWorldUnlocked(2), snow.Snowing, "it snows once World 2 is open");
+        snow.Begin();
+        move.Invoke(ws, new object[] { 1 });
+        yield return RealWait(1.5f);
+        float resting = snow.AverageHeight();
+        LevelSmokeTests.Capture("WorldSelect_Snow_0_resting.png");
+        snow.Shake(ws.shakeStrength, ws.shakeTime);
+        float highest = 0f;
+        for (int i = 1; i <= 8; i++)
+        {
+            yield return RealWait(0.2f);
+            highest = Mathf.Max(highest, snow.AverageHeight());
+            LevelSmokeTests.Capture("WorldSelect_Snow_" + i + ".png");
+        }
+        Debug.Log("Snow: resting " + resting + ", highest " + highest);
+        Assert.Greater(highest, resting + 20f, "shaking the globe did not throw the snow up");
+        var flakes = new ParticleSystem.Particle[snow.flakes];
+        Assert.AreEqual(snow.flakes, snow.GetComponent<ParticleSystem>().GetParticles(flakes), "flakes lost");
+        Vector3 middle = snow.transform.position + Vector3.up * snow.glassHeight;
+        foreach (var f in flakes) Assert.Less(Vector3.Distance(f.position, middle), snow.glassRadius + 1f, "a flake is outside the glass");
+        yield return RealWait(8f);
+        Assert.Less(snow.AverageHeight(), resting + 5f, "the snow did not settle");
+
+        // The worlds' faces blink.
+        var faces = Object.FindObjectsByType<FaceBlink>(FindObjectsSortMode.None);
+        Assert.AreEqual(6, faces.Length, "blinking faces");
+        yield return AssertBlink(faces);
+        move.Invoke(ws, new object[] { -ws.worlds.Length });
+        yield return RealWait(1.5f);
+
         // Choose World 1: its map loads.
         var choose = typeof(WorldSelect).GetMethod("Choose", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
         choose.Invoke(ws, new object[] { 0 });
@@ -90,6 +123,19 @@ public class WorldSelectTests
         yield return RealWait(1f);
 
         yield return new ExitPlayMode();
+    }
+
+    // Every one of the faces shows more than one frame of its texture within its cycle.
+    internal static IEnumerator AssertBlink(FaceBlink[] faces)
+    {
+        var seen = faces.ToDictionary(f => f, f => new System.Collections.Generic.HashSet<Vector2>());
+        double end = EditorApplication.timeSinceStartup + faces.Max(f => f.idleTime) + 2f;
+        while (EditorApplication.timeSinceStartup < end)
+        {
+            foreach (var f in faces) seen[f].Add(f.GetComponent<Renderer>().sharedMaterials[f.materialIndex].mainTextureOffset);
+            yield return null;
+        }
+        foreach (var f in faces) Assert.Greater(seen[f].Count, 1, f.name + " does not blink");
     }
 
     // WaitForSeconds does not wait in edit-mode tests; wait on the editor clock instead.

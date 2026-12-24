@@ -26,6 +26,8 @@ public class WorldSelect : MonoBehaviour {
         public float litIntensity = 0.9f;
         [Tooltip("The \"LOCKED\" sign, hidden once the world is unlocked.")]
         public Renderer lockSign;
+        [Tooltip("The snow inside the globe (World 2).")]
+        public SnowGlobe snow;
         [System.NonSerialized] public bool unlocked;
     }
 
@@ -37,6 +39,9 @@ public class WorldSelect : MonoBehaviour {
     public float unlockTime = 4f;
     [Tooltip("Seconds of the bounce before the map loads (original 1.1).")]
     public float chooseDelay = 1.1f;
+    [Tooltip("How hard choosing World 2 shakes its snow globe, and for how long (original 15, 0.5).")]
+    public float shakeStrength = 15f;
+    public float shakeTime = 0.5f;
     [Tooltip("Music fade-out before the map loads (original 0.5).")]
     public float musicFadeTime = 0.5f;
 
@@ -65,6 +70,7 @@ public class WorldSelect : MonoBehaviour {
             bool showLit = w.unlocked && w.worldNumber != pending;
             SetLight(w, showLit ? w.litIntensity : 0f);
             if (w.lockSign != null) w.lockSign.enabled = !showLit;
+            if (w.snow != null && showLit) w.snow.Begin();
         }
 
         index = SlotOf(pending > 0 ? pending : ProgressManager.CurrentWorldNumber);
@@ -107,6 +113,7 @@ public class WorldSelect : MonoBehaviour {
         if (w.lockSign != null) {
             StartCoroutine(HideAfter(w.lockSign, 1f));
         }
+        if (w.snow != null) w.snow.Begin();
         for (float t = 0f; t < unlockTime; t += Time.deltaTime) {
             SetLight(w, Mathf.Lerp(0f, w.litIntensity, t / unlockTime));
             yield return null;
@@ -176,6 +183,7 @@ public class WorldSelect : MonoBehaviour {
     IEnumerator LoadWorld(WorldSlot w) {
         choosing = true;
         if (chooseSound != null) chooseSound.Play();
+        if (w.snow != null) w.snow.Shake(shakeStrength, shakeTime);
         if (w.anim != null) w.anim.Play();
         yield return new WaitForSeconds(chooseDelay);
         if (music != null) yield return MusicPlayer.FadeOut(music, musicFadeTime);

@@ -180,6 +180,24 @@ public static class ToolSetupTool
     // A copy of Level 6 (for its cameras, lighting, goal and breakable walls) with a flat test
     // strip added below the level, two creatures, every tool, and 99 jetpacks.
     // Play it from the level list (L on the world map) with the "Tool test level" debug button.
+    // The original's flame flickered between the two frames of its texture (Anibox).
+    [MenuItem("Koboto/Tools/Add Jetpack Flame Flicker")]
+    public static void AddJetpackFlicker()
+    {
+        const string path = "Assets/Remastered/Resources/Prefabs/Attachments/JetPack.prefab";
+        var original = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Original/Prefabs/Components/JetPack.prefab");
+        var flicker = original.GetComponentInChildren<Kubrik.Legacy.Anibox>(true);
+        GameObject root = PrefabUtility.LoadPrefabContents(path);
+        foreach (var r in root.GetComponentsInChildren<Renderer>(true))
+        {
+            if (r.name != flicker.name) continue;
+            foreach (var old in r.GetComponents<FaceBlink>()) Object.DestroyImmediate(old);
+            Debug.Log("ToolSetup: jetpack flame flickers: " + (FaceBlink.Add(r.gameObject, flicker.faceimation) != null));
+        }
+        PrefabUtility.SaveAsPrefabAsset(root, path);
+        PrefabUtility.UnloadPrefabContents(root);
+    }
+
     [MenuItem("Koboto/Tools/Build Tool Test Level")]
     public static void BuildToolTestLevel()
     {

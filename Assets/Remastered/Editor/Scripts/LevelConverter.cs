@@ -82,19 +82,21 @@ public static class LevelConverter
     static readonly HashSet<string> Converted = new HashSet<string> {
         "SpawnPoint", "UIEditor", "EndGate", "BonusToken", "PickUpComponent", "DeathZone", "CameraOffsetZone",
         "ForbiddenZone", "BlockCamera", "rotateZ", "Spline", "SplineFollow", "platform", "TriggerSpline", "Jetstream",
-        "SinY", "Stomper", "LookAtPlayer", "Interest",
+        "SinY", "Stomper", "LookAtPlayer", "Interest", "Anger",
     };
     // Scripts whose job the remastered systems already do, or leftovers with no effect in a level.
     static readonly HashSet<string> Covered = new HashSet<string> {
         "UIManager", "GenericFunctions", "SimManager", "CameraManager", "ZoneOfInterest", "GeneralReset", "PauseAction",
         "fireworks", "Connector", "CurvedSurface", "Addon", "AddonLeaf", "SoundManagerScript", "MagnetBeam", "ParaSwapper",
-        "HammerMuscle", "CatapultMuscle", "JetPack", "propellerSoundControl", "Dust", "FadeOut", "Juncore", "Anibox",
+        "HammerMuscle", "CatapultMuscle", "JetPack", "propellerSoundControl", "Dust", "FadeOut", "Juncore",
         "MaterialSwitcher", "ProjShadow", "StopGoLight", "KobotoSounds",
+        // Their data stays in the level, and FaceBlink, CableLine and CloudDrift use it as the level starts.
+        "Anibox", "cable", "Cloud",
     };
     // Presentation only (doc 07: they do not block a level; added later).
     static readonly HashSet<string> Presentation = new HashSet<string> {
-        "Tutorial2", "TutTrigger", "InterestingObject", "Anger", "ReflectionManager",
-        "RollSound", "AnimatedObject", "Cloud", "butterfly", "cable", "OceanFloat",
+        "Tutorial2", "TutTrigger", "InterestingObject", "ReflectionManager",
+        "RollSound", "AnimatedObject", "butterfly", "OceanFloat",
     };
 
     public class Report
@@ -838,6 +840,9 @@ public static class LevelConverter
     static void ConvertStompers(Transform root, Report report)
     {
         int oneShots = 0;
+        // Taken now, as the zones lose track of their stompers once these are replaced.
+        var zones = root.GetComponentsInChildren<L.Anger>(true).ToDictionary(z => z,
+            z => (z.Stompers ?? new L.Stomper[0]).Where(s => s != null).Select(s => s.gameObject).ToList());
         foreach (var s in root.GetComponentsInChildren<L.Stomper>(true))
         {
             if (s.shaft == null || s.head == null || s.headP == null)
@@ -860,6 +865,7 @@ public static class LevelConverter
             st.idleTime = s.idleTime;
             st.downTime = s.downTime;
             st.upSpeed = s.upSpeed;
+            CopyAnger(s, st);
             st.upSound = s.upSound;
             st.downSound = s.downSound;
             st.stompSound = s.stompSound;
@@ -875,7 +881,71 @@ public static class LevelConverter
             if (s.oneShot) oneShots++;
             Object.DestroyImmediate(s);
         }
+        foreach (var zone in zones)
+        {
+            AddAngerZone(zone.Key.gameObject, zone.Value.Select(g => g.GetComponent<LevelObjectStomper>()));
+            Object.DestroyImmediate(zone.Key);
+        }
         if (oneShots > 0) report.notes.Add(oneShots + " one-shot stomper" + (oneShots > 1 ? "s" : "") + " (each stomps once; a button fired them in the original)");
+    }
+
+    static void CopyAnger(L.Stomper from, LevelObjectStomper to)
+    {
+        to.angryStompSpeed = from.angrySpeed;
+        to.angryIdleTime = from.angryIdle;
+        to.angryDownTime = from.angryDownTime;
+        to.angryUpSpeed = from.angryUpSpeed;
+    }
+
+    static void AddAngerZone(GameObject zone, IEnumerable<LevelObjectStomper> stompers)
+    {
+        var anger = zone.GetComponent<LevelObjectAngerZone>();
+        if (anger == null) anger = zone.AddComponent<LevelObjectAngerZone>();
+        anger.stompers = stompers.Where(s => s != null).ToArray();
+        foreach (var col in zone.GetComponents<Collider>()) col.isTrigger = true;
+    }
+
+    // For levels converted before there were anger zones: adds the open level's, reading which stompers
+    // each one angers, and how, from the original scene. Changes nothing else, and leaves saving to you.
+    [MenuItem("Koboto/Levels/Add Stomper Anger Zones To Open Level")]
+    public static void AddAngerZonesToOpenLevel()
+    {
+        var scene = SceneManager.GetActiveScene();
+        var spec = Levels.FirstOrDefault(s => s.ScenePath == scene.path);
+        if (spec == null) { Debug.LogError("Not a converted level: " + scene.path); return; }
+
+        var stompers = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<LevelObjectStomper>(true)).ToList();
+        var zones = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<L.Anger>(true)).ToList();
+        var source = EditorSceneManager.OpenScene(spec.OriginalPath, OpenSceneMode.Additive);
+        int added = 0;
+        try
+        {
+            foreach (var old in source.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<L.Anger>(true)))
+            {
+                var zone = zones.FirstOrDefault(z => Same(z.transform, old.transform));
+                if (zone == null) { Debug.LogError("No anger zone at " + old.transform.position * Scale); continue; }
+                var angered = new List<LevelObjectStomper>();
+                foreach (var s in old.Stompers.Where(s => s != null))
+                {
+                    var st = stompers.FirstOrDefault(x => Same(x.transform, s.transform));
+                    if (st == null) { Debug.LogWarning("No stomper at " + s.transform.position * Scale); continue; }
+                    CopyAnger(s, st);
+                    EditorUtility.SetDirty(st);
+                    angered.Add(st);
+                }
+                AddAngerZone(zone.gameObject, angered);
+                Object.DestroyImmediate(zone);
+                added++;
+            }
+        }
+        finally { EditorSceneManager.CloseScene(source, true); }
+        if (added > 0) EditorSceneManager.MarkSceneDirty(scene);
+        Debug.Log("Anger zones added to " + scene.path + ": " + added);
+    }
+
+    static bool Same(Transform converted, Transform original)
+    {
+        return converted.name == original.name && Vector3.Distance(converted.position, original.position * Scale) < 0.5f;
     }
 
     static void ReplaceAll<T>(Transform root, string prefabPath, System.Func<T, Transform> target, Report report, string what) where T : Component

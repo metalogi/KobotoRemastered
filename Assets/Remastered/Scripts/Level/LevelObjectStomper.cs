@@ -27,6 +27,12 @@ public class LevelObjectStomper : LevelObjectBase {
     public float downTime = 2.5f;
     public float upSpeed = 15f;
 
+    [Header("While angry (LevelObjectAngerZone)")]
+    public float angryStompSpeed = 50f;
+    public float angryIdleTime = 2f;
+    public float angryDownTime = 2.5f;
+    public float angryUpSpeed = 15f;
+
     [Tooltip("Trigger colliders switched on while the stomp is coming down")]
     public Collider[] killColliders;
 
@@ -43,6 +49,7 @@ public class LevelObjectStomper : LevelObjectBase {
     Vector3 headOffset;
     Rigidbody headBody;
     bool measured;
+    bool angry;
 
     protected override void Init(EGameState gameState) {
         base.Init(gameState);
@@ -63,6 +70,7 @@ public class LevelObjectStomper : LevelObjectBase {
         base.DidRestartLevel();
         Measure();
         extension = 1f;
+        angry = false;
         SetKill(false);
         StopSounds();
         phase = on ? Phase.Waiting : Phase.Done;
@@ -75,6 +83,13 @@ public class LevelObjectStomper : LevelObjectBase {
         if (phase == Phase.Idle || phase == Phase.Waiting || phase == Phase.Done) Stomp();
     }
 
+    // Until the level restarts, or it is calmed again.
+    public void SetAngry(bool on) {
+        angry = on;
+    }
+
+    public bool Angry { get { return angry; } }
+
     protected override void FixedUpdatePlay() {
         base.FixedUpdatePlay();
         if (!measured) return;
@@ -86,7 +101,7 @@ public class LevelObjectStomper : LevelObjectBase {
             if (phaseTime >= startDelay) Enter(Phase.Idle);
             break;
         case Phase.Idle:
-            if (phaseTime > idleTime) Stomp();
+            if (phaseTime > (angry ? angryIdleTime : idleTime)) Stomp();
             break;
         case Phase.Stomp:
             if (extension > stompRange + stompOverShoot) {
@@ -101,15 +116,15 @@ public class LevelObjectStomper : LevelObjectBase {
                 }
             } else if (phaseTime > antipTime) {
                 SetKill(true);
-                extension += stompSpeed * dt;
+                extension += (angry ? angryStompSpeed : stompSpeed) * dt;
             }
             break;
         case Phase.Down:
             if (phaseTime > 0.2f) SetKill(false);
-            if (phaseTime > downTime) Up();
+            if (phaseTime > (angry ? angryDownTime : downTime)) Up();
             break;
         case Phase.Up:
-            extension -= upSpeed * dt;
+            extension -= (angry ? angryUpSpeed : upSpeed) * dt;
             if (extension < 1f) {
                 extension = 1f;
                 Enter(Phase.Idle);

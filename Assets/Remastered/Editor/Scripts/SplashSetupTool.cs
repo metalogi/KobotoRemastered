@@ -67,7 +67,7 @@ public static class SplashSetupTool
             var face = t.GetComponent<L.Anibox>();
             if (face == null) continue;
             t.localScale *= CreatureScale;
-            AddBlink(t.gameObject, face.faceimation);
+            FaceBlink.Add(t.gameObject, face.faceimation);
         }
 
         var clouds = new List<CloudDrift>();
@@ -122,18 +122,6 @@ public static class SplashSetupTool
         }
         File.WriteAllText(ScenePath, text);
         AssetDatabase.ImportAsset(ScenePath, ImportAssetOptions.ForceUpdate);
-    }
-
-    static void AddBlink(GameObject creature, L.FaceimationDef face)
-    {
-        if (face.materialId < 0) return;
-        var blink = creature.AddComponent<FaceBlink>();
-        blink.materialIndex = face.materialId;
-        blink.framesAcross = face.uvAnimationTileX;
-        blink.framesDown = face.uvAnimationTileY;
-        blink.framesPerSecond = face.framesPerSecond;
-        blink.idleTime = face.idleTime;
-        blink.offsetTime = face.offsetTime;
     }
 
     // The original faded the sky in from its material's saved alpha, 0.

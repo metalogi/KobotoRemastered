@@ -289,6 +289,8 @@ public class Level : KobotoMono {
         }
         levelBounds = worldZone.GetBounds();
         CloudDrift.StartClouds(gameObject.scene, levelBounds.min.z, levelBounds.max.z, 0.1f);
+        FaceBlink.StartBlinking(gameObject.scene);
+        CableLine.StartCables(gameObject.scene);
         cameraController.SetCameraForbiddenZones(worldZone, cameraZones);
     }
 

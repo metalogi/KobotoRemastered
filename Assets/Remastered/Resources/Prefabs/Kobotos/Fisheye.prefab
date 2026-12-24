@@ -506,6 +506,7 @@ GameObject:
   - component: {fileID: 7898701708816149606}
   - component: {fileID: 5035650634007336336}
   - component: {fileID: 6304576954300841731}
+  - component: {fileID: 7047572060248995848}
   m_Layer: 8
   m_Name: MainObj
   m_TagString: Junction
@@ -602,6 +603,25 @@ Animation:
   m_AnimatePhysics: 0
   m_UpdateMode: 0
   m_CullingType: 0
+--- !u!114 &7047572060248995848
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 606123411305834344}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0e0acf923469a09428be4d678c2fe652, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FaceBlink
+  materialIndex: 1
+  framesAcross: 4
+  framesDown: 1
+  framesPerSecond: 10
+  idleTime: 4
+  offsetTime: 0
+  scaleToFrame: 0
 --- !u!1 &871282015344661944
 GameObject:
   m_ObjectHideFlags: 0

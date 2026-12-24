@@ -8,7 +8,7 @@ using UnityEngine;
 // the mesh, materials and animation of the "anibox" child of Original/Prefabs/Base/<name>, placed
 // the way TreeGuy's model is. The original creatures share TreeGuy's Juncore values except mass
 // (Poyo and ShoeBox are twice as heavy) and ShoeBox's size (its collision box is about twice
-// TreeGuy's), so only those are changed. The face animation (Anibox) is not ported: the face is static.
+// TreeGuy's), so only those are changed. The face blinks as the original's Anibox made it (FaceBlink).
 //
 // Menu: Koboto > Creatures > Build Creature Variants, or -executeMethod CreatureSetupTool.BuildAll.
 public static class CreatureSetupTool
@@ -70,6 +70,8 @@ public static class CreatureSetupTool
                 anim.clip = srcAnim.clip;
             }
 
+            AddBlink(mainObj.gameObject, original);
+
             // Placement: TreeGuy's model transform, adjusted by how this creature's anibox differs
             // from the original TreeGuy's (Poyo is turned, tvBunny is smaller). The anibox position
             // is not copied: only Rushton-Blue's was offset (2.37 down, which sank its feet into the
@@ -111,6 +113,34 @@ public static class CreatureSetupTool
         }
         finally
         {
+            PrefabUtility.UnloadPrefabContents(root);
+        }
+    }
+
+    static void AddBlink(GameObject model, GameObject original)
+    {
+        foreach (var old in model.GetComponents<FaceBlink>()) Object.DestroyImmediate(old);
+        var face = original.GetComponentInChildren<Kubrik.Legacy.Anibox>(true);
+        if (face != null) FaceBlink.Add(model, face.faceimation);
+    }
+
+    // Gives the creature prefabs, TreeGuy's too, their blink and changes nothing else in them.
+    [MenuItem("Koboto/Creatures/Add Blinking Faces")]
+    public static void AddBlinks()
+    {
+        foreach (var pair in KobotoFactory.OriginalNames)
+        {
+            var original = AssetDatabase.LoadAssetAtPath<GameObject>(OriginalFolder + pair.Key + ".prefab");
+            string path = KobotoFolder + pair.Value + ".prefab";
+            GameObject root = PrefabUtility.LoadPrefabContents(path);
+            Transform mainObj = FindDeep(root.transform, "MainObj");
+            if (original == null || mainObj == null) Debug.LogError("CreatureSetup: no original or model for " + pair.Value);
+            else
+            {
+                AddBlink(mainObj.gameObject, original);
+                PrefabUtility.SaveAsPrefabAsset(root, path);
+                Debug.Log("CreatureSetup: " + pair.Value + " blinks: " + (mainObj.GetComponent<FaceBlink>() != null));
+            }
             PrefabUtility.UnloadPrefabContents(root);
         }
     }
