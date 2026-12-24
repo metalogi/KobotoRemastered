@@ -4,7 +4,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 // The settings screen and the button that opens it, at the top left of the menus and levels: how touch
-// steers, the music and effects volumes and, for now, a switch that opens every level. The editor and
+// steers, the music and effects volumes, shadows and, for now, a switch that opens every level. The editor and
 // development builds also get the strength and ramp-up time of the touch and arrow key steering. The game stops while it is open.
 public class SettingsScreen : MonoBehaviour {
 
@@ -59,6 +59,7 @@ public class SettingsScreen : MonoBehaviour {
 
     void Start() {
         SoundSettings.Apply();
+        ShadowSettings.Apply();
     }
 
     void OnDestroy() {
@@ -115,7 +116,7 @@ public class SettingsScreen : MonoBehaviour {
         MenuParts.Stretch(blocker.rectTransform);
         panel = blocker.gameObject;
 
-        int rows = 3 + (DevelopmentOptions ? 2 : 0) + (AllLevelsOption ? 1 : 0);
+        int rows = 4 + (DevelopmentOptions ? 2 : 0) + (AllLevelsOption ? 1 : 0);
         float height = titleHeight + rows * rowHeight + margin * 0.5f;
         Image box = MenuParts.AddImage(blocker.transform, "Box", HudShapes.Circle, MenuParts.PanelColor);
         box.type = Image.Type.Sliced;
@@ -136,6 +137,7 @@ public class SettingsScreen : MonoBehaviour {
         var released = new EventTrigger.Entry { eventID = EventTriggerType.PointerUp };
         released.callback.AddListener(e => PlaySample());
         sfx.gameObject.AddComponent<EventTrigger>().triggers.Add(released);
+        AddToggle(AddRow(box.transform, row++, "Shadows"), "Shadows", () => ShadowSettings.On, x => ShadowSettings.On = x);
 
         if (DevelopmentOptions) {
             AddSlider(AddRow(box.transform, row++, "Move strength"), "StrengthSlider", () => TouchSettings.Strength,
@@ -163,16 +165,7 @@ public class SettingsScreen : MonoBehaviour {
     }
 
     void AllLevelsRow(RectTransform row) {
-        Button toggle = MenuParts.AddBox(row, "AllLevels", () => {
-            ProgressManager.AllLevelsPlayable = !ProgressManager.AllLevelsPlayable;
-            refresh();
-        });
-        MenuParts.Place((RectTransform)toggle.transform, new Vector2(0f, 0.5f), Vector2.zero, new Vector2(180f, 95f));
-        Text label = toggle.GetComponentInChildren<Text>();
-        refresh += () => {
-            label.text = ProgressManager.AllLevelsPlayable ? "On" : "Off";
-            Choose(toggle, ProgressManager.AllLevelsPlayable);
-        };
+        AddToggle(row, "AllLevels", () => ProgressManager.AllLevelsPlayable, x => ProgressManager.AllLevelsPlayable = x);
         Text note = MenuParts.AddText(row, "Progress is not saved while on", 48, TextAnchor.MiddleLeft);
         MenuParts.Place(note.rectTransform, new Vector2(0f, 0.5f), new Vector2(210f, 0f), new Vector2(row.rect.width - 210f, 95f));
     }
@@ -212,6 +205,20 @@ public class SettingsScreen : MonoBehaviour {
         MenuParts.Place(row, new Vector2(0f, 1f), new Vector2(margin + labelWidth, y),
             new Vector2(panelWidth - 2f * margin - labelWidth, rowHeight));
         return row;
+    }
+
+    // A button that says On or Off.
+    void AddToggle(RectTransform row, string toggleName, Func<bool> get, Action<bool> set) {
+        Button toggle = MenuParts.AddBox(row, toggleName, () => {
+            set(!get());
+            refresh();
+        });
+        MenuParts.Place((RectTransform)toggle.transform, new Vector2(0f, 0.5f), Vector2.zero, new Vector2(180f, 95f));
+        Text label = toggle.GetComponentInChildren<Text>();
+        refresh += () => {
+            label.text = get() ? "On" : "Off";
+            Choose(toggle, get());
+        };
     }
 
     // Shows the value as a percentage unless told otherwise.

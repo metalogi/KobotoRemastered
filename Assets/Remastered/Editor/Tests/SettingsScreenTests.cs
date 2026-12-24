@@ -11,7 +11,7 @@ using UnityEngine.EventSystems;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 
-// The settings screen: its button in the menus and in a level, the volumes, the touch style, and the
+// The settings screen: its button in the menus and in a level, the volumes, the touch style, shadows, and the
 // switch that opens every level without touching the save. Puts the save file and settings back.
 //
 //   Unity.exe -batchmode -projectPath <project> -runTests -testPlatform EditMode
@@ -20,7 +20,7 @@ public class SettingsScreenTests
 {
     const string MainScene = "Assets/Remastered/Scenes/Main.unity";
     const float Timeout = 30f;
-    static readonly string[] Keys = { "VolumeMusic", "VolumeSfx", "MoveStrength", "MoveRampTime", "TouchStyle", "AllLevelsPlayable" };
+    static readonly string[] Keys = { "VolumeMusic", "VolumeSfx", "MoveStrength", "MoveRampTime", "TouchStyle", "AllLevelsPlayable", "Shadows" };
 
     static string SavePath
     {
@@ -109,6 +109,10 @@ public class SettingsScreenTests
         Assert.AreEqual(ETouchStyle.Hold, TouchSettings.Style, "Style chosen");
         Press("Magnets");
         Assert.AreEqual(ETouchStyle.Magnets, TouchSettings.Style, "And back");
+        Assert.AreEqual(ShadowQuality.All, QualitySettings.shadows, "Shadows at first");
+        Press("Shadows");
+        Assert.AreEqual(ShadowQuality.Disable, QualitySettings.shadows, "Shadows off");
+        Assert.IsFalse(ShadowSettings.On, "Remembered");
         Assert.IsFalse(Progress.IsWorldUnlocked(3), "World 3 is locked in a new save");
         Press("AllLevels");
         Press("Close");
@@ -152,6 +156,10 @@ public class SettingsScreenTests
         Press("SettingsButton");
         yield return null;
         Assert.AreEqual(0f, Time.timeScale, "The level stops");
+        Assert.AreEqual(ShadowQuality.Disable, QualitySettings.shadows, "Shadows still off in a level");
+        Press("Shadows");
+        Assert.AreEqual(ShadowQuality.All, QualitySettings.shadows, "Shadows on again");
+        Press("Shadows");
         Press("AllLevels"); // off again, in the middle of the level
         Press("Close");
         Progress.MarkCurrentLevelComplete();
@@ -174,6 +182,7 @@ public class SettingsScreenTests
         Assert.IsTrue(Progress.IsLevelUnlocked(1, 2), "1-2 opened");
         Assert.AreNotEqual(before, File.ReadAllText(SavePath), "Saved");
         yield return new ExitPlayMode();
+        Assert.AreEqual(ShadowQuality.All, QualitySettings.shadows, "The project's own setting is left alone");
     }
 
     static IEnumerator CheckVolume(string sliderName, string parameter)
