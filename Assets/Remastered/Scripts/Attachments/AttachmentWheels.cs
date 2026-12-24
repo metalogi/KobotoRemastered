@@ -79,6 +79,7 @@ public class AttachmentWheels : AttachmentBase {
         } else {
             moveForce.airTiltResponse = Mathf.Clamp01(sensors.inAirTime * 2f);
             moveForce.airMoveResponse = 1f;
+            moveForce.alignToLanding = true;
             moveForce.upRotation = Quaternion.identity;
 
             wheelSpeed = targetWheelSpeed * degreesPerSecMultiplier * 1.5f;

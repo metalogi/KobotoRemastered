@@ -24,6 +24,10 @@ public class KobotoMoveForce {
     public bool airForcesSet;
     public bool groundForcesSet;
     public bool alignToCeiling;
+    // Turn to the surface it is about to land on in time to land flat (the wheels).
+    public bool alignToLanding;
+    // How quickly the input's tilt is taken up or let go (per second).
+    public float tiltResponse;
 
     public bool useGravity;
 
@@ -39,6 +43,8 @@ public class KobotoMoveForce {
         airForcesSet = false;
         groundForcesSet = false;
         alignToCeiling = false;
+        alignToLanding = false;
+        tiltResponse = 4f;
         airMoveResponse = 0f;
         airTiltResponse = 0f;
         useGravity = true;
@@ -156,6 +162,8 @@ public class Koboto : KobotoMonoRigidbody {
     const float MaxWalkableAngle = 60f;
     // Further than this from the ground's normal while touching it, the creature rights itself.
     const float ToppledAngle = 20f;
+    // How quickly the input's tilt is let go when about to land on wheels (per second).
+    const float LandingTiltResponse = 20f;
 
     protected override void Init(EGameState gameState) {
         parameters = GetComponent<KobotoParameters>();
@@ -646,6 +654,7 @@ public class Koboto : KobotoMonoRigidbody {
         }
         
         ProcessMoveForce(moveForce, inputData, sensors, parameters);
+        AlignToLanding(moveForce, sensors);
         RightIfToppled(moveForce, sensors);
 
         physMat.dynamicFriction = moveForce.dynamicFriction;
@@ -674,7 +683,7 @@ public class Koboto : KobotoMonoRigidbody {
 
         rb.AddTorque(correction * Vector3.right);
 
-        tiltAngle = Mathf.Lerp(tiltAngle, moveForce.tiltAngle, 4f * Time.fixedDeltaTime);
+        tiltAngle = Mathf.Lerp(tiltAngle, moveForce.tiltAngle, moveForce.tiltResponse * Time.fixedDeltaTime);
 
 
         float clampedTilt = Mathf.Clamp(tiltAngle + currentAngle, -75f, 75f) - currentAngle;
@@ -762,6 +771,76 @@ public class Koboto : KobotoMonoRigidbody {
                 }
             } 
         }
+    }
+
+    // Wheels only hold and drive the creature when it stands on all of them. Landing at the tilt the
+    // held input gave it, it stayed propped on two and lost its speed: the ground sensor missed the
+    // floor, so the air rules kept tilting it. Here it follows its path a moment ahead and turns to
+    // the surface it will meet, letting go of the input's tilt; the push from the input still applies.
+    void AlignToLanding(KobotoMoveForce moveForce, KobotoSensor sensors) {
+        if (!moveForce.alignToLanding || sensors.onGround || sensors.onCeiling) {
+            return;
+        }
+        // Tools that fly by tilting keep their tilt, except a jetpack, which can land on wheels.
+        if (moveForce.airForcesSet && (!HasTool(EAttachmentType.Jetpack) || HasTool(EAttachmentType.Propellor))) {
+            return;
+        }
+        Vector3 normal;
+        if (touchingGround) {
+            normal = touchingGroundNormal;
+        } else if (!PredictLanding(moveForce, out normal)) {
+            // Held against a ceiling by its edge, it is not heading for it any more.
+            if (!moveForce.alignToCeiling || !sensors.closeToCeiling
+                || sensors.distanceToCeiling > parameters.alignToCeilingEndDist
+                || !IsLandable(sensors.closestCeilingNormal, true)) {
+                return;
+            }
+            normal = sensors.closestCeilingNormal;
+        }
+        moveForce.upRotation = Utils.TiltFromUpVector(normal.y < 0f ? -normal : normal);
+        moveForce.tiltAngle = 0f;
+        moveForce.tiltStrength = 1f;
+        moveForce.tiltResponse = LandingTiltResponse;
+        // Roll from the first touch: the body's grip took speed off at the moment of landing.
+        moveForce.dynamicFriction = 0f;
+        moveForce.staticFriction = 0f;
+    }
+
+    // The surface it will meet within the look-ahead time, following its fall.
+    bool PredictLanding(KobotoMoveForce moveForce, out Vector3 normal) {
+        const int steps = 4;
+        normal = Vector3.up;
+        int layers = LayerMask.GetMask("Default", "Koboto");
+        Vector3 extents = activeCollider.bounds.extents;
+        float radius = 0.9f * Mathf.Min(extents.y, extents.z);
+        Vector3 position = Center;
+        Vector3 velocity = rb.linearVelocity;
+        Vector3 gravity = moveForce.useGravity ? Physics.gravity : Vector3.zero;
+        float dt = parameters.landingLookAhead / steps;
+        for (int i = 0; i < steps; i++) {
+            Vector3 move = (velocity + 0.5f * dt * gravity) * dt;
+            float distance = move.magnitude;
+            RaycastHit hit;
+            if (distance > 0.0001f
+                && Physics.SphereCast(position, radius, move / distance, out hit, distance, layers, QueryTriggerInteraction.Ignore)
+                && !hit.collider.transform.IsChildOf(transform)) {
+                normal = hit.normal;
+                // On an edge the sphere's normal is between the faces: take the face's own.
+                RaycastHit face;
+                if (hit.collider.Raycast(new Ray(hit.point + 0.2f * hit.normal, -hit.normal), out face, 0.4f)) {
+                    normal = face.normal;
+                }
+                return IsLandable(normal, moveForce.alignToCeiling);
+            }
+            position += move;
+            velocity += gravity * dt;
+        }
+        return false;
+    }
+
+    static bool IsLandable(Vector3 normal, bool ceilings) {
+        float slope = Vector3.Angle(normal, Vector3.up);
+        return slope <= MaxWalkableAngle || (ceilings && slope >= 180f - MaxWalkableAngle);
     }
 
     // A creature touching walkable ground but tilted well off it (landed on its side or edge) is not

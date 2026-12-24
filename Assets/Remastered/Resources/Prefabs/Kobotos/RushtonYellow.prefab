@@ -1565,6 +1565,7 @@ MonoBehaviour:
   alignToGroundEndDist: 0.5
   alignToCeilingStartDist: 5
   alignToCeilingEndDist: 2
+  landingLookAhead: 0.3
   groundLeanAngle: 12
   groundLeanResponse: 12
   groundLeanFallAcceleration: 600

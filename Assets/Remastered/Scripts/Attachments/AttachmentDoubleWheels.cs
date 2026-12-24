@@ -96,6 +96,7 @@ public class AttachmentDoubleWheels : AttachmentBase
             //else
             {
                 moveForce.alignToCeiling = true;
+                moveForce.alignToLanding = true;
             }
             //moveForce.airTiltResponse = 0.5f * Mathf.Clamp01(sensors.inAirTime - 0.5f);
             //moveForce.airMoveResponse = 1f;

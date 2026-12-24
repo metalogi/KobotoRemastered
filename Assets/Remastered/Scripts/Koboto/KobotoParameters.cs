@@ -22,6 +22,8 @@ public class KobotoParameters : MonoBehaviour {
     public float alignToCeilingStartDist = 5f;
     [Tooltip("Distance from a ceiling at which the creature is fully turned to it.")]
     public float alignToCeilingEndDist = 2f;
+    [Tooltip("With wheels: seconds before landing at which the creature starts turning to the surface it will land on.")]
+    public float landingLookAhead = 0.35f;
 
     [Header("Leaning when pushed on the ground with nothing to move with")]
     [Tooltip("Lean at full push, in degrees. The creature does not move, only its model tips.")]

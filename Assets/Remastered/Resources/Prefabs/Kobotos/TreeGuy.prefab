@@ -1836,7 +1836,7 @@ MonoBehaviour:
       outWeight: 0.33333334
     m_PreInfinity: 2
     m_PostInfinity: 2
-    m_RotationOrder: 0
+    m_RotationOrder: 4
   airMoveStrength: 60
   defaultDynamicFriction: 0.8
   defaultStaticFriction: 1
@@ -1846,6 +1846,7 @@ MonoBehaviour:
   alignToGroundEndDist: 0.5
   alignToCeilingStartDist: 5
   alignToCeilingEndDist: 2
+  landingLookAhead: 0.3
   groundLeanAngle: 12
   groundLeanResponse: 12
   groundLeanFallAcceleration: 600
