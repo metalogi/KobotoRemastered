@@ -19,7 +19,9 @@ public class KobotoMoveForce {
     public float tiltAngle;
     public float tiltStrength;
 
-    public ForceMode forceMode;
+    // A sudden change of velocity (the spring's launch), kept apart from the forces: whichever tool
+    // came after the spring added its force to the launch, and it was taken for metres per second.
+    public Vector3 launch;
 
     public bool airForcesSet;
     public bool groundForcesSet;
@@ -39,7 +41,7 @@ public class KobotoMoveForce {
         dynamicFriction = parameters.defaultDynamicFriction;
         staticFriction = parameters.defaultStaticFriction;
         airDrag = parameters.defaultAirDrag;
-        forceMode = ForceMode.Force;
+        launch.Set(0,0,0);
         airForcesSet = false;
         groundForcesSet = false;
         alignToCeiling = false;
@@ -664,7 +666,8 @@ public class Koboto : KobotoMonoRigidbody {
         rb.useGravity = moveForce.useGravity;
 
 
-        rb.AddForce(moveForce.TotalForce(), moveForce.forceMode);
+        rb.AddForce(moveForce.TotalForce());
+        rb.AddForce(moveForce.launch, ForceMode.VelocityChange);
         rb.AddForce(sensors.jetLift * Physics.gravity.magnitude, ForceMode.Acceleration);
         
 

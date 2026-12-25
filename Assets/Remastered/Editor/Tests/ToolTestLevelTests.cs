@@ -242,6 +242,36 @@ public class ToolTestLevelTests
         Debug.Log("[ToolTest] Hammer swings started at" + starts + "; longest frame " + longestFrame);
     }
 
+    // The spring's launch is a change of speed; what the other tool pushes with in that same step is
+    // a force, and must not be taken for one. It sent creatures off at hundreds of metres a second.
+    [UnityTest]
+    public IEnumerator SpringAddedWhileMovingLaunchesNormally(
+        [Values(EAttachmentType.Wheels, EAttachmentType.DoubleWheels, EAttachmentType.Propellor)] EAttachmentType with)
+    {
+        OpenMain();
+        yield return new EnterPlayMode();
+        yield return StartLevel();
+        Place(b, b.transform.position + new Vector3(0f, 0f, -4f)); // out of the way
+        if (with != EAttachmentType.Propellor) a.AddAttachment(with);
+        InputManager.Instance.simulatedMove = 1f;
+        yield return Wait(0.6f);
+        float before = a.Body.linearVelocity.magnitude;
+        a.AddAttachment(EAttachmentType.Spring);
+        if (with == EAttachmentType.Propellor) a.AddAttachment(with);
+        float fastest = 0f, rise = 0f, end = Time.time + 1.2f;
+        while (Time.time < end)
+        {
+            yield return null;
+            fastest = Mathf.Max(fastest, a.Body.linearVelocity.magnitude);
+            rise = Mathf.Max(rise, a.Body.linearVelocity.y);
+        }
+        InputManager.Instance.simulatedMove = 0f;
+        Debug.Log("[ToolTest] Spring with " + with + ": " + before + " m/s before, fastest " + fastest + ", upwards " + rise);
+        Assert.Greater(rise, 8f, "the spring did not launch it");
+        Assert.Less(fastest, before + 25f, "shot off");
+        yield return new ExitPlayMode();
+    }
+
     static void Place(Koboto k, Vector3 position)
     {
         k.Body.linearVelocity = Vector3.zero;

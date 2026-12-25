@@ -221,9 +221,8 @@ public class AttachmentSpring : AttachmentBase {
                 Release(true);
 
 
-                moveForce.airMove = sensors.upVector * bounceVelNormal + sensors.groundForward * bounceVelTangent;
-                moveForce.forceMode = ForceMode.VelocityChange;
-                launchSpeed = moveForce.airMove.y;
+                moveForce.launch = sensors.upVector * bounceVelNormal + sensors.groundForward * bounceVelTangent;
+                launchSpeed = moveForce.launch.y;
 
             } else {
                 moveForce.dynamicFriction = 1f;
