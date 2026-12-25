@@ -9,18 +9,18 @@ using UnityEngine;
 // From the menu: Koboto > Build Web. From the command line:
 //   Unity.exe -batchmode -quit -projectPath <project> -buildTarget WebGL -executeMethod BuildWeb.BuildRelease -logFile build.log
 // Output goes to Builds/Web (ignored by git). It has to be served by a web server: opening
-// index.html from disk does not work.
+// index.html from disk does not work. Koboto > Start Web Server does that (WebServer.cs).
 public static class BuildWeb {
 
     const string OutputPath = "Builds/Web";
     const string Template = "PROJECT:Koboto"; // Assets/WebGLTemplates/Koboto
 
-    [MenuItem("Koboto/Build Web (development)")]
+    [MenuItem("Koboto/Build Web (development)", priority = 2000)]
     public static void BuildDevelopment() {
         Build(BuildOptions.Development);
     }
 
-    [MenuItem("Koboto/Build Web (release)")]
+    [MenuItem("Koboto/Build Web (release)", priority = 2001)]
     public static void BuildRelease() {
         Build(BuildOptions.None);
     }

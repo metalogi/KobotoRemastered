@@ -12,12 +12,12 @@ public static class BuildWindows {
 
     const string OutputPath = "Builds/Windows/Koboto.exe";
 
-    [MenuItem("Koboto/Build Windows (development)")]
+    [MenuItem("Koboto/Build Windows (development)", priority = 2005)]
     public static void BuildDevelopment() {
         Build(BuildOptions.Development);
     }
 
-    [MenuItem("Koboto/Build Windows (release)")]
+    [MenuItem("Koboto/Build Windows (release)", priority = 2006)]
     public static void BuildRelease() {
         Build(BuildOptions.None);
     }
